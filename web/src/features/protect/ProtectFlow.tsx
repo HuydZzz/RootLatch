@@ -6,6 +6,7 @@ import { Button, ButtonLink, TextLink } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { DoneCard } from "@/components/DoneCard";
 import fieldStyles from "@/components/Field.module.css";
+import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
 import { Page } from "@/components/Page";
 import { Summary } from "@/components/Summary";
@@ -105,8 +106,10 @@ function WordsStep({ words, onContinue }: { words: readonly string[] | null; onC
   return (
     <div>
       <div className={`${styles.panel} rim`}>
+        {/* Never machine-translated: a translated word is a wrong word. */}
         <ol
-          className={`${styles.words} ${shown ? "" : styles.hidden}`}
+          className={`${styles.words} ${shown ? "" : styles.hidden} notranslate`}
+          translate="no"
           aria-label="Your recovery words"
           aria-hidden={!shown || undefined}
         >
@@ -169,7 +172,8 @@ function CheckStep({ words, onContinue }: { words: readonly string[]; onContinue
             </label>
             <input
               id={inputId}
-              className={`${fieldStyles.input} ${fieldStyles.mono} ${styles.wordInput} ${wrong[index] ? fieldStyles.invalid : ""}`}
+              className={`${fieldStyles.input} ${fieldStyles.mono} ${styles.wordInput} ${wrong[index] ? fieldStyles.invalid : ""} notranslate`}
+              translate="no"
               value={typed[index]}
               autoComplete="off"
               autoCorrect="off"
@@ -241,6 +245,7 @@ function RegisterStep({ entropy, onDone }: { entropy: Uint8Array; onDone(account
   const send = async () => {
     const holder: { value: { account: string; kit: Kit } | null } = { value: null };
     const ok = await run({
+      cost: estimate.expected,
       async prepare(payer) {
         // Register is sent by the account itself, with its own key.
         if ((await lookup(network.rpc, network.registry, payer.address)) !== null) {
@@ -278,6 +283,7 @@ function RegisterStep({ entropy, onDone }: { entropy: Uint8Array; onDone(account
           <InlineError>This account is already protected.</InlineError>
         </div>
       )}
+      <FundsNote need={already ? null : estimate.expected} />
       <div className={shared.after24}>
         {state.phase === "idle" ? (
           account !== null ? (

@@ -4,6 +4,7 @@ import { type CommitRecord, Journal, Kit, keysLeft, kitMatches, leaves, lookup, 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { DoneCard } from "@/components/DoneCard";
+import { FundsNote } from "@/components/FundsNote";
 import { Page } from "@/components/Page";
 import { Summary } from "@/components/Summary";
 import { TxStatus } from "@/components/TxStatus";
@@ -115,6 +116,7 @@ function RenewStep({ record, secret, onDone }: { record: CommitRecord; secret: S
 
   const send = async () => {
     const ok = await run({
+      cost: estimate.expected,
       async prepare() {
         // Read the account again: the keys spent since step 1 must not sign.
         const fresh = await lookup(network.rpc, network.registry, record.account);
@@ -150,6 +152,7 @@ function RenewStep({ record, secret, onDone }: { record: CommitRecord; secret: S
           { label: "Cost", value: formatGnot(estimate.expected) },
         ]}
       />
+      <FundsNote need={estimate.expected} />
       <div className={styles.after24}>
         {state.phase === "idle" ? (
           <Button onClick={() => void send()} disabled={wallet.status === "checking"}>

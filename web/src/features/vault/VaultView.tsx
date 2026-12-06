@@ -4,6 +4,7 @@ import type { CommitRecord } from "@rootlatch/sdk";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, ButtonLink, TextLink } from "@/components/Button";
 import fieldStyles from "@/components/Field.module.css";
+import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
 import { Page } from "@/components/Page";
 import { TxStatus } from "@/components/TxStatus";
@@ -200,6 +201,7 @@ function Deposit({ account, onDeposited }: { account: string; onDeposited(): voi
     if (amount === null || estimate === null) return;
     let before: number | null = null;
     const ok = await run({
+      cost: amount + estimate.expected,
       async prepare(payer) {
         if (payer.address !== account) throw new Error("Only the account itself can deposit. Select it in Adena.");
         before = (await readHolding(account)).balance;
@@ -254,6 +256,7 @@ function Deposit({ account, onDeposited }: { account: string; onDeposited(): voi
           {estimate !== null ? `It costs about ${formatGnot(estimate.expected)} on top of the amount. ` : ""}Only this account can
           deposit.
         </p>
+        <FundsNote need={amount !== null && estimate !== null ? amount + estimate.expected : null} />
         <div className={stepStyles.after24}>
           {state.phase === "idle" ? (
             <Button type="submit" disabled={amount === null || estimate === null || wallet.status === "checking"}>

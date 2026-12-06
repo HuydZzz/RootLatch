@@ -22,6 +22,8 @@ export interface Network {
   gnoweb: string;
   /** Block explorer, for transactions. Empty when there is none. */
   explorer: string;
+  /** Where test GNOT can be had for this chain, offered when a wallet holds too little. */
+  faucet: string;
 }
 
 function env(value: string | undefined, fallback: string): string {
@@ -44,6 +46,7 @@ export const network: Network = {
   vault: env(process.env.NEXT_PUBLIC_VAULT_PATH, vaultNextTo(registryPath)),
   gnoweb: env(process.env.NEXT_PUBLIC_GNOWEB_URL, "https://onyx.testnets.gno.land"),
   explorer: env(process.env.NEXT_PUBLIC_EXPLORER_URL, "https://gnoscan.io"),
+  faucet: env(process.env.NEXT_PUBLIC_FAUCET_URL, "https://faucet.gno.land"),
 };
 
 export const registry: Registry = { chainID: network.chainId, path: network.registry };

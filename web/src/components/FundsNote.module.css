@@ -1,0 +1,9 @@
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 24px;
+  font: var(--text-body-small);
+  color: var(--color-status-warning);
+}

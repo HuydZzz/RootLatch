@@ -109,8 +109,9 @@ export function WordGrid({ words, onChange, onSubmit }: WordGridProps) {
     focus(index + filled.length);
   };
 
+  // Never machine-translated, suggestions included: a translated word is a wrong word.
   return (
-    <div className={styles.grid}>
+    <div className={`${styles.grid} notranslate`} translate="no">
       {words.map((value, index) => {
         const word = normalize(value);
         const wrong = touched.has(index) && focused !== index && word !== "" && !isWord(word);

@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { DoneCard } from "@/components/DoneCard";
+import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
 import { KeyChoice, type KeySource } from "@/components/KeyChoice";
 import { Page } from "@/components/Page";
@@ -195,6 +196,7 @@ function SendStep({
     if (estimate === null) return;
     let leaf = -1;
     const ok = await run({
+      cost: estimate.expected,
       async prepare() {
         // Read the account again: the keys spent since step 1 must not sign.
         const fresh = await lookup(network.rpc, network.registry, record.account);
@@ -261,6 +263,7 @@ function SendStep({
         ]}
       />
       <p className={`${styles.note} ${styles.noteDefault}`}>Any wallet can pay for this. The old key is not needed.</p>
+      <FundsNote need={estimate !== null ? estimate.expected : null} />
       <div className={styles.after24}>
         {state.phase === "idle" ? (
           <Button onClick={() => void send()} disabled={estimate === null || wallet.status === "checking"}>

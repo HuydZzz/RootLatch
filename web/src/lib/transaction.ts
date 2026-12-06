@@ -4,8 +4,11 @@ import type { Call } from "@rootlatch/sdk";
 import { useCallback, useRef, useState } from "react";
 import type { TxPhase } from "@/components/TxStatus";
 import { type Account, type Fee, WalletError, canSignOnly, sendCall, signCall } from "./adena";
+import { readBalance } from "./balance";
 import { BroadcastTimeout, broadcastCommit } from "./broadcast";
 import { useWallet } from "./wallet";
+
+const NOT_ENOUGH_GNOT = "The paying wallet does not hold enough GNOT.";
 
 export interface TxState {
   phase: TxPhase | "idle";
@@ -14,6 +17,8 @@ export interface TxState {
 }
 
 export interface TxTask {
+  /** What the paying wallet must hold, in ugnot: the fee, the storage deposit and any GNOT sent along. */
+  cost?: number;
   /** Builds the call once the paying account is known; may throw to stop. */
   prepare(payer: Account): Promise<{ call: Call; fee: Fee }>;
   /** Reads the chain and tells whether the change is there. */
@@ -27,7 +32,7 @@ function explain(reason: string): string {
   if (/already used/i.test(reason)) return "That one-time key was already used. Try again: another one will sign.";
   if (/proof rejected/i.test(reason)) return "The network did not accept the signature. Try again.";
   if (/already has a commit/i.test(reason)) return "This account is already protected.";
-  if (/insufficient|not enough|funds/i.test(reason)) return "The paying wallet does not hold enough GNOT.";
+  if (/insufficient|not enough|funds/i.test(reason)) return NOT_ENOUGH_GNOT;
   if (/session key/i.test(reason)) return "Register with the account's own key, not a session key.";
   // The vault's refusals.
   if (/must carry nonce/i.test(reason)) return "Another withdrawal went through since this one was signed. Check the vault before trying again.";
@@ -71,6 +76,15 @@ export function useTransaction() {
       try {
         const payer = await wallet.ready();
         if (payer === null) return false;
+        // A wallet short of GNOT hears it here, before its prompt opens for a
+        // transaction the chain would refuse. A failed read decides nothing.
+        if (task.cost !== undefined) {
+          const held = await readBalance(payer.address).catch(() => null);
+          if (held !== null && held < BigInt(task.cost)) {
+            setState({ phase: "failed", reason: NOT_ENOUGH_GNOT });
+            return false;
+          }
+        }
         setState({ phase: "waiting" });
         const { call, fee } = await task.prepare(payer);
 
