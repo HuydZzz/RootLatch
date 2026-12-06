@@ -1,4 +1,11 @@
 /**
+ * Where the site is served. Link previews need absolute addresses, so the
+ * picture a shared link shows is given under this one. Set
+ * NEXT_PUBLIC_SITE_URL at build time to serve the site somewhere else.
+ */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim() || "https://rootlatch.xyz";
+
+/**
  * Where the source code of RootLatch can be read: the footer of the landing
  * page links to it. Set NEXT_PUBLIC_REPOSITORY_URL at build time to point
  * somewhere else.
