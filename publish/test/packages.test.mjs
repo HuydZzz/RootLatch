@@ -34,15 +34,17 @@ test("the contracts of this repository are ready to publish", async () => {
       "gno.land/p/nym-rootlatch001/qrc/v1",
       "gno.land/p/nym-rootlatch001/qrcsigner/v1",
       "gno.land/r/nym-rootlatch001/qrcregistry/v1",
+      "gno.land/r/nym-rootlatch001/qrcvault/v1",
     ],
   );
-  const [qrc, signer, registry] = read.packages;
-  assert.deepEqual([qrc.name, signer.name, registry.name], ["qrc", "qrcsigner", "qrcregistry"]);
-  assert.deepEqual([qrc.kind, signer.kind, registry.kind], ["p", "p", "r"]);
+  const [qrc, signer, registry, vault] = read.packages;
+  assert.deepEqual([qrc.name, signer.name, registry.name, vault.name], ["qrc", "qrcsigner", "qrcregistry", "qrcvault"]);
+  assert.deepEqual([qrc.kind, signer.kind, registry.kind, vault.kind], ["p", "p", "r", "r"]);
   assert.deepEqual(qrc.needs, []);
   assert.deepEqual(signer.needs, [qrc.path]);
-  // The tests of the registry sign with the signer package.
+  // The tests of the registry and of the vault sign with the signer package.
   assert.deepEqual(registry.needs, [qrc.path, signer.path]);
+  assert.deepEqual(vault.needs, [qrc.path, signer.path, registry.path]);
 });
 
 test("files come in the order the chain wants, tests included", async () => {

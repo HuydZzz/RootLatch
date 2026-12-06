@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gnolang/gno/gno.land/pkg/gnoclient"
 	"github.com/gnolang/gno/gno.land/pkg/gnoland"
@@ -58,7 +59,8 @@ type testChain struct {
 	chainID  string
 	rpc      *rpcclient.RPCClient
 	keybase  keys.Keybase
-	registry string // package path of the registry realm
+	registry string            // package path of the registry realm
+	paths    map[string]string // package path of each deployed contract, by directory
 	costs    []cost
 	events   []chain.Event // what the last transaction that went through emitted
 }
@@ -68,6 +70,18 @@ type testChain struct {
 var accountNames = []string{"deployer", "alice", "bob", "carol", "relayer", "auditor"}
 
 func newTestChain(t *testing.T) *testChain {
+	t.Helper()
+	return startChain(t, false)
+}
+
+// newLockedChain starts a node where only listed accounts may send ugnot, as
+// on a chain that locks transfers: here, the deployer alone.
+func newLockedChain(t *testing.T) *testChain {
+	t.Helper()
+	return startChain(t, true)
+}
+
+func startChain(t *testing.T, locked bool) *testChain {
 	t.Helper()
 	gnoroot := gnoenv.RootDir()
 	config := integration.TestingMinimalNodeConfig(gnoroot)
@@ -88,6 +102,10 @@ func newTestChain(t *testing.T) *testChain {
 	}
 	state := config.Genesis.AppState.(gnoland.GnoGenesisState)
 	state.Txs = append(state.Txs, txs...)
+	if locked {
+		state.Bank.Params.RestrictedDenoms = []string{ugnot.Denom}
+		state.Auth.Params.UnrestrictedAddrs = append(state.Auth.Params.UnrestrictedAddrs, deployerKey.PubKey().Address())
+	}
 	config.Genesis.AppState = state
 
 	node, remote := integration.TestingInMemoryNode(t, log.NewNoopLogger(), config)
@@ -97,12 +115,13 @@ func newTestChain(t *testing.T) *testChain {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &testChain{t: t, chainID: config.Genesis.ChainID, rpc: rpc, keybase: keys.NewInMemory()}
+	c := &testChain{t: t, chainID: config.Genesis.ChainID, rpc: rpc, keybase: keys.NewInMemory(), paths: map[string]string{}}
 	for index, name := range accountNames {
 		if _, err := c.keybase.CreateAccount(name, integration.DefaultAccount_Seed, "", "", 0, uint32(index)); err != nil {
 			t.Fatal(err)
 		}
 	}
+	// The deployer may send ugnot even on a locked chain.
 	for _, name := range accountNames[1:] {
 		msg := bank.MsgSend{
 			FromAddress: c.address("deployer"),
@@ -163,7 +182,8 @@ func (c *testChain) send(step, sender string, tx *std.Tx) error {
 }
 
 // deploy stages the contracts under the address of the named account and
-// deploys them from it, the way `gnokey maketx addpkg` would.
+// deploys them from it, the way `gnokey maketx addpkg` would. It returns the
+// package path of the registry; c.paths holds those of all the contracts.
 func (c *testChain) deploy(step, deployer string, withTests bool) (registry string) {
 	c.t.Helper()
 	namespace := c.address(deployer).String()
@@ -189,11 +209,9 @@ func (c *testChain) deploy(step, deployer string, withTests bool) (registry stri
 		if err := c.send(step+": "+pkg.Dir, deployer, tx); err != nil {
 			c.t.Fatalf("deploying %s: %v", path, err)
 		}
-		if pkg.Kind == "r" {
-			registry = path
-		}
+		c.paths[pkg.Dir] = path
 	}
-	return registry
+	return c.paths[stage.Registry]
 }
 
 // call sends a call to a function of the registry.
@@ -203,8 +221,15 @@ func (c *testChain) call(step, sender, function string, args ...string) error {
 
 // callAt sends a call to a function of the realm at pkgPath.
 func (c *testChain) callAt(pkgPath, step, sender, function string, args ...string) error {
+	return c.callSend(pkgPath, step, sender, nil, function, args...)
+}
+
+// callSend sends a call to a function of the realm at pkgPath, with coins
+// sent along to the realm.
+func (c *testChain) callSend(pkgPath, step, sender string, coins std.Coins, function string, args ...string) error {
 	msg := vm.MsgCall{
 		Caller:     c.address(sender),
+		Send:       coins,
 		PkgPath:    pkgPath,
 		Func:       function,
 		Args:       args,
@@ -215,6 +240,16 @@ func (c *testChain) callAt(pkgPath, step, sender, function string, args ...strin
 		c.t.Fatal(err)
 	}
 	return c.send(step, sender, tx)
+}
+
+// balance returns the ugnot address holds.
+func (c *testChain) balance(address crypto.Address) int64 {
+	c.t.Helper()
+	coins, _, err := c.client("auditor").QueryBalance(address)
+	if err != nil {
+		c.t.Fatalf("balance of %s: %v", address, err)
+	}
+	return coins.AmountOf(ugnot.Denom)
 }
 
 func (c *testChain) mustCall(step, sender, function string, args ...string) {
@@ -424,6 +459,24 @@ func (h *holder) authorizeArgs(leaf int, app string, payload []byte) []string {
 	return []string{h.account.String(), strconv.Itoa(leaf), b64(payload), b64(a), b64(b)}
 }
 
+// withdrawArgs returns the arguments of a call to Withdraw of the vault at
+// vault, paying amount ugnot to to, approved with leaf.
+func (h *holder) withdrawArgs(vault string, leaf int, amount int64, to crypto.Address, nonce int, validUntil int64) []string {
+	payload := withdrawPayload(amount, to, nonce, validUntil)
+	a, b := h.kit.Sign(leaf, qrc.AuthorizeMessage(h.id, uint32(leaf), vault, []byte(payload)))
+	return []string{
+		h.account.String(), strconv.FormatInt(amount, 10), to.String(),
+		strconv.Itoa(nonce), strconv.FormatInt(validUntil, 10), strconv.Itoa(leaf),
+		b64(a), b64(b),
+	}
+}
+
+// withdrawPayload is what the vault's WithdrawPayload returns: the line a
+// one-time key signs to approve a withdrawal.
+func withdrawPayload(amount int64, to crypto.Address, nonce int, validUntil int64) string {
+	return fmt.Sprintf("withdraw %dugnot to %s nonce %d valid until %d", amount, to.String(), nonce, validUntil)
+}
+
 func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
 
 func hexSHA256(b []byte) string {
@@ -602,6 +655,205 @@ func TestAuthorizeOnChain(t *testing.T) {
 	}
 
 	printCosts(t, c.costs)
+}
+
+// TestVaultOnChain runs the example vault on a gno.land node: a deposit sent
+// with its coins, then a withdrawal approved with a one-time key and sent by
+// an account that has nothing to do with it. It prints what every step cost.
+func TestVaultOnChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts a node")
+	}
+	c := newTestChain(t)
+	c.registry = c.deploy("Deploy", "deployer", false)
+	vault := c.paths["qrcvault"]
+	vaultAddress := gnolang.DerivePkgCryptoAddr(vault)
+
+	alice := c.holder("alice", 0, qrc.MinHeight)
+	aliceSHA256, aliceKeccak256 := alice.roots()
+	account := alice.account.String()
+	bob := c.address("bob")
+	five := std.Coins{{Denom: ugnot.Denom, Amount: 5_000_000}}
+
+	// Coins nothing could take out are refused.
+	if err := c.callSend(vault, "", "alice", five, "Deposit"); err == nil || !strings.Contains(err.Error(), "no commit in the registry") {
+		t.Fatalf("a deposit without commit: %v", err)
+	}
+	c.mustCall("Register, 64 keys", "alice", "Register", aliceSHA256, aliceKeccak256, "6")
+
+	vaultBefore := c.balance(vaultAddress)
+	if err := c.callSend(vault, "Vault: deposit", "alice", five, "Deposit"); err != nil {
+		t.Fatalf("deposit: %v", err)
+	}
+	if got := c.balance(vaultAddress); got != vaultBefore+5_000_000 {
+		t.Fatalf("the vault holds %d ugnot after the deposit, want %d", got, vaultBefore+5_000_000)
+	}
+	if got := c.evalAt(vault, fmt.Sprintf("Balance(%q)", account)); got != "(5000000 int64)" {
+		t.Fatalf("Balance(alice) = %s after the deposit", got)
+	}
+	if !c.emitted("Deposited", map[string]string{"account": account, "amount": "5000000", "balance": "5000000"}) {
+		t.Fatalf("no Deposited event among %v", c.events)
+	}
+
+	// The line the key signs is the one the vault writes.
+	validUntil := time.Now().Add(time.Hour).Unix()
+	payload := withdrawPayload(2_000_000, bob, 0, validUntil)
+	expression := fmt.Sprintf("WithdrawPayload(2000000, %q, 0, %d)", bob.String(), validUntil)
+	if got := c.evalAt(vault, expression); got != fmt.Sprintf("(%q string)", payload) {
+		t.Fatalf("%s = %s, want %q", expression, got, payload)
+	}
+	withdraw := alice.withdrawArgs(vault, 0, 2_000_000, bob, 0, validUntil)
+
+	// Whoever relays the approval cannot pay someone else with it.
+	stolen := append([]string(nil), withdraw...)
+	stolen[2] = c.address("relayer").String()
+	c.mustFailAt(vault, "sha256 proof rejected", "relayer", "Withdraw", stolen...)
+	// Nor pay the vault itself, where the coins would be held for no account.
+	self := append([]string(nil), withdraw...)
+	self[2] = vaultAddress.String()
+	c.mustFailAt(vault, "the vault cannot pay itself", "relayer", "Withdraw", self...)
+
+	bobBefore := c.balance(bob)
+	c.mustCallAt(vault, "Vault: withdraw with a one-time key", "relayer", "Withdraw", withdraw...)
+	if got := c.balance(bob); got != bobBefore+2_000_000 {
+		t.Fatalf("bob holds %d ugnot after the withdrawal, want %d", got, bobBefore+2_000_000)
+	}
+	if got := c.balance(vaultAddress); got != vaultBefore+3_000_000 {
+		t.Fatalf("the vault holds %d ugnot after the withdrawal, want %d", got, vaultBefore+3_000_000)
+	}
+	withdrawn := map[string]string{
+		"account": account,
+		"to":      bob.String(),
+		"amount":  "2000000",
+		"nonce":   "0",
+		"leaf":    "0",
+		"balance": "3000000",
+	}
+	if !c.emitted("Withdrawn", withdrawn) {
+		t.Fatalf("no Withdrawn event with %v among %v", withdrawn, c.events)
+	}
+	authorized := map[string]string{
+		"account":       account,
+		"leaf":          "0",
+		"app":           vault,
+		"payloadSHA256": hexSHA256([]byte(payload)),
+	}
+	if !c.emitted("Authorized", authorized) {
+		t.Fatalf("no Authorized event with %v among %v", authorized, c.events)
+	}
+
+	// An approval goes through once.
+	c.mustFailAt(vault, "carries nonce 0", "relayer", "Withdraw", withdraw...)
+	if got := c.evalAt(vault, fmt.Sprintf("Nonce(%q)", account)); got != "(1 int)" {
+		t.Fatalf("Nonce(alice) = %s, want 1", got)
+	}
+	if record := c.lookup(alice.account); record["usedCount"] != float64(1) {
+		t.Fatalf("after the withdrawal: %v", record)
+	}
+
+	printCosts(t, c.costs)
+}
+
+// TestVaultLockedOnChain deposits on a chain where only listed accounts may
+// send ugnot. The vault could never pay out there, so it refuses the deposit,
+// even from an account that may send the coins, rather than keep them.
+func TestVaultLockedOnChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts a node")
+	}
+	c := newLockedChain(t)
+	c.registry = c.deploy("Deploy", "deployer", false)
+	vault := c.paths["qrcvault"]
+	vaultAddress := gnolang.DerivePkgCryptoAddr(vault)
+
+	owner := c.holder("deployer", 0, qrc.MinHeight)
+	rootSHA256, rootKeccak256 := owner.roots()
+	c.mustCall("Register, 64 keys", "deployer", "Register", rootSHA256, rootKeccak256, "6")
+
+	one := std.Coins{{Denom: ugnot.Denom, Amount: 1_000_000}}
+	err := c.callSend(vault, "", "deployer", one, "Deposit")
+	if err == nil || !strings.Contains(err.Error(), "restricted token transfer") {
+		t.Fatalf("a deposit on a locked chain: %v, want it refused", err)
+	}
+	if got := c.balance(vaultAddress); got != 0 {
+		t.Fatalf("the vault holds %d ugnot after the refused deposit", got)
+	}
+	if got := c.evalAt(vault, fmt.Sprintf("Balance(%q)", owner.account.String())); got != "(0 int64)" {
+		t.Fatalf("Balance(deployer) = %s after the refused deposit", got)
+	}
+}
+
+// TestGrowthOnChain measures what the steps cost as accounts pile up: the
+// registry and the vault keep them in trees that deepen as they fill. It
+// registers and deposits for 64 accounts, and binds, withdraws and renews
+// with the first, alone, and with the last. It prints the steps of those two,
+// then the least and the most a registration and a deposit cost.
+func TestGrowthOnChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts a node")
+	}
+	c := newTestChain(t)
+	c.registry = c.deploy("Deploy", "deployer", false)
+	vault := c.paths["qrcvault"]
+
+	const accounts = 64
+	funding := make([]bank.MsgSend, 0, accounts)
+	for i := 1; i <= accounts; i++ {
+		name := fmt.Sprintf("user%02d", i)
+		if _, err := c.keybase.CreateAccount(name, integration.DefaultAccount_Seed, "", "", 0, uint32(100+i)); err != nil {
+			t.Fatal(err)
+		}
+		funding = append(funding, bank.MsgSend{
+			FromAddress: c.address("deployer"),
+			ToAddress:   c.address(name),
+			Amount:      std.Coins{{Denom: ugnot.Denom, Amount: 100_000_000}},
+		})
+	}
+	if _, err := c.client("deployer").Send(c.config(), funding...); err != nil {
+		t.Fatalf("funding: %v", err)
+	}
+
+	one := std.Coins{{Denom: ugnot.Denom, Amount: 1_000_000}}
+	validUntil := time.Now().Add(time.Hour).Unix()
+	c.costs = nil
+	for i := 1; i <= accounts; i++ {
+		name := fmt.Sprintf("user%02d", i)
+		h := c.holder(name, 0, qrc.MinHeight)
+		rootSHA256, rootKeccak256 := h.roots()
+		c.mustCall(fmt.Sprintf("Register #%d", i), name, "Register", rootSHA256, rootKeccak256, "6")
+		if err := c.callSend(vault, fmt.Sprintf("Deposit #%d", i), name, one, "Deposit"); err != nil {
+			t.Fatalf("deposit #%d: %v", i, err)
+		}
+		if i != 1 && i != accounts {
+			continue
+		}
+		c.mustCall(fmt.Sprintf("Bind #%d, ML-DSA-65 key", i), "relayer", "Bind", h.bindArgs(0, "ML-DSA-65", fakeKey(sizeMLDSA65))...)
+		c.mustCallAt(vault, fmt.Sprintf("Withdraw #%d", i), "relayer", "Withdraw", h.withdrawArgs(vault, 1, 500_000, c.address("bob"), 0, validUntil)...)
+		c.mustCall(fmt.Sprintf("Rotate #%d", i), "relayer", "Rotate", h.rotateArgs(2, c.holder(name, 1, qrc.MinHeight))...)
+	}
+
+	// The least and the most each step cost, in gas and in storage.
+	type span struct{ gas, storage [2]int64 }
+	spans := map[string]*span{}
+	var ends []cost
+	for _, row := range c.costs {
+		step, number, _ := strings.Cut(row.Step, " #")
+		if n, _, _ := strings.Cut(number, ","); n == "1" || n == strconv.Itoa(accounts) {
+			ends = append(ends, row)
+		}
+		s, ok := spans[step]
+		if !ok {
+			s = &span{gas: [2]int64{row.Gas, row.Gas}, storage: [2]int64{row.Storage, row.Storage}}
+			spans[step] = s
+		}
+		s.gas = [2]int64{min(s.gas[0], row.Gas), max(s.gas[1], row.Gas)}
+		s.storage = [2]int64{min(s.storage[0], row.Storage), max(s.storage[1], row.Storage)}
+	}
+	printCosts(t, ends)
+	for _, step := range []string{"Register", "Deposit"} {
+		s := spans[step]
+		t.Logf("%s, over the %d accounts: %d to %d gas, %d to %d bytes of storage", step, accounts, s.gas[0], s.gas[1], s.storage[0], s.storage[1])
+	}
 }
 
 func printCosts(t *testing.T, costs []cost) {

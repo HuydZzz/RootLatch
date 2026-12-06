@@ -190,7 +190,7 @@ func run(rpcAddress, signerAddress, contracts string, inert bool) error {
 // registryPath is the path of the registry realm under namespace.
 func registryPath(namespace string) string {
 	for _, pkg := range stage.Packages {
-		if pkg.Kind == "r" {
+		if pkg.Dir == stage.Registry {
 			return pkg.Path(namespace)
 		}
 	}

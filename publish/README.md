@@ -36,6 +36,7 @@ Measured on gno 1.8.1 with gas at 1 ugnot for 1000 gas and storage at 100 ugnot 
 | `qrc` | 0.05 GNOT | 2.24 GNOT |
 | `qrcsigner` | 0.03 GNOT | 0.54 GNOT |
 | `qrcregistry` | 0.09 GNOT | 2.86 GNOT |
+| `qrcvault` | 0.05 GNOT | 1.78 GNOT |
 
 The chain locks the deposit of a package from the publishing wallet when the package is enabled, not when it is submitted: the wallet must still hold it then. For each package the page asks for a limit of four times the size of its source, 10 GNOT at least. The chain takes only what the package uses.
 

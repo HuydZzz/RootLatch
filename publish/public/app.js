@@ -313,6 +313,11 @@ function head(number, title, status) {
   return el("div", { class: "head" }, el("span", { class: "number", "aria-hidden": "true", text: String(number) }), el("h2", { text: title }), status);
 }
 
+/** Joins names as a sentence does: "a", "a and b", "a, b and c". */
+function listOf(names) {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
 /** The label of a button while its step is in flight. */
 function working(phase, label) {
   if (phase === "wallet") return "Confirm in Adena";
@@ -407,7 +412,7 @@ function packageRow(view) {
         key: `publish:${view.path}`,
       }),
     );
-    if (waiting) side.push(el("p", { class: "note", text: `After ${view.waitingFor.join(" and ")}` }));
+    if (waiting) side.push(el("p", { class: "note", text: `After ${listOf(view.waitingFor)}` }));
   }
   if (view.again) {
     side.push(button(working(view.busy, "Submit again"), () => actions.publish(view.path), { kind: "secondary", key: `again:${view.path}` }));

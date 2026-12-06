@@ -2,7 +2,8 @@
 // machine that takes new code the way the testnets of gno.land do: the page
 // of publish/ submits each package, and gpao, the program that approves
 // packages on those testnets, enables it. The wallet holds what the faucet
-// of a testnet gives. Then the published registry is used once.
+// of a testnet gives. Then the published registry is used once, and the
+// published vault is checked to read it.
 //
 //   node publish.mjs [folder] [--page-gas]
 //
@@ -120,7 +121,7 @@ try {
   const row = (dir) => card("Packages").getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: dir, exact: true }) });
 
   const packages = (await readdir(contracts, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-  const order = ["qrc", "qrcsigner", "qrcregistry"];
+  const order = ["qrc", "qrcsigner", "qrcregistry", "qrcvault"];
   if (packages.sort().join() !== [...order].sort().join()) throw new Error(`unexpected packages: ${packages}`);
 
   // 1. The wallet: connect, then move to the chain.
@@ -172,6 +173,7 @@ try {
   await row("qrc").getByRole("button", { name: "Publish", exact: true, disabled: false }).waitFor();
   await row("qrcsigner").getByText("After qrc", { exact: true }).waitFor();
   await row("qrcregistry").getByText("After qrc and qrcsigner", { exact: true }).waitFor();
+  await row("qrcvault").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
   await shot("5 Ready to publish");
 
   for (const dir of order) {
@@ -230,6 +232,14 @@ try {
     throw new Error(`the published registry did not take a commit and a key: ${await count()}, ${JSON.stringify(record)}`);
   }
   summary.registry = { path: chain.registry, accountsAndThoseWithAKey: (await count()).replace("\n", ", "), keysSpentByTheSample: record.usedCount };
+
+  // The vault the page published is the one built on that registry.
+  const vault = chain.registry.replace(/\/qrcregistry\/v1$/, "/qrcvault/v1");
+  const held = (await text(chain.rpc, "vm/qeval", `${vault}.Total()`)).trim();
+  if (held !== "(0 int64)\n(0 int)") throw new Error(`a fresh vault holds ${held}`);
+  const keysLeft = await text(chain.rpc, "vm/qrender", `${vault}:${payer}`);
+  if (!keysLeft.includes("| One-time keys left | 63 |")) throw new Error(`the vault does not read the registry:\n${keysLeft}`);
+  summary.vault = { path: vault, total: held.replace("\n", ", ") };
   summary.balanceLeft = gnot(await balance());
   summary.totalSpent = gnot(100_000_000n - (await balance()));
 } catch (error) {

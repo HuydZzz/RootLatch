@@ -187,7 +187,7 @@ seed = HMAC-SHA256(key = entropy,
 - **Restored devices.** A device restored from the words does not know what another device signed. It picks leaves at random, which makes a clash unlikely, and should rotate soon.
 - **The last key.** Once every key of a commit is spent, the account can never bind, rotate or authorize again. A wallet keeps the last key of a commit for a rotation.
 - **Pending requests.** A signed request stays valid until its leaf is spent or the account rotates, and requests take effect in the order they land, whoever sends them. Only a rotation cancels a pending request.
-- **Approvals.** The registry gives an approval no deadline and no nonce. A realm that accepts approvals puts both in its payload and checks them. An approval names a package path, so the signer checks what runs at that path before signing.
+- **Approvals.** The registry gives an approval no deadline and no nonce. A realm that accepts approvals puts both in its payload and checks them. An approval names a package path, so the signer checks what runs at that path before signing. `contracts/qrcvault` shows one way: each withdrawal it pays carries the account's next nonce and a time limit, in a line the vault writes itself from the arguments of the call.
 - **Registration.** Register while the usual key is still safe. Whoever holds the usual key before the owner registers could register a commit of their own.
 
 ## 9. Test vectors

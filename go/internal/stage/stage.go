@@ -30,7 +30,12 @@ var Packages = []Package{
 	{Dir: "qrc", Kind: "p"},
 	{Dir: "qrcsigner", Kind: "p"},
 	{Dir: "qrcregistry", Kind: "r"},
+	{Dir: "qrcvault", Kind: "r"},
 }
+
+// Registry is the directory of the registry realm, the one the others
+// build on.
+const Registry = "qrcregistry"
 
 // Path returns the path of the package once deployed under namespace.
 func (p Package) Path(namespace string) string {
