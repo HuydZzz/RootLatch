@@ -16,6 +16,8 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/recover/", label: "Recover", icon: "key" },
   { href: "/renew/", label: "Renew keys", icon: "refresh" },
   { href: "/lookup/", label: "Look up", icon: "search" },
+  // The example vault, where the network has one.
+  ...(network.vault !== "" ? [{ href: "/vault/", label: "Vault", icon: "wallet" as const }] : []),
 ];
 
 function isActive(pathname: string, href: string): boolean {

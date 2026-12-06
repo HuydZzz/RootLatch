@@ -1,0 +1,101 @@
+/* The vault page takes its cards from My account. */
+.card {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.intro {
+  margin-bottom: 24px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+/* A sentence and the one thing to do about it. */
+.message {
+  padding: 32px;
+}
+
+.messageText {
+  font: var(--text-body-large);
+  color: var(--color-text-primary);
+}
+
+.messageAction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.held,
+.deposit {
+  padding: 28px;
+}
+
+.deposit {
+  margin-top: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+}
+
+.label {
+  font: var(--text-label-default);
+  color: var(--color-text-secondary);
+}
+
+.value {
+  margin-top: 13px;
+  font: var(--text-title-section);
+  letter-spacing: var(--text-title-section-tracking);
+  color: var(--color-text-primary);
+}
+
+.detail {
+  margin-top: 11px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.depositForm {
+  margin-top: 20px;
+}
+
+/* Under a field, what it is measured against. */
+.fieldNote {
+  margin-top: 10px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+.nextField {
+  margin-top: 24px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .message {
+    padding: 24px;
+  }
+
+  .held,
+  .deposit {
+    padding: 20px;
+  }
+}

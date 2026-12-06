@@ -29,6 +29,14 @@ function explain(reason: string): string {
   if (/already has a commit/i.test(reason)) return "This account is already protected.";
   if (/insufficient|not enough|funds/i.test(reason)) return "The paying wallet does not hold enough GNOT.";
   if (/session key/i.test(reason)) return "Register with the account's own key, not a session key.";
+  // The vault's refusals.
+  if (/must carry nonce/i.test(reason)) return "Another withdrawal went through since this one was signed. Check the vault before trying again.";
+  if (/approval was valid until/i.test(reason)) return "This approval has expired. Start again.";
+  if (/kept for a renewal/i.test(reason)) return "Only the key kept for renewing is left. Renew the keys first.";
+  if (/holds nothing for this account|amount must be between/i.test(reason)) return "The vault holds less than that for this account.";
+  if (/no commit in the registry/i.test(reason)) return "This account is not protected. Protect it first.";
+  if (/every one-time key of this account is spent/i.test(reason)) return "This account has no one-time key left, so nothing could take GNOT out of the vault for it.";
+  if (/cannot pay itself/i.test(reason)) return "The vault cannot send GNOT to itself. Choose another address.";
   return reason.endsWith(".") ? reason : `${reason}.`;
 }
 

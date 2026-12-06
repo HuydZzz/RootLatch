@@ -25,9 +25,11 @@ import {
   leaves,
   parseLatest,
   parseLookup,
+  prepareAuthorize,
   prepareBind,
   prepareRotate,
   registerCall,
+  utf8,
 } from "../src/index.js";
 
 interface SignatureVector {
@@ -35,6 +37,8 @@ interface SignatureVector {
   leaf: number;
   keyType?: string;
   key?: string;
+  app?: string;
+  payload?: string;
   proofSHA256: { sha256: string };
   proofKeccak256: { sha256: string };
 }
@@ -81,6 +85,7 @@ function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick
 
 const bindVector = first.signatures.find((s) => s.action === "bind")!;
 const rotateVector = first.signatures.find((s) => s.action === "rotate")!;
+const authorizeVector = first.signatures.find((s) => s.action === "authorize")!;
 const bindKey = hexToBytes(bindVector.key!);
 
 describe("Lookup answers", () => {
@@ -222,6 +227,31 @@ describe("calls", () => {
     assert.deepEqual(proofHashes(prepared.call.args, 5), [rotateVector.proofSHA256.sha256, rotateVector.proofKeccak256.sha256]);
   });
 
+  it("approve a payload with exactly the proofs of the test vectors", () => {
+    // The vector signs with the last of the 64 keys: a journal that picks the
+    // last free key, while one more is left for a rotation, takes it.
+    const record = recordFor(kit);
+    const journal = new Journal(new MemoryStorage(), { random: (bound) => bound - 1 });
+    const app = authorizeVector.app!;
+    const approval = prepareAuthorize({ registry, record, kit, journal, app, payload: hexToBytes(authorizeVector.payload!) });
+    assert.deepEqual(pick(approval, "leaf", "reused", "landed"), { leaf: authorizeVector.leaf, reused: false, landed: false });
+    assert.deepEqual(
+      [bytesToHex(sha256(approval.proofs.sha256)), bytesToHex(sha256(approval.proofs.keccak256))],
+      [authorizeVector.proofSHA256.sha256, authorizeVector.proofKeccak256.sha256],
+    );
+  });
+
+  it("approve nothing for words that do not hold the current commit, or for no realm", () => {
+    const record = recordFor(kit);
+    const journal = new Journal(new MemoryStorage());
+    const otherWords = Kit.derive(new Uint8Array(32).fill(9), first.id, first.height);
+    assert.throws(() => prepareAuthorize({ registry, record, kit: otherWords, journal, app: authorizeVector.app!, payload: utf8("x") }), {
+      message: /these recovery words do not hold the current commit/,
+    });
+    assert.throws(() => prepareAuthorize({ registry, record, kit, journal, app: "", payload: utf8("x") }), RangeError);
+    assert.deepEqual(journal.entries(first.id), []);
+  });
+
   it("refuse words that do not hold the current commit", () => {
     const record = recordFor(kit);
     assert.equal(kitMatches(kit, registry, record), true);
@@ -317,6 +347,21 @@ describe("the journal", () => {
     assert.throws(() => prepareRotate({ registry, record: recordFor(kit, all), kit, next: nextKit, journal: new Journal(new MemoryStorage()) }), {
       message: /no one-time key is left/,
     });
+  });
+
+  it("takes approvals as requests like any other", () => {
+    const journal = new Journal(new MemoryStorage());
+    const app = authorizeVector.app!;
+    const approve = (payload: string, record = recordFor(kit), realm = app) =>
+      prepareAuthorize({ registry, record, kit, journal, app: realm, payload: utf8(payload), strategy: "lowest" });
+    assert.equal(approve("withdraw 1ugnot").leaf, 0);
+    assert.deepEqual(pick(approve("withdraw 1ugnot"), "leaf", "reused", "landed"), { leaf: 0, reused: true, landed: false });
+    assert.deepEqual(pick(approve("withdraw 1ugnot", recordFor(kit, [0])), "leaf", "reused", "landed"), { leaf: 0, reused: true, landed: true });
+    assert.equal(approve("withdraw 2ugnot").leaf, 1);
+    assert.equal(approve("withdraw 1ugnot", recordFor(kit), "gno.land/r/other/app").leaf, 2);
+    assert.equal(bind(journal, recordFor(kit)).leaf, 3);
+    const allButLast = Array.from({ length: 63 }, (_, leaf) => leaf);
+    assert.throws(() => approve("withdraw 3ugnot", recordFor(kit, allButLast)), { message: /renew the keys first/ });
   });
 
   it("picks keys at random by default", () => {

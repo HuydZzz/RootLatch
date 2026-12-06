@@ -2,7 +2,7 @@ import { addressBytes } from "./address.js";
 import { bytesToHex, equal, hexToBytes, toBase64 } from "./bytes.js";
 import { HASH_SIZE, LATEST_KEPT, MAX_KEY_SIZE, MAX_KEY_TYPE_SIZE, isHeight, leaves } from "./constants.js";
 import type { Journal, LeafStrategy } from "./journal.js";
-import { type CommitID, bindMessage, rotateMessage } from "./message.js";
+import { type CommitID, authorizeMessage, bindMessage, rotateMessage } from "./message.js";
 import type { Kit, PerHash } from "./signer.js";
 import { verify } from "./verify.js";
 
@@ -221,12 +221,15 @@ export function kitMatches(kit: Kit, registry: Registry, record: CommitRecord): 
   return equal(roots.sha256, record.rootSHA256) && equal(roots.keccak256, record.rootKeccak256);
 }
 
-/** A call to a function of the registry, with its arguments as a gno.land MsgCall carries them. */
+/** A call to a function of a realm, with its arguments as a gno.land MsgCall carries them. */
 export interface Call {
   pkgPath: string;
-  func: "Register" | "Bind" | "Rotate";
+  /** For instance "Bind". */
+  func: string;
   /** Text arguments; byte arguments are base64, roots hex. */
   args: string[];
+  /** Coins sent along with the call, for instance "5000000ugnot". None when left out. */
+  send?: string;
 }
 
 /** A signed call, ready to send. */
@@ -393,6 +396,62 @@ export function prepareRotate(request: RotateRequest): Prepared {
       ],
     },
     leaf: claim.leaf,
+    reused: claim.reused,
+    landed: claim.landed,
+  };
+}
+
+/** What prepareAuthorize needs. */
+export interface AuthorizeRequest {
+  registry: Registry;
+  /** The account, as Lookup returned it just before. */
+  record: CommitRecord;
+  /** The kit of its current commit. */
+  kit: Kit;
+  journal: Journal;
+  /** Package path of the realm the approval is for: the one that passes it on to Authorize. */
+  app: string;
+  /** What the account approves, written the way that realm reads it. */
+  payload: Uint8Array;
+  strategy?: LeafStrategy;
+}
+
+/** A signed approval, for the realm it is meant for. */
+export interface Approval {
+  /** The one-time key it spends. */
+  leaf: number;
+  /** The proof of each tree, to pass on to Authorize. */
+  proofs: PerHash<Uint8Array>;
+  /** This very approval was signed with this key before, on this device. */
+  reused: boolean;
+  /** The key is already spent on chain: with reused, the approval most likely went through. */
+  landed: boolean;
+}
+
+/**
+ * Signs an approval of payload on behalf of the account, for the realm at
+ * app. That realm passes it to the registry's Authorize through a function
+ * of its own: the registry checks the proofs and spends the key, the realm
+ * decides what the payload means. The registry adds no nonce and no time
+ * limit; a realm that needs them reads them from the payload.
+ *
+ * Like a bind, the journal records the key before anything is signed, and
+ * the last key is left for a rotation.
+ */
+export function prepareAuthorize(request: AuthorizeRequest): Approval {
+  const { registry, record, kit, app, payload } = request;
+  if (app === "") throw new RangeError("app is the package path of the realm the approval is for");
+  const id = expectKit(kit, registry, record);
+  const claim = request.journal.claim({
+    id,
+    record,
+    purpose: "other",
+    message: (leaf) => authorizeMessage(id, leaf, app, payload),
+    ...(request.strategy !== undefined && { strategy: request.strategy }),
+  });
+  return {
+    leaf: claim.leaf,
+    proofs: signChecked(kit, record, claim.leaf, claim.message),
     reused: claim.reused,
     landed: claim.landed,
   };

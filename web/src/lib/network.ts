@@ -16,6 +16,8 @@ export interface Network {
   rpc: string;
   /** Package path of the registry realm. */
   registry: string;
+  /** Package path of the example vault, next to the registry. Empty when there is none. */
+  vault: string;
   /** gnoweb, where the registry and its account pages can be read. */
   gnoweb: string;
   /** Block explorer, for transactions. Empty when there is none. */
@@ -26,11 +28,20 @@ function env(value: string | undefined, fallback: string): string {
   return value !== undefined && value.trim() !== "" ? value.trim() : fallback;
 }
 
+/** The vault is published next to the registry, under the same namespace. */
+function vaultNextTo(registryPath: string): string {
+  const match = /^(.+)\/qrcregistry\/v1$/.exec(registryPath);
+  return match ? `${match[1]}/qrcvault/v1` : "";
+}
+
+const registryPath = env(process.env.NEXT_PUBLIC_REGISTRY_PATH, "gno.land/r/nym-rootlatch001/qrcregistry/v1");
+
 export const network: Network = {
   chainId: env(process.env.NEXT_PUBLIC_CHAIN_ID, "onyx-1"),
   name: env(process.env.NEXT_PUBLIC_CHAIN_NAME, "Gno.land testnet"),
   rpc: env(process.env.NEXT_PUBLIC_RPC_URL, "https://rpc.onyx.testnets.gno.land:443"),
-  registry: env(process.env.NEXT_PUBLIC_REGISTRY_PATH, "gno.land/r/nym-rootlatch001/qrcregistry/v1"),
+  registry: registryPath,
+  vault: env(process.env.NEXT_PUBLIC_VAULT_PATH, vaultNextTo(registryPath)),
   gnoweb: env(process.env.NEXT_PUBLIC_GNOWEB_URL, "https://onyx.testnets.gno.land"),
   explorer: env(process.env.NEXT_PUBLIC_EXPLORER_URL, "https://gnoscan.io"),
 };
@@ -50,6 +61,11 @@ export function accountPageUrl(account: string): string {
 /** The home page of the registry on gnoweb. */
 export function registryPageUrl(): string {
   return `${network.gnoweb}${webPath(network.registry)}`;
+}
+
+/** The page of the vault on gnoweb, or the one it writes for an account. */
+export function vaultPageUrl(account?: string): string {
+  return `${network.gnoweb}${webPath(network.vault)}${account !== undefined ? `:${account}` : ""}`;
 }
 
 /**

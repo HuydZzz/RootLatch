@@ -192,7 +192,7 @@ function callMessage(call: Call, caller: string, fee: Fee): CallMessage {
     type: "/vm.m_call",
     value: {
       caller,
-      send: "",
+      send: call.send ?? "",
       max_deposit: `${fee.maxDeposit}ugnot`,
       pkg_path: call.pkgPath,
       func: call.func,

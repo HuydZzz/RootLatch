@@ -23,7 +23,7 @@ const SAMPLE_ACCOUNT = "g1jg8…qf5";
 const SAMPLE_SUMMARY = [
   { label: "Account", value: SAMPLE_ACCOUNT },
   { label: "Recovery keys", value: "64" },
-  { label: "Cost", value: "0.48 GNOT" },
+  { label: "Cost", value: "0.49 GNOT" },
 ];
 
 /** Recovery words of the first step's picture, numbered across the rows. */

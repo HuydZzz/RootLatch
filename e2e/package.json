@@ -12,6 +12,7 @@
     "account": "node account.mjs",
     "renew": "node renew.mjs",
     "lookup": "node lookup.mjs",
+    "vault": "node vault.mjs",
     "wallet": "node wallet.mjs"
   },
   "dependencies": {
