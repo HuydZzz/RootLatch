@@ -1,0 +1,24 @@
+/* The teal and amber glow behind the app, fixed while the page scrolls. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-background-base) url("/images/app-background.jpg") center / cover no-repeat;
+}
+
+.main {
+  min-height: 100dvh;
+  padding: 80px 64px 96px 384px;
+}
+
+@media (max-width: 1200px) {
+  .main {
+    padding-left: 336px;
+  }
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding: 32px 20px 64px;
+  }
+}

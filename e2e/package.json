@@ -1,0 +1,24 @@
+{
+  "name": "@rootlatch/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drives the RootLatch web app in Chrome against a gno.land chain running on this machine.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build:web": "cd ../web && NEXT_PUBLIC_CHAIN_ID=dev NEXT_PUBLIC_CHAIN_NAME='Gno.land testnet' NEXT_PUBLIC_RPC_URL=http://127.0.0.1:26657 NEXT_PUBLIC_REGISTRY_PATH=gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/qrcregistry/v1 NEXT_PUBLIC_GNOWEB_URL=http://127.0.0.1:8888 npm run build",
+    "recover": "node recover.mjs",
+    "protect": "node protect.mjs",
+    "account": "node account.mjs",
+    "renew": "node renew.mjs",
+    "lookup": "node lookup.mjs",
+    "wallet": "node wallet.mjs"
+  },
+  "dependencies": {
+    "@rootlatch/sdk": "file:../sdk",
+    "playwright-core": "1.65.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

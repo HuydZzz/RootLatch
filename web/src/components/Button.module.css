@@ -1,0 +1,102 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font: var(--text-label-button);
+  letter-spacing: var(--text-label-button-tracking);
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    filter 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.primary {
+  background: var(--gradient-primary-button);
+  /* Under the border too, or the gradient starts over along the right edge. */
+  background-origin: border-box;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.secondary {
+  background: var(--color-surface-glass);
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
+  -webkit-backdrop-filter: blur(var(--glass-control-blur));
+  backdrop-filter: blur(var(--glass-control-blur));
+  box-shadow: var(--glass-control-shadow);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-surface-glass-strong);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  background: var(--color-surface-glass);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-tertiary);
+  box-shadow: var(--glass-control-shadow);
+  filter: none;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.icon {
+  flex: none;
+}
+
+/* A link in the accent color, with no frame: "Public page ↗". */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--text-label-button);
+  letter-spacing: var(--text-label-button-tracking);
+  color: var(--color-text-accent);
+  white-space: nowrap;
+}
+
+.link:hover .linkText {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* The arrow of a link to another site leans toward it on hover, up and to the
+   right as the arrow points. */
+.link .icon {
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+
+.link:hover .icon {
+  transform: translate(var(--learn-shift), calc(var(--learn-shift) * -1));
+  transition-duration: var(--learn-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link .icon {
+    transition: none !important;
+  }
+}

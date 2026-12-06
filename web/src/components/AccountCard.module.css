@@ -1,0 +1,33 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 20px;
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+  animation: appear 240ms var(--ease-out);
+}
+
+.address {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+.keys {
+  margin-left: auto;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

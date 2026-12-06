@@ -1,0 +1,54 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-input);
+  color: var(--color-text-secondary);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.chip:hover {
+  background: var(--color-surface-glass);
+  color: var(--color-text-primary);
+}
+
+.text {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+/* The two icons share one place: the check replaces the copy icon a moment. */
+.icons {
+  display: grid;
+  flex: none;
+}
+
+.copy,
+.check {
+  grid-area: 1 / 1;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.check {
+  opacity: 0;
+  transform: scale(0.6);
+  color: var(--color-status-protected);
+}
+
+.copied .copy {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.copied .check {
+  opacity: 1;
+  transform: none;
+}

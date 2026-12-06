@@ -1,0 +1,24 @@
+.form {
+  display: block;
+}
+
+.after24 {
+  margin-top: 24px;
+}
+
+.note {
+  margin-top: 24px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+.noteDefault {
+  font: var(--text-body-default);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}

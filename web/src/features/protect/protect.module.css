@@ -1,0 +1,95 @@
+/* The 24 words, on a glass card. Measured on the design frames: cells of 136
+   by 46 spread over the width, 12 pixels between rows. */
+.panel {
+  position: relative;
+  padding: 24px 25px;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(4, 136px);
+  justify-content: space-between;
+  row-gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: filter 320ms var(--ease-out);
+}
+
+/* Until the person asks: stand-in words under a blur. */
+.hidden {
+  filter: blur(var(--blur-hidden-words));
+  user-select: none;
+  pointer-events: none;
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-input);
+}
+
+.number {
+  flex: none;
+  width: 30px;
+  font: var(--text-mono-small);
+  color: var(--color-text-tertiary);
+}
+
+.wordText {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+.reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* Check: the words asked back, one field each. */
+.field + .field {
+  margin-top: 24px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--text-label-default);
+  color: var(--color-text-secondary);
+}
+
+.wordInput {
+  height: 52px;
+}
+
+.fieldError {
+  margin-top: 8px;
+}
+
+/* A text link after a button sits a step further than two buttons do. */
+.afterButton {
+  margin-left: 12px;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+}

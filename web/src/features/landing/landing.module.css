@@ -1,0 +1,1926 @@
+/*
+ * The landing page, measured on the design frame at 1440 px: content 1280
+ * wide between 80 px margins, cards on a grid of three 416 px columns with
+ * 16 px gaps, 120 px between sections and 48 px under a section's heading.
+ *
+ * Its cards are not the app's frosted glass: they are flat dark fills,
+ * raised (#0C0E10) or base (#050607), edged with a faint stroke, with the
+ * design's soft glows inside them and pictures blended in "screen" so that
+ * only their light shows. The glows are blurred ellipses, as the design
+ * draws them: their places, sizes, blurs and colors were fitted to the frame.
+ *
+ * A card's padding is the design's, inside its 1 px border: the design lays
+ * out inside the stroke too.
+ */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  /* Glows reach past the sides; clip, not hidden, so the header still sticks. */
+  overflow-x: clip;
+  padding-bottom: 40px;
+  background: var(--color-background-base);
+}
+
+.header,
+.page main,
+.footer {
+  width: min(1280px, calc(100% - 160px));
+  margin-inline: auto;
+}
+
+/* A soft glow: a blurred ellipse of one color. */
+.glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.art .glow {
+  z-index: auto;
+}
+
+/* The page's own glows, outside the cards. */
+.glowHero {
+  left: -401px;
+  top: -341px;
+  width: 1171px;
+  height: 881px;
+  background: #203843;
+  filter: blur(81px);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 24px;
+  margin-top: 24px;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 10px 0 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+}
+
+.brandName {
+  font: var(--text-brand-name);
+  letter-spacing: var(--text-brand-name-tracking);
+  color: var(--color-text-primary);
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding-top: 121px;
+}
+
+/*
+ * The design's headings keep the type tokens' letter spacing, but their
+ * letters are drawn as for a smaller size than the browser would choose:
+ * the hero's as for 34 px, a section's as for 28 and a card's as for 22,
+ * fitted to the frame line by line.
+ */
+.heroTitle {
+  max-width: 1130px;
+  font: var(--text-display-hero);
+  font-variation-settings: "opsz" 34;
+  letter-spacing: var(--text-display-hero-tracking);
+  color: var(--color-text-primary);
+}
+
+.heroRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 48px;
+  margin-top: 49px;
+}
+
+.heroLead {
+  max-width: 536px;
+  margin-top: -2px;
+  font: var(--text-body-large);
+  color: var(--color-text-secondary);
+}
+
+.heroActions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.heroButtons {
+  display: flex;
+  gap: 12px;
+}
+
+.heroNote {
+  margin-top: 12px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Showcase: My account, with what protecting it says ---------- */
+
+.showcaseWrap {
+  position: relative;
+  margin-top: 48px;
+}
+
+.glowShowcase {
+  right: -644px;
+  top: 57px;
+  width: 980px;
+  height: 615px;
+  background: #3b2312;
+  filter: blur(78px);
+}
+
+.showcase {
+  position: relative;
+  isolation: isolate;
+  height: 880px;
+  margin: 0;
+  border-radius: var(--radius-6xl);
+  border: 1px solid transparent;
+  background: var(--color-background-raised);
+}
+
+/*
+ * What lies behind a card's content, clipped to the card's rounded shape. It
+ * reaches under the card's 1 px edge, as in the design, where the stroke lies
+ * over the glows; its pieces keep their places from the card's padding edge,
+ * their margin taking back the pixel the art reaches out. Clipped, not hidden:
+ * hidden would make it a scroll container, which the scroll-driven motion
+ * inside it would follow instead of the page.
+ */
+.art {
+  position: absolute;
+  inset: -1px;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.art > * {
+  margin: 1px;
+}
+
+/*
+ * The edge of the landing's cards: not the lit rim of the app's glass but a
+ * flat stroke of the subtle border color over the whole card, its glows and
+ * pictures included, as the design draws it: 8% white all round, measured.
+ */
+.showcase::after,
+.card::after,
+.step::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.showcaseTeal {
+  left: -248px;
+  top: -207px;
+  width: 899px;
+  height: 661px;
+  background: #1c313b;
+  filter: blur(85px);
+}
+
+.showcaseAmber {
+  right: -211px;
+  bottom: -148px;
+  width: 708px;
+  height: 453px;
+  background: #412a18;
+  filter: blur(94px);
+}
+
+/* The pictures are lit shapes on black: only their light shows. */
+.picture {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  mix-blend-mode: screen;
+}
+
+/* Each picture has a video made from it, on top of the still. The video shows
+   once it plays: it fades in as the still fades out, both being the same frame. */
+.still,
+.motion {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.stillOff,
+.motion {
+  opacity: 0;
+}
+
+.motionOn {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+}
+
+.ring {
+  right: -234px;
+  top: -61px;
+  width: 1229px;
+}
+
+.device {
+  position: absolute;
+  left: 71px;
+  top: 195px;
+  width: 882px;
+  height: 634px;
+  padding: 10px;
+  border-radius: var(--radius-4xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+/* Concentric with the frame: its radius less the 11 px bezel. */
+.screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  border-radius: 17px;
+}
+
+.floats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The design blurs what lies behind these cards far less than the app's
+     glass does, and gives them a smaller shadow: fitted to the frame. */
+  --glass-panel-blur: 4px;
+  --glass-card-drop: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/*
+ * The rim of the cards floating over the screen, as measured on the frame:
+ * lit from the same corner as the app's glass, but brighter, and without its
+ * extra light along the top edge.
+ */
+.floats :global(.rim)::before {
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.26) 33%,
+    rgba(255, 255, 255, 0.33) 70%
+  );
+}
+
+.chip {
+  position: absolute;
+  left: 39px;
+  top: 131px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 216px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.chipAddress {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+.protectedCard {
+  position: absolute;
+  right: 41px;
+  top: 469px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 426px;
+  height: 106px;
+  padding: 0 20px;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.protectedBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-glass-strong);
+  color: var(--color-accent-champagne);
+}
+
+.protectedText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  /* One pixel above centre, as in the design. */
+  padding-bottom: 2px;
+}
+
+.protectedTitle {
+  font: var(--text-body-default);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.protectedDetail {
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+.doneCard {
+  position: absolute;
+  right: 47px;
+  top: 591px;
+  width: 380px;
+}
+
+/* ---------- Why: the problem in four cards ---------- */
+
+.problem {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(560px, auto) minmax(480px, auto);
+  gap: 16px;
+  margin-top: 120px;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-5xl);
+  border: 1px solid transparent;
+  background: var(--color-background-raised);
+}
+
+/* Content above the art behind it. */
+.card > :not(.art) {
+  position: relative;
+}
+
+.cardTitle {
+  font: var(--text-display-card);
+  font-variation-settings: "opsz" 22;
+  letter-spacing: var(--text-display-card-tracking);
+  color: var(--color-text-primary);
+}
+
+.cardText {
+  font: var(--text-body-large);
+  color: var(--color-text-secondary);
+}
+
+.keyCard {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 48px;
+}
+
+.keyTitle {
+  max-width: 456px;
+}
+
+.keyText {
+  max-width: 416px;
+}
+
+.keyPicture {
+  right: -77px;
+  top: -3px;
+  width: 856px;
+}
+
+/* Darkens the left of the card under the words, as the design does. */
+.keyFade {
+  position: absolute;
+  /* The whole card, under its edge too. */
+  inset: -1px;
+  background: var(--gradient-image-fade);
+}
+
+.onlyCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 40px;
+  background: var(--color-accent-champagne);
+}
+
+.onlyCard .cardTitle {
+  color: var(--color-text-inverse);
+}
+
+.onlyBadge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-background-base);
+  color: var(--color-accent-champagne);
+}
+
+.onlyText {
+  margin-top: 16px;
+  color: var(--color-text-inverse-muted);
+}
+
+.ringsCard {
+  background: var(--color-background-raised);
+}
+
+.ringsPicture {
+  left: calc(50% - 284px);
+  top: calc(50% - 269px);
+  width: 568px;
+}
+
+.registerCard {
+  grid-column: span 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 48px 47px 48px 48px;
+  background:
+    linear-gradient(
+      151deg,
+      rgba(62, 43, 19, 0) 157px,
+      rgba(62, 43, 19, 0.067) 271px,
+      rgba(62, 43, 19, 0.227) 356px,
+      rgba(62, 43, 19, 0.5) 441px,
+      rgba(62, 43, 19, 0.773) 526px,
+      rgba(62, 43, 19, 0.933) 611px,
+      rgba(62, 43, 19, 1) 725px
+    ),
+    var(--color-background-base);
+  /* The glow reaches under the edge, whole, rather than repeating there. */
+  background-origin: border-box;
+}
+
+.registerCopy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* Wider than its column, as in the design: its lines break where the
+   design's do, and the longest still ends before the summary. On a
+   narrower card it wraps sooner, 8 px short of the summary. */
+.registerTitle {
+  width: 410px;
+  max-width: calc(100% + 8px);
+}
+
+.registerText {
+  max-width: 384px;
+}
+
+.registerFigure {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 344px;
+  margin-top: 23px;
+}
+
+.registerFigure > dl {
+  align-self: stretch;
+}
+
+/* ---------- Sections with a heading ---------- */
+
+.section {
+  position: relative;
+  margin-top: 120px;
+}
+
+.sectionTitle {
+  font: var(--text-display-section);
+  font-variation-settings: "opsz" 28;
+  letter-spacing: var(--text-display-section-tracking);
+  color: var(--color-text-primary);
+}
+
+.glowHow {
+  left: -435px;
+  top: -299px;
+  width: 898px;
+  height: 704px;
+  background: #0f1a20;
+  filter: blur(78px);
+}
+
+.howTitle {
+  max-width: 700px;
+}
+
+/* ---------- How it works: three steps ---------- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 540px;
+  padding: 32px;
+  border-radius: var(--radius-5xl);
+  border: 1px solid transparent;
+  background: var(--color-background-base);
+}
+
+.step > :not(.art) {
+  position: relative;
+}
+
+.stepGlow1 {
+  left: -119px;
+  bottom: -74px;
+  width: 417px;
+  height: 305px;
+  background: #162830;
+  filter: blur(80px);
+}
+
+.stepGlow2 {
+  right: -327px;
+  bottom: -93px;
+  width: 577px;
+  height: 323px;
+  background: #5e3718;
+  filter: blur(68px);
+}
+
+.stepGlow3 {
+  right: -56px;
+  bottom: -372px;
+  width: 443px;
+  height: 589px;
+  background: #2b3a41;
+  filter: blur(74px);
+}
+
+.stepFigure {
+  flex: 1;
+  min-height: 0;
+  /* The pictures reach 1 px past the words around them, as in the design. */
+  margin: -1px -1px 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-glass-strong);
+  font: var(--text-label-default);
+  color: var(--color-text-primary);
+}
+
+/* The design sets 20 px text 1 px lower on its line than browsers do. */
+.stepTitle {
+  top: 1px;
+  margin-top: 20px;
+  font: var(--text-title-card);
+  letter-spacing: var(--text-title-card-tracking);
+  color: var(--color-text-primary);
+}
+
+/* The 24 words, wider than the card: they run off its right edge. */
+.words {
+  position: relative;
+  width: 640px;
+  height: 386px;
+  padding: 24px;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.step:first-child .stepFigure {
+  /* The words run on to the card's outer edge, under its stroke. */
+  margin-right: -33px;
+  overflow: hidden;
+  border-radius: 0 0 0 calc(var(--radius-3xl) + 1px);
+}
+
+.wordGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 139px);
+  gap: 12px;
+  /* The rows fade out towards the bottom. */
+  -webkit-mask-image: linear-gradient(180deg, #000 100px, rgba(0, 0, 0, 0.18) 336px);
+  mask-image: linear-gradient(180deg, #000 100px, rgba(0, 0, 0, 0.18) 336px);
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-input);
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.wordNumber {
+  flex: none;
+  width: 18px;
+  font: var(--text-mono-small);
+  color: var(--color-text-tertiary);
+}
+
+/* The chosen new key, as Recover shows it. */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-border-focus);
+  background: var(--glass-card-fill-strong);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.choiceRadio {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent-gold);
+}
+
+.choiceRadio::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceTitle {
+  font: var(--text-body-default);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.choiceDetail {
+  font: var(--text-mono-small);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Security ---------- */
+
+.security {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  height: 640px;
+  margin-top: 120px;
+}
+
+.glowSecurity {
+  right: -458px;
+  top: 204px;
+  width: 816px;
+  height: 603px;
+  background: #3b2312;
+  filter: blur(78px);
+}
+
+.ribbonsCard {
+  background: var(--color-background-base);
+}
+
+.ribbonsPicture {
+  left: calc(50% - 215px);
+  top: calc(50% - 322px);
+  width: 430px;
+}
+
+.securityCard {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 56px;
+}
+
+.securityGlow {
+  right: -177px;
+  bottom: -143px;
+  width: 606px;
+  height: 422px;
+  background: #17252c;
+  filter: blur(81px);
+}
+
+.securityTitle {
+  max-width: 620px;
+}
+
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 89px;
+  border-top: 1px solid var(--color-border-subtle);
+  font: var(--text-body-large);
+  color: var(--color-text-primary);
+}
+
+.checkBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-glass-strong);
+  color: var(--color-accent-champagne);
+}
+
+/* ---------- Limits ---------- */
+
+.limitsTitle {
+  max-width: 848px;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 16px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limit {
+  padding: 40px;
+}
+
+.limitBadge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-glass-strong);
+  color: var(--color-accent-champagne);
+}
+
+/* 1 px lower on its line, as .stepTitle. */
+.limitText {
+  top: 1px;
+  margin-top: 32px;
+  font: var(--text-title-card);
+  letter-spacing: var(--text-title-card-tracking);
+  color: var(--color-text-primary);
+}
+
+.limitGlow1 {
+  right: -393px;
+  bottom: -85px;
+  width: 689px;
+  height: 275px;
+  background: #131d22;
+  filter: blur(63px);
+}
+
+.limitGlow2 {
+  right: -69px;
+  bottom: -61px;
+  width: 331px;
+  height: 225px;
+  background: #55341a;
+  filter: blur(82px);
+}
+
+.limitGlow3 {
+  right: -53px;
+  bottom: -147px;
+  width: 310px;
+  height: 210px;
+  background: #263035;
+  filter: blur(76px);
+}
+
+.limitGlow4 {
+  right: -56px;
+  bottom: -241px;
+  width: 321px;
+  height: 319px;
+  background: #141e23;
+  filter: blur(71px);
+}
+
+.meterBlock {
+  display: block;
+  margin-top: 32px;
+}
+
+.meterLabel {
+  display: block;
+  font: var(--text-label-default);
+  color: var(--color-text-primary);
+}
+
+.meter {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  margin-top: 12px;
+}
+
+.segment {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--color-status-warning);
+}
+
+.meter .spent {
+  background: var(--color-surface-glass-strong);
+}
+
+/* ---------- Questions ---------- */
+
+.faq {
+  display: grid;
+  grid-template-columns: 560px minmax(0, 1fr);
+  align-items: start;
+}
+
+.glowFaq {
+  left: -281px;
+  top: 267px;
+  width: 902px;
+  height: 641px;
+  background: #1c2328;
+  filter: blur(77px);
+}
+
+.faqTitle {
+  max-width: 460px;
+}
+
+.faqList {
+  border-bottom: 0;
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.faqHeading {
+  margin: 0;
+  font: inherit;
+}
+
+.faqQuestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: var(--text-body-large);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-xs);
+}
+
+.faqIcon {
+  flex: none;
+  color: var(--color-text-secondary);
+  transition: color 160ms var(--ease-out);
+}
+
+.faqQuestion:hover .faqIcon {
+  color: var(--color-text-primary);
+}
+
+.faqIconBar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 240ms var(--ease-out);
+}
+
+.faqOpen .faqIconBar {
+  transform: scaleY(0);
+}
+
+.faqPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-out);
+}
+
+.faqOpen .faqPanel {
+  grid-template-rows: 1fr;
+}
+
+.faqPanelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faqAnswer {
+  max-width: 600px;
+  padding-bottom: 24px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+
+.faqOpen .faqAnswer {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Closing card ---------- */
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 600px;
+  margin-top: 120px;
+  padding: 72px;
+  border-radius: var(--radius-6xl);
+  background: var(--color-background-base);
+}
+
+.ctaGlow {
+  left: -195px;
+  bottom: -138px;
+  width: 695px;
+  height: 497px;
+  background: #563217;
+  filter: blur(76px);
+}
+
+.knotPicture {
+  right: 19px;
+  top: calc(50% - 321px);
+  width: 642px;
+}
+
+/* Narrow enough that "still" starts the last line, as in the design. */
+.ctaTitle {
+  max-width: 600px;
+}
+
+/* ---------- Footer ---------- */
+
+/* 476 px tall at full width: 44 px of notes, 97 px, then the 237 px lockup. */
+.footer {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 97px;
+  margin-top: 120px;
+  padding: 48px;
+  border-radius: var(--radius-6xl);
+}
+
+.footerTeal {
+  left: -153px;
+  bottom: -221px;
+  width: 693px;
+  height: 500px;
+  background: #1a2c34;
+  filter: blur(75px);
+}
+
+.footerAmber {
+  right: -150px;
+  bottom: -125px;
+  width: 567px;
+  height: 379px;
+  background: #4a2e19;
+  filter: blur(77px);
+}
+
+.footerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.footerNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+/* The footer's arrows sit closer to their words than the app's do. */
+.footerLinks > a {
+  gap: 4px;
+}
+
+/*
+ * The lockup, measured on the frame: the wordmark 237 px at -5 px (larger
+ * and looser than the token), the mark 194 px tall, 48 px from it, standing
+ * 22 px up so that it ends 14 px below the baseline. On a narrower footer
+ * it all shrinks together, so that the word always fits on one line: every
+ * length is a share of --size, which is 237 px at full width.
+ */
+.lockup {
+  --size: min(237px, 100cqi * 237 / 1170);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--size) * 48 / 237);
+}
+
+.lockupMark {
+  flex: none;
+  width: auto;
+  height: calc(var(--size) * 194 / 237);
+  margin-bottom: calc(var(--size) * 22 / 237);
+}
+
+.wordmark {
+  font: 500 var(--size) / var(--size) var(--font-sans);
+  letter-spacing: calc(var(--size) * -5 / 237);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+/* ---------- Narrower screens ----------
+ *
+ * The design is drawn at 1440 px only. Down to 1200 px its layout holds as it
+ * is. Below, the showcase's pieces stack; below 1100 px the margins narrow,
+ * the hero's row stacks and the cards go two to a row; below 900 px the wide
+ * cards stack inside; below 720 px (phones) everything is one column, with
+ * smaller headings, set in whole pixels like the rest.
+ */
+
+@media (max-width: 1199px) {
+  /* The floating pieces join a grid: the chip above the screen, the two
+     cards side by side under it. */
+  .showcase {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    height: auto;
+    padding: 40px;
+  }
+
+  .floats {
+    display: contents;
+  }
+
+  .chip,
+  .device,
+  .protectedCard,
+  .doneCard {
+    position: relative;
+    inset: auto;
+  }
+
+  /* Placed first, so painted under the art unless raised. */
+  .chip {
+    z-index: 1;
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .device {
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+  }
+
+  .screen {
+    height: auto;
+  }
+
+  .protectedCard {
+    width: auto;
+    height: auto;
+    min-height: 106px;
+    padding: 20px;
+  }
+
+  .doneCard {
+    display: flex;
+    width: auto;
+  }
+
+  .doneCard > * {
+    flex: 1;
+  }
+
+  .ring {
+    right: -360px;
+    top: -120px;
+    width: 1000px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .header,
+  .page main,
+  .footer {
+    width: calc(100% - 80px);
+  }
+
+  .hero {
+    padding-top: 96px;
+  }
+
+  .heroTitle {
+    font-size: 64px;
+    line-height: 68px;
+  }
+
+  .heroRow {
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .heroActions {
+    align-items: flex-start;
+  }
+
+  .problem {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    margin-top: 96px;
+  }
+
+  .keyCard {
+    min-height: 520px;
+  }
+
+  .onlyCard,
+  .ringsCard {
+    min-height: 440px;
+  }
+
+  .section,
+  .security,
+  .cta,
+  .footer {
+    margin-top: 96px;
+  }
+
+  .sectionTitle {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .knotPicture {
+    right: -40px;
+    top: auto;
+    bottom: -80px;
+    width: 560px;
+  }
+
+  .footer {
+    gap: 80px;
+  }
+}
+
+/* Two steps to a row: the third takes the row under them, its pictures no
+   wider than in the others. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .step:last-child {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 380px;
+  }
+
+  .step:last-child .stepFigure {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 899px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registerCard {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .registerCopy {
+    flex: none;
+    gap: 24px;
+  }
+
+  .registerTitle {
+    width: auto;
+    max-width: 410px;
+  }
+
+  .registerFigure {
+    width: 100%;
+    max-width: 344px;
+    margin-top: 0;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .security {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .ribbonsCard {
+    height: 360px;
+  }
+
+  .securityCard {
+    grid-column: auto;
+    gap: 48px;
+    padding: 40px;
+  }
+}
+
+@media (max-width: 719px) {
+  .header,
+  .page main,
+  .footer {
+    width: calc(100% - 32px);
+  }
+
+  .header {
+    top: 12px;
+    margin-top: 12px;
+  }
+
+  .nav {
+    height: 60px;
+    padding: 0 6px 0 16px;
+  }
+
+  .navLinks {
+    gap: 16px;
+  }
+
+  .hero {
+    padding-top: 64px;
+  }
+
+  .heroTitle {
+    font-size: 44px;
+    line-height: 48px;
+    letter-spacing: -1px;
+  }
+
+  .heroRow {
+    margin-top: 24px;
+  }
+
+  .heroActions,
+  .heroButtons {
+    align-self: stretch;
+    align-items: stretch;
+  }
+
+  .heroButtons {
+    flex-direction: column;
+  }
+
+  .showcaseWrap {
+    margin-top: 40px;
+  }
+
+  .showcase {
+    padding: 16px;
+    border-radius: var(--radius-4xl);
+  }
+
+  .device {
+    padding: 6px;
+    border-radius: var(--radius-2xl);
+  }
+
+  .screen {
+    border-radius: 9px;
+  }
+
+  .protectedCard {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .protectedBadge {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ring {
+    right: -300px;
+    top: -60px;
+    width: 720px;
+  }
+
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 72px;
+  }
+
+  .keyCard,
+  .registerCard {
+    grid-column: auto;
+  }
+
+  .keyCard,
+  .registerCard,
+  .onlyCard {
+    padding: 24px;
+  }
+
+  .keyCard {
+    gap: 240px;
+    justify-content: flex-start;
+  }
+
+  /* Lower in the card here: its top and bottom edges fade out. */
+  .keyPicture {
+    right: -80px;
+    top: 120px;
+    width: 520px;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  }
+
+  .onlyCard {
+    gap: 160px;
+    min-height: 0;
+  }
+
+  .ringsCard {
+    min-height: 320px;
+  }
+
+  .ringsPicture {
+    left: calc(50% - 200px);
+    top: calc(50% - 190px);
+    width: 400px;
+  }
+
+  .cardTitle {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .section,
+  .security,
+  .cta,
+  .footer {
+    margin-top: 72px;
+  }
+
+  .sectionTitle {
+    font-size: 34px;
+    line-height: 38px;
+    letter-spacing: -1px;
+  }
+
+  .steps,
+  .limits {
+    margin-top: 32px;
+  }
+
+  .securityCard {
+    padding: 24px;
+  }
+
+  .check {
+    height: auto;
+    min-height: 89px;
+    padding: 16px 0;
+  }
+
+  .limits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .limit {
+    padding: 24px;
+  }
+
+  .cta {
+    gap: 200px;
+    height: auto;
+    padding: 24px;
+    border-radius: var(--radius-4xl);
+  }
+
+  .knotPicture {
+    right: -120px;
+    bottom: -70px;
+    width: 420px;
+  }
+
+  /* The glows inside the last two cards, made for 1280 px, shrink with them. */
+  .ctaGlow {
+    left: -160px;
+    bottom: -140px;
+    width: 420px;
+    height: 320px;
+  }
+
+  .footer {
+    gap: 64px;
+    padding: 24px;
+    border-radius: var(--radius-4xl);
+  }
+
+  .footerTeal {
+    left: -140px;
+    bottom: -160px;
+    width: 380px;
+    height: 300px;
+  }
+
+  .footerAmber {
+    right: -120px;
+    bottom: -100px;
+    width: 300px;
+    height: 220px;
+  }
+
+  .footerTop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+/* The smallest phones: the brand keeps its mark, its name stays for screen
+   readers. */
+@media (max-width: 374px) {
+  .brandName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Motion ----------
+ *
+ * Everything moves into the place the design gives it and stays there.
+ *
+ * On opening, on every screen: the top bar comes down, the heading rises word
+ * by word, then the words and buttons under it (run in CSS as the page loads,
+ * not on a class a script would set), the showcase rises and its floating
+ * cards settle on it, the check of the last drawn as it lands.
+ *
+ * On screens with a mouse, more: the sections rise into place as they scroll
+ * in, the pictures drift a little slower than their cards, the security
+ * checks draw themselves, a soft light follows the pointer over the cards
+ * (LandingMotion sets where) and the showcase's pieces follow it, each at its
+ * own depth. The scroll drives these in CSS: a browser that cannot do that
+ * hides nothing, the page simply holds still. Touch screens get none of them,
+ * since motion tied to the scroll judders there.
+ *
+ * With motion reduced, nothing moves.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .glowHero {
+    animation: glowIn 1800ms var(--ease-out) backwards;
+  }
+
+  .nav {
+    animation: navIn 700ms var(--ease-out) backwards;
+  }
+
+  /* The texts reveal, word by word, from a little further for its size. A word
+     is a box only while it moves, so that it can move: at rest it is plain
+     text again, set exactly as the heading is without the motion. */
+  .titleWord {
+    animation: wordIn 800ms var(--stagger-ease) calc(120ms + var(--i) * var(--stagger-stagger)) backwards;
+  }
+
+  .heroLead,
+  .heroNote {
+    animation: textIn var(--stagger-dur) var(--stagger-ease) backwards;
+  }
+
+  .heroLead {
+    animation-delay: 480ms;
+  }
+
+  .heroNote {
+    animation-delay: 640ms;
+  }
+
+  /* Not blurred: a blur over the glass of the second button would show
+     through it as it clears. */
+  .heroButtons > * {
+    animation: liftIn var(--stagger-dur) var(--stagger-ease) 540ms backwards;
+  }
+
+  .heroButtons > :nth-child(2) {
+    animation-delay: 580ms;
+  }
+
+  .showcaseWrap {
+    animation: showcaseIn 1200ms var(--ease-out) 600ms backwards;
+  }
+
+  /* The card of the transaction brings its own entrance, too quick here. */
+  .chip,
+  .protectedCard,
+  .floats .doneCard > * {
+    animation: floatIn 900ms var(--ease-out) backwards;
+  }
+
+  .chip {
+    animation-delay: 1000ms;
+  }
+
+  .protectedCard {
+    animation-delay: 1100ms;
+  }
+
+  .floats .doneCard > * {
+    animation-delay: 1200ms;
+  }
+
+  /* The success check, smaller for a 28 px icon, once its card has settled,
+     drawn from its short arm, as a hand draws it. */
+  .protectedBadge :global(.t-success-check) {
+    --check-rotate-from: 30deg;
+    --check-y-amount: 6px;
+    --check-blur-from: 4px;
+    --check-path-delay: 1430ms;
+  }
+
+  .protectedBadge :global(.t-success-check[data-state="in"]) {
+    animation-delay: 1350ms;
+  }
+
+  .protectedBadge :global(.t-success-check) path {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* The showcase's pieces shift with the pointer, the near ones more, the ring
+   behind them the other way, and settle back when it leaves. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .device,
+  .chip,
+  .protectedCard,
+  .doneCard {
+    translate: calc(var(--px, 0) * var(--depth)) calc(var(--py, 0) * var(--depth));
+    transition: translate 900ms var(--ease-out);
+  }
+
+  .device {
+    --depth: -4px;
+  }
+
+  .chip {
+    --depth: 8px;
+  }
+
+  .protectedCard {
+    --depth: 12px;
+  }
+
+  .doneCard {
+    --depth: 16px;
+  }
+
+  .ring {
+    transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -14px));
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 900ms var(--ease-out);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* Each rises into place over the first 320 px it scrolls in: anything
+       higher on the screen than that is in place. */
+    .problem > *,
+    .howTitle,
+    .steps > *,
+    .security > .card,
+    .limitsTitle,
+    .limits > *,
+    .faqTitle,
+    .faqList,
+    .cta {
+      animation: reveal var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+
+    /* Side by side, the later ones come a little later. */
+    .problem > :nth-child(even),
+    .steps > :nth-child(2),
+    .security > .card + .card,
+    .limits > :nth-child(even),
+    .faqList {
+      animation-range: entry 60px entry 380px;
+    }
+
+    .steps > :nth-child(3) {
+      animation-range: entry 120px entry 440px;
+    }
+
+    /* The last card, at the foot of the page, whose scroll may end before it
+       has come 320 px in: it rises until it is all in view. */
+    .footer {
+      animation: reveal var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Slower than their cards, as if further away: in place when the card is
+       in the middle of the screen. */
+    .keyCard,
+    .ringsCard,
+    .ribbonsCard,
+    .cta {
+      view-timeline: --card block;
+    }
+
+    .keyPicture,
+    .ringsPicture,
+    .ribbonsPicture,
+    .knotPicture {
+      animation: drift linear both;
+      animation-timeline: --card;
+    }
+
+    /* The checks draw from their short arm as they come up. */
+    .checkBadge {
+      view-timeline: --check block;
+    }
+
+    .checkBadge path {
+      stroke-dasharray: 20;
+      animation: checkDraw linear both;
+      animation-timeline: --check;
+      animation-range: entry 140px entry 340px;
+    }
+  }
+}
+
+/*
+ * A soft light where the pointer is over a card, faint on these dark cards. It
+ * lies over the card's art, under its words. It is a plain layer rather than a
+ * "screen" blend: for white light both give the same colors, and a blend has
+ * the browser draw the card's glass in layers of their own, which changes how
+ * the words on them are drawn.
+ */
+.glare {
+  --tilt-glare-opacity: 0.18;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle 95px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.06) 52%,
+      rgba(255, 255, 255, 0) 84%
+    ),
+    radial-gradient(
+      circle 200px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.04) 58%,
+      rgba(255, 255, 255, 0) 78%
+    ),
+    radial-gradient(circle 360px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 88%);
+  transition: opacity var(--tilt-glare-fade) var(--tilt-glare-ease);
+}
+
+[data-glare-on] .glare {
+  opacity: var(--tilt-glare-opacity);
+}
+
+@keyframes glowIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes navIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes wordIn {
+  from {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    display: inline-block;
+  }
+}
+
+@keyframes textIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+    filter: blur(var(--stagger-blur));
+  }
+}
+
+@keyframes liftIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+  }
+}
+
+@keyframes showcaseIn {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 -24px;
+  }
+  to {
+    translate: 0 24px;
+  }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: -20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

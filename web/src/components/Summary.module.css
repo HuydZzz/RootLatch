@@ -1,0 +1,39 @@
+.summary {
+  margin: 0;
+  padding: 8px 24px;
+  position: relative;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 56px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border-subtle);
+  height: 57px;
+}
+
+.label {
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.value {
+  margin: 0;
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

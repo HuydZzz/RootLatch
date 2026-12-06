@@ -1,0 +1,185 @@
+/* The search sits 8 pixels further from the title than other pages' content:
+   padding, as a margin would fold into the page's own. */
+.search {
+  display: flex;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.search .input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.error {
+  margin-top: 16px;
+}
+
+/* The glass cards of the page, lit along the rim. */
+.card {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.result {
+  margin-top: 16px;
+  padding: 28px;
+  animation: appear 240ms var(--ease-out);
+}
+
+.resultHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.copyLink {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--text-label-button);
+  letter-spacing: var(--text-label-button-tracking);
+  color: var(--color-text-accent);
+}
+
+.copyLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.facts {
+  margin-top: 16px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.newKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 12px;
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+}
+
+.newKeyLabel {
+  color: var(--color-text-secondary);
+}
+
+.none {
+  color: var(--color-text-tertiary);
+}
+
+/* The heading sits a pixel lower than the even spacing would put it, as in
+   the design; the table below keeps its place. */
+.latest {
+  margin-top: 41px;
+}
+
+.latestTitle {
+  font: var(--text-title-card);
+  letter-spacing: var(--text-title-card-tracking);
+  color: var(--color-text-primary);
+}
+
+/* Rounder cards elsewhere; the table's corners are tighter, as in the design. */
+.table {
+  margin-top: 15px;
+  padding: 4px 8px;
+  border-radius: var(--radius-2xl);
+}
+
+/* 52 pixels tall, the line between rows added: content-box. */
+.row {
+  box-sizing: content-box;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 176px 160px;
+  align-items: center;
+  height: 52px;
+  padding: 0 20px;
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.head {
+  height: 44px;
+  font: var(--text-label-small);
+  letter-spacing: var(--text-label-small-tracking);
+  color: var(--color-text-tertiary);
+}
+
+.rank {
+  font: var(--text-mono-small);
+  color: var(--color-text-tertiary);
+}
+
+.account {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+
+.account:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 720px) {
+  .search {
+    flex-wrap: wrap;
+  }
+
+  .search .input {
+    flex-basis: 100%;
+  }
+
+  .result {
+    padding: 20px;
+  }
+
+  .resultHead {
+    flex-wrap: wrap;
+  }
+
+  .table {
+    overflow-x: auto;
+  }
+
+  .row {
+    min-width: 520px;
+    grid-template-columns: 40px minmax(0, 1fr) 120px 120px;
+  }
+}

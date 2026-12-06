@@ -1,0 +1,239 @@
+.sidebar {
+  position: fixed;
+  z-index: 10;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  width: 272px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 24px;
+  border-radius: var(--radius-3xl);
+  border: 1px solid transparent;
+  /*
+   * The glass of the design frames dims the glow behind it by about a third,
+   * a little less along the top edge: measured on the design frames.
+   */
+  background:
+    linear-gradient(var(--color-surface-glass), var(--color-surface-glass)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.33) 88px);
+  /* From the outer edge: otherwise the top border row repeats the darkest
+     end of the underlay and dims the rim along the top. */
+  background-origin: border-box;
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  margin: 4px 0 0 5px;
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+}
+
+.mark {
+  flex: none;
+}
+
+.name {
+  font: var(--text-brand-name);
+  letter-spacing: var(--text-brand-name-tracking);
+  color: var(--color-text-primary);
+}
+
+.protect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  margin-top: 27px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary-button);
+  background-origin: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font: var(--text-label-button);
+  color: var(--color-text-primary);
+  transition: filter 160ms var(--ease-out);
+}
+
+.protect:hover {
+  filter: brightness(1.08);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 27px;
+}
+
+.protect + .nav {
+  margin-top: 28px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font: var(--text-label-default);
+  color: var(--color-text-secondary);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.item:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.active,
+.active:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-glass-strong);
+  border-color: var(--color-border-default);
+  box-shadow: var(--glass-control-shadow);
+}
+
+.itemIcon {
+  flex: none;
+}
+
+.footer {
+  margin-top: auto;
+}
+
+/* The notice the license of Gno.land asks of interfaces built on it, small
+   and quiet at the foot of the bar. */
+.attribution {
+  margin: 16px 0 0 12px;
+}
+
+.attribution > a {
+  font: var(--text-body-small);
+  letter-spacing: var(--text-body-small-tracking);
+  color: var(--color-text-secondary);
+}
+
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 70px;
+  padding: 0 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-glass);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--glass-control-shadow);
+}
+
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #d9a44e 0%, #9c8a63 50%, #4f6976 100%);
+}
+
+.walletText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.address {
+  font: var(--text-mono-small);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-input);
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-status-protected);
+}
+
+.chipWarning .dot {
+  background: var(--color-status-warning);
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: auto;
+    bottom: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 12px;
+    padding: 12px 16px;
+  }
+
+  .brand {
+    margin: 0;
+  }
+
+  .protect {
+    margin: 0;
+    height: 40px;
+    padding: 0 16px;
+    order: 3;
+  }
+
+  .nav,
+  .protect + .nav {
+    order: 4;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+  }
+
+  .item {
+    height: 40px;
+  }
+
+  .footer {
+    margin: 0 0 0 auto;
+  }
+
+  .wallet {
+    height: 52px;
+  }
+
+  .attribution {
+    order: 5;
+    width: 100%;
+    margin: 0;
+  }
+}

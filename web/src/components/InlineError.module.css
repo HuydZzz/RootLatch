@@ -1,0 +1,16 @@
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font: var(--text-body-small);
+  color: var(--color-status-error);
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.spaced {
+  margin-top: 16px;
+}

@@ -1,0 +1,244 @@
+/* The glass cards of the page, lit along the rim. */
+.card {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+}
+
+/* A sentence and the one thing to do about it. */
+.message {
+  padding: 32px;
+}
+
+.messageText {
+  font: var(--text-body-large);
+  color: var(--color-text-primary);
+}
+
+.messageAction {
+  display: flex;
+  margin-top: 20px;
+}
+
+.addressLine {
+  margin-bottom: 24px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 10px 10px 20px;
+  border-radius: var(--radius-2xl);
+}
+
+.bannerIcon {
+  flex: none;
+  color: var(--color-status-warning);
+}
+
+.bannerText {
+  flex: 1;
+  font: var(--text-label-default);
+  color: var(--color-text-primary);
+}
+
+.label {
+  font: var(--text-label-default);
+  color: var(--color-text-secondary);
+}
+
+.keys {
+  padding: 28px;
+}
+
+.keysHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+}
+
+.usage {
+  margin-top: 20px;
+  font: var(--text-label-default);
+  color: var(--color-text-primary);
+}
+
+.meter {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  margin-top: 12px;
+}
+
+.segment {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--color-accent-champagne);
+}
+
+.meterFew .segment {
+  background: var(--color-status-warning);
+}
+
+.meter .spent {
+  background: var(--color-surface-glass-strong);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.fact {
+  padding: 28px;
+}
+
+/* A pixel lower than the even spacing would put it, as in the design. */
+.value {
+  margin-top: 13px;
+  font: var(--text-title-section);
+  letter-spacing: var(--text-title-section-tracking);
+  color: var(--color-text-primary);
+}
+
+.none {
+  color: var(--color-text-tertiary);
+}
+
+.detail {
+  margin-top: 12px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.value + .detail {
+  margin-top: 11px;
+}
+
+.fingerprint {
+  margin-top: 12px;
+}
+
+.details {
+  margin-top: 16px;
+}
+
+.detailsHeading {
+  font: inherit;
+}
+
+.summary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border: 0;
+  border-radius: var(--radius-3xl);
+  background: none;
+  font: var(--text-label-button);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+
+.chevron {
+  color: var(--color-text-secondary);
+  transition: transform 240ms var(--ease-out);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+/* Opens by its height; closed, it is out of reach as well as out of sight. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    margin-top 240ms var(--ease-out),
+    visibility 0s linear 240ms;
+}
+
+/* The rows sit a little closer to the heading than its padding. */
+.open .panel {
+  grid-template-rows: 1fr;
+  margin-top: -4px;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    margin-top 240ms var(--ease-out);
+}
+
+.panelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 28px 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rowLabel {
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .message {
+    padding: 24px;
+  }
+
+  .banner {
+    flex-wrap: wrap;
+  }
+
+  .keys,
+  .fact {
+    padding: 20px;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    padding: 20px;
+  }
+
+  .rows {
+    padding: 0 20px 20px;
+  }
+
+  .meter {
+    gap: 1px;
+  }
+}

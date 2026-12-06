@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <title>Publish the contracts | RootLatch</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg width="20" height="26" viewBox="0 0 76 100" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mark" x1="0" y1="0" x2="76" y2="100" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#EADBB8" />
+              <stop offset="0.5" stop-color="#D9A44E" />
+              <stop offset="1" stop-color="#4F6976" />
+            </linearGradient>
+          </defs>
+          <path d="M0 0H48C55.4261 0 62.548 2.94999 67.799 8.20101C73.05 13.452 76 20.5739 76 28V52H48V28H0V0Z" fill="url(#mark)" />
+          <path d="M28 52H48L76 80V100H56L28 72V52Z" fill="url(#mark)" />
+          <path d="M0 72H28V100H0V72Z" fill="url(#mark)" />
+        </svg>
+        <span>RootLatch</span>
+      </div>
+      <div id="network" class="network" aria-live="polite"></div>
+    </header>
+
+    <main>
+      <h1>Publish the contracts</h1>
+      <div id="problems"></div>
+      <section id="wallet" class="card" aria-label="Wallet"></section>
+      <section id="name" class="card" aria-label="Name"></section>
+      <section id="packages" class="card" aria-label="Packages"></section>
+      <section id="done" aria-live="polite"></section>
+      <noscript><p class="problem">This page needs JavaScript.</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <a href="https://gno.land" target="_blank" rel="noopener noreferrer">Built on Gno.land</a>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

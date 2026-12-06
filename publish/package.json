@@ -1,0 +1,15 @@
+{
+  "name": "@rootlatch/publish",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A page, served on this machine, from which the RootLatch contracts are published to gno.land with a wallet in the browser.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

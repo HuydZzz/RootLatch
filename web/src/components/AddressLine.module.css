@@ -1,0 +1,11 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 13px;
+}
+
+.address {
+  font: var(--text-mono-large);
+  color: var(--color-text-primary);
+}

@@ -1,0 +1,20 @@
+RootLatch
+Copyright 2026 The RootLatch Authors
+
+Built on Gno.land (https://gno.land)
+
+The Gno packages in contracts/ are licensed under the GNO Network General
+Public License, version 6 or later, with its Additional Terms (Strong
+Attribution): see contracts/LICENSE.md. The rest of this repository is
+licensed under the Apache License 2.0: see LICENSE.
+
+As those terms require, the web app (web/) and the publishing page
+(publish/), and any work based on them, may be deployed or operated only if
+the notice "Built on Gno.land", with an active link to https://gno.land,
+stays readily visible to their users.
+
+The RootLatch name and logo, and the images, videos and app icons in
+web/public, are not licensed under either license. All rights reserved.
+
+Third-party code, icons, fonts and animations keep their own licenses: see
+THIRD_PARTY_NOTICES.md.

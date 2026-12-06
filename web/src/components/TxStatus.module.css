@@ -1,0 +1,110 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 70px;
+  padding: 14px 16px 14px 14px;
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+  animation: appear 240ms var(--ease-out);
+}
+
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface-glass-strong);
+  color: var(--color-text-primary);
+}
+
+.sending .badge {
+  color: var(--color-accent-gold);
+}
+
+.done .badge {
+  color: var(--color-status-protected);
+}
+
+.failed .badge {
+  color: var(--color-status-error);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font: var(--text-body-default);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+/* Two pixels below the reason lift the centred lines one pixel, as in the design. */
+.reason {
+  padding-bottom: 2px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+/* The arrow 4 px from the words: measured on the transaction states frame
+   and on the landing, where the card shows twice. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font: var(--text-label-button);
+  color: var(--color-text-accent);
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Its arrow leans toward the explorer on hover, as a link's arrow does (Button). */
+.link svg {
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+
+.link:hover svg {
+  transform: translate(var(--learn-shift), calc(var(--learn-shift) * -1));
+  transition-duration: var(--learn-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link svg {
+    transition: none !important;
+  }
+}
+
+.retry {
+  margin-left: auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

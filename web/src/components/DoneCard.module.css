@@ -1,0 +1,43 @@
+.card {
+  padding: 32px;
+  position: relative;
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+  animation: appear 320ms var(--ease-out);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  position: relative;
+  border-radius: 50%;
+  border: 1px solid var(--glass-card-edge);
+  background: var(--color-surface-glass-strong);
+  color: var(--color-accent-champagne);
+}
+
+.text {
+  margin-top: 24px;
+  font: var(--text-body-large);
+  color: var(--color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

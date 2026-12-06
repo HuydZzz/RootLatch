@@ -1,0 +1,151 @@
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--glass-card-edge);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+  backdrop-filter: blur(var(--glass-panel-blur));
+  cursor: pointer;
+  transition: border-color 200ms var(--ease-out);
+}
+
+.card:hover {
+  border-color: var(--color-border-default);
+}
+
+/* The chosen card trades its rim for a gold border and a brighter glass. */
+.selected,
+.selected:hover {
+  border-color: var(--color-border-focus);
+  background: var(--glass-card-fill-strong);
+}
+
+.card.selected::before {
+  content: none;
+}
+
+.ownCard {
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: 20px;
+  cursor: default;
+}
+
+.ownHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.radioInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio {
+  flex: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-border-strong);
+  transition: border-color 160ms var(--ease-out);
+}
+
+.ownHead .radio {
+  margin-top: 0;
+}
+
+.radio::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  transform: scale(0);
+  transition: transform 200ms var(--ease-out);
+}
+
+.radioInput:checked + .radio {
+  border-color: var(--color-accent-gold);
+}
+
+.radioInput:checked + .radio::after {
+  transform: scale(1);
+}
+
+.radioInput:focus-visible + .radio {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font: var(--text-body-default);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.detail {
+  font: var(--text-mono-small);
+  color: var(--color-text-secondary);
+}
+
+.fields {
+  width: 100%;
+  padding-left: 34px;
+  margin-top: 16px;
+}
+
+.fields > label {
+  margin-bottom: 6px;
+}
+
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  height: 52px;
+  padding-right: 44px;
+  font: var(--text-body-default);
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--color-background-raised);
+  color: var(--color-text-primary);
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.fields > .keyLabel {
+  margin-top: 15px;
+}

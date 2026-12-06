@@ -1,0 +1,75 @@
+/* A block as wide as its sentence: inline, the line around it would add the
+   space under the text and push what follows 3 pixels down. */
+.checkbox {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Out of sight, but still the control that takes focus and clicks: it lies
+   over the box it draws. */
+.input {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-input);
+  color: var(--color-text-inverse);
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.tick {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.checkbox:hover .box {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.input:checked + .box {
+  border-color: var(--color-surface-inverse);
+  background: var(--color-surface-inverse);
+}
+
+.input:checked + .box .tick {
+  opacity: 1;
+  transform: none;
+}
+
+.input:focus-visible + .box {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.disabled {
+  cursor: not-allowed;
+  color: var(--color-text-tertiary);
+}

@@ -1,0 +1,88 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--color-background-scrim);
+  animation: fade 200ms var(--ease-out);
+}
+
+/* Lit along the rim like the cards, with the corners of the design frames. */
+.modal {
+  position: relative;
+  width: 440px;
+  max-width: 100%;
+  padding: 32px;
+  border-radius: var(--radius-4xl);
+  background: var(--color-surface-glass-strong);
+  border: 1px solid var(--glass-card-edge);
+  box-shadow: var(--glass-modal-drop);
+  /* The Glass/Modal effect's top highlight, brighter than the cards'. */
+  --rim-top: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(var(--glass-modal-blur));
+  backdrop-filter: blur(var(--glass-modal-blur));
+  animation: rise 260ms var(--ease-out);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface-glass-strong);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-glass);
+  color: var(--color-text-secondary);
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.close:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-glass-strong);
+}
+
+.title {
+  margin-top: 28px;
+  font: var(--text-title-section);
+  letter-spacing: var(--text-title-section-tracking);
+  color: var(--color-text-primary);
+}
+
+.body {
+  margin-top: 28px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

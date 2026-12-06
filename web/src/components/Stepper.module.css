@@ -1,0 +1,71 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-default);
+  font: var(--text-label-small);
+  color: var(--color-text-tertiary);
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out),
+    border-color 240ms var(--ease-out);
+}
+
+.label {
+  font: var(--text-label-default);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.done .circle {
+  background: var(--color-surface-glass-strong);
+  border-color: var(--color-border-default);
+  color: var(--color-accent-champagne);
+}
+
+.current .circle {
+  background: var(--color-surface-inverse);
+  border-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.current .label {
+  color: var(--color-text-primary);
+}
+
+.line {
+  width: 32px;
+  height: 1px;
+  background: var(--color-border-default);
+}
+
+@media (max-width: 720px) {
+  .label {
+    display: none;
+  }
+
+  .current .label {
+    display: inline;
+  }
+
+  .line {
+    width: 16px;
+  }
+}

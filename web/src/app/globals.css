@@ -1,0 +1,278 @@
+@import "../styles/tokens.css";
+
+/* The fonts come from next/font, which names them itself. */
+:root {
+  --font-sans: var(--font-google-sans-flex), "Google Sans", system-ui, sans-serif;
+  --font-mono: var(--font-google-sans-code), ui-monospace, monospace;
+  --text-display-hero: 400 76px/80px var(--font-sans);
+  --text-display-section: 400 56px/60px var(--font-sans);
+  --text-display-card: 400 40px/44px var(--font-sans);
+  --text-title-page: 300 36px/44px var(--font-sans);
+  --text-title-section: 300 28px/36px var(--font-sans);
+  --text-title-card: 400 20px/28px var(--font-sans);
+  --text-brand-name: 500 20px/24px var(--font-sans);
+  --text-body-large: 400 18px/28px var(--font-sans);
+  --text-body-default: 400 15px/24px var(--font-sans);
+  --text-body-small: 400 13px/20px var(--font-sans);
+  --text-label-button: 500 15px/20px var(--font-sans);
+  --text-label-default: 500 14px/20px var(--font-sans);
+  --text-label-small: 500 12px/16px var(--font-sans);
+  --text-mono-large: 400 16px/24px var(--font-mono);
+  --text-mono-default: 400 14px/20px var(--font-mono);
+  --text-mono-small: 400 12px/16px var(--font-mono);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * The fill of glass cards. The frosted glass of the design dims the glow
+   * behind it by about a fifth, which a plain white tint does not do:
+   * measured on the design frames.
+   */
+  --glass-card-fill: linear-gradient(var(--color-surface-glass), var(--color-surface-glass)), rgba(0, 0, 0, 0.2);
+  --glass-card-fill-strong:
+    linear-gradient(var(--color-surface-glass-strong), var(--color-surface-glass-strong)), rgba(0, 0, 0, 0.2);
+  /*
+   * The border under the rim of glass cards. The rim alone draws the edge, as
+   * measured on the frames; the border stays, transparent, so that the rim
+   * has a box to lie on.
+   */
+  --glass-card-edge: transparent;
+  /*
+   * The drop shadow of the design's glass cards, from its Glass/Panel effect.
+   * It shows where a card lies over the glow: measured on the design frames.
+   */
+  --glass-card-drop: 0 24px 64px rgba(0, 0, 0, 0.35);
+  /* The same for dialogs, from the Glass/Modal effect; the rim draws its top highlight. */
+  --glass-modal-drop: 0 32px 80px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--color-background-base);
+  color: var(--color-text-primary);
+  font: var(--text-body-default);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(217, 164, 78, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * The rim of glass surfaces: a 1px border lit from the top left, as the
+ * design draws them. It lies over the element's own border, faint or
+ * transparent; the element needs a position.
+ *
+ * Measured on the frames, around the sidebar and the cards alike: the light
+ * is laid from corner to corner of each surface, whatever its shape, as
+ * "to bottom right" does in CSS. It fades faster than the token says, to its
+ * least a third of the way and back to its end value at seven tenths, and
+ * the top edge carries 10% more white, the inset highlight of the glass.
+ */
+.rim::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    /* The top highlight of the design's glass effects: 10% white on cards, a
+       dialog sets its own in --rim-top. */
+    linear-gradient(var(--rim-top, rgba(255, 255, 255, 0.1)), var(--rim-top, rgba(255, 255, 255, 0.1))) top / 100% 1px
+      no-repeat,
+    linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.07) 33%,
+      rgba(255, 255, 255, 0.2) 70%
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Motion: the settings of the transitions the site uses. Their smooth
+ * ease-out is the site's --ease-out above.
+ */
+:root {
+  /* Texts reveal: lines rising into place, one after another. */
+  --stagger-dur: 500ms;
+  --stagger-distance: 12px;
+  --stagger-stagger: 40ms;
+  --stagger-blur: 3px;
+  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Card hover tilt, its glare only: light that follows the pointer. */
+  --tilt-glare-opacity: 0.32;
+  --tilt-glare-fade: 300ms;
+  --tilt-glare-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Learn more hover: an arrow nudged toward where its link leads. */
+  --learn-shift: 2px;
+  --learn-in: 350ms;
+  --learn-out: 350ms;
+  --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Success check. */
+  --check-opacity-dur: 500ms;
+  --check-rotate-dur: 500ms;
+  --check-rotate-from: 80deg;
+  --check-bob-dur: 500ms;
+  --check-y-amount: 40px;
+  --check-blur-dur: 500ms;
+  --check-blur-from: 10px;
+  --check-path-dur: 500ms;
+  --check-path-delay: 80ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-opacity: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-rotate: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Success check: the mark fades in, turns and drops into place while its
+   stroke draws. The check of the icon set is 18.9 long: its dash of 20 is
+   that rounded up by 1. */
+.t-success-check {
+  display: inline-block;
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.t-success-check svg {
+  display: block;
+  overflow: visible;
+}
+.t-success-check svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.t-success-check[data-state="in"] {
+  animation:
+    t-check-fade var(--check-opacity-dur) var(--check-ease-opacity) forwards,
+    t-check-rotate var(--check-rotate-dur) var(--check-ease-rotate) forwards,
+    t-check-blur var(--check-blur-dur) var(--check-ease-out) forwards,
+    t-check-bob var(--check-bob-dur) var(--check-ease-bob) forwards;
+}
+.t-success-check[data-state="in"] svg path {
+  animation: t-check-draw var(--check-path-dur) var(--check-ease-path) var(--check-path-delay, 0ms) forwards;
+}
+
+@keyframes t-check-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes t-check-rotate {
+  from {
+    transform: rotate(var(--check-rotate-from));
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes t-check-blur {
+  from {
+    filter: blur(var(--check-blur-from));
+  }
+  to {
+    filter: blur(0);
+  }
+}
+@keyframes t-check-bob {
+  from {
+    translate: 0 var(--check-y-amount);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes t-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-success-check {
+    animation: none !important;
+    opacity: 1;
+  }
+  .t-success-check svg path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
