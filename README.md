@@ -1,4 +1,4 @@
-# RootLatch
+![RootLatch: quantum-safe recovery for blockchain accounts](docs/images/banner.png)
 
 Built on [Gno.land](https://gno.land)
 
@@ -7,6 +7,8 @@ RootLatch gives a blockchain account a second way in: 64 one-time keys built onl
 Gno.land is the first chain RootLatch supports. The protocol underneath, the Quantum Recovery Commit, does not depend on any one chain.
 
 The app runs at [rootlatch.xyz](https://rootlatch.xyz), on the Gno.land testnet.
+
+[How it works](#how-it-works) · [Try it](#try-it) · [Deployed on the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Run it](#run-it) · [Specification](docs/PROTOCOL.md)
 
 ## The problem
 
@@ -24,12 +26,20 @@ The same advisory roadmap calls for requiring the registration system for all va
 
 ## How it works
 
+![From 24 recovery words to two trees of 64 one-time keys, whose two roots go on chain. Later the words can recover the account, renew its keys or authorize a request.](docs/images/how-it-works.png)
+
 1. **Recovery words.** The app draws 32 bytes of entropy on the device and shows them as 24 words of the BIP-39 English list. They are a secret of their own, kept apart from the wallet's seed phrase.
 2. **Register.** From the words, the app derives two trees of 64 Lamport one-time keys, one hashed only with SHA-256 and the other only with Keccak-256. One ordinary transaction from the wallet stores the two Merkle roots in the registry. The roots reveal nothing about the keys.
 3. **Bind.** If the usual key is ever broken, the owner enters the 24 words and signs a request with the one-time key of the same number in each tree. The request names a new public key for the account: by default an ML-DSA-65 key (FIPS 204), derived from the same words. Any wallet can send the request and pay its fee. Whoever broke the usual key cannot produce these signatures.
 4. **Renew.** Each one-time key signs once. Before they run out, one of them signs a rotation to two fresh trees.
 
 A realm can also accept a one-time signature as the account's approval of a request of its own (Authorize). `contracts/qrcvault` is an example: a vault for GNOT that only the account's one-time keys can open, so whoever breaks the usual key cannot empty it.
+
+### How the parts fit
+
+![On the device: the 24 words, the keys worked out from them, the journal of spent keys and the library. On Gno.land: p/qrc checks proofs, r/qrcregistry keeps each account's commit, and r/qrcvault is an example realm. One request carries two proofs, 33 KB, and any wallet can send it.](docs/images/architecture.png)
+
+The words, and every key made from them, are worked out and used on the device. The chain holds the roots and checks each request against them, with nothing more than SHA-256 and Keccak-256.
 
 ### What protects the second way in
 
@@ -46,6 +56,8 @@ The full specification, with byte layouts and the key derivation, is in [docs/PR
 ## Try it
 
 The app needs a browser with the [Adena](https://www.adena.app/) wallet extension, and test GNOT on the Gno.land testnet.
+
+![The app: register 64 recovery keys, send a recovery that binds an ML-DSA-65 key, and renew to 64 new keys.](docs/images/app.png)
 
 1. Install Adena, and create an account in it or use one you have.
 2. Get test GNOT for that account at [faucet.gno.land](https://faucet.gno.land). Protecting an account takes about 0.5 GNOT, most of it a storage deposit that stays with the commit.
@@ -77,6 +89,20 @@ On 6 December 2026 an account was protected, recovered and renewed on Onyx with 
 | Vault: deposit 1 GNOT | [1,666,509](https://gnoscan.io/transactions/details?txhash=bzsPgnxMejWSsVTk5EM1kM6MC83umVyQ%2B223R4qkYoA%3D&chainId=onyx-1) | 12,005,698 |
 | Vault: withdraw 0.5 GNOT, approved with a one-time key | [1,666,528](https://gnoscan.io/transactions/details?txhash=pgMpTwsowv3%2F0%2F9kTLRNYNmsz4iVj99LNlJdS4h3zp8%3D&chainId=onyx-1) | 24,392,956 |
 
+## Tested
+
+Each layer has its own tests, and the whole protocol has run on Onyx with a real wallet.
+
+| Layer | What the tests check |
+| --- | --- |
+| **The Gno packages**<br>45 tests | Proof checks and their gas, the signed messages, key derivation and signing, and the rules of the registry and of the example vault. |
+| **A gno.land node, in memory**<br>7 tests | Register, Bind, Rotate, Authorize and the example vault as real transactions, with what each step costs; the test vectors; and that the Go packages match the Gno packages as they stand. |
+| **The library**<br>64 tests | Recovery words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, and the journal of spent keys. |
+| **The app, in Chrome**<br>8 walkthroughs | Protect, Recover, Renew keys, the vault, My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network and a declined transaction. |
+| **Onyx, with Adena**<br>5 transactions | Register, Bind, Rotate, a vault deposit and a withdrawal, in the table above. |
+
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 6 December 2026. The commands are under [Run it](#run-it).
+
 ## Repository
 
 | Folder | What it holds |
@@ -88,7 +114,7 @@ On 6 December 2026 an account was protected, recovered and renewed on Onyx with 
 | `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
 | `publish/` | A page served on the local machine that publishes the contracts with Adena. |
 | `vectors/` | `v1.json`, the test vectors another implementation can check itself against. |
-| `docs/` | `PROTOCOL.md`, the Quantum Recovery Commit v1 specification. |
+| `docs/` | `PROTOCOL.md`, the Quantum Recovery Commit v1 specification, and in `images/` the pictures of this page. |
 
 ## Run it
 
@@ -99,10 +125,17 @@ The Go module fetches gno v1.8.1 by itself. For the `gno` command, check out git
 From the repository root:
 
 ```sh
-(cd contracts && gno test ./...)                                 # the contracts
-(cd go && go test ./...)                                         # Go build, test vectors, costs on an in-memory node
-(cd sdk && npm ci && npm test)                                   # the library
-(cd sdk && npm run build) && (cd web && npm ci && npm run build) # the web app, built for Onyx into web/out
+# the contracts
+(cd contracts && gno test ./...)
+
+# Go build, test vectors, costs on an in-memory node
+(cd go && go test ./...)
+
+# the library
+(cd sdk && npm ci && npm test)
+
+# the web app, built for Onyx into web/out
+(cd sdk && npm run build) && (cd web && npm ci && npm run build)
 ```
 
 The browser tests in `e2e/` need Chrome and the `devchain` command: build it with `go build ./cmd/devchain` in `go/`, then put it on `PATH` or name it with `DEVCHAIN`. Run `npm ci` in `e2e/` first; `npm run build:web` there then builds the app for that local chain. Each script explains at its top how to run it.
@@ -145,7 +178,7 @@ At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byt
 
 | Live on Onyx | Tested locally | Next |
 | --- | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, and the example vault `qrcvault`.<br>The pages of the registry and the vault on gnoweb.<br>The web app at rootlatch.xyz: Protect, Recover, Renew keys and the vault, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>The example vault: deposits, and withdrawals approved with a one-time key.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. | Gno.land mainnet.<br>Other chains, from the same protocol. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, and the example vault `qrcvault`.<br>The pages of the registry and the vault on gnoweb.<br>The web app at rootlatch.xyz: Protect, Recover, Renew keys and the vault, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>The example vault: deposits, and withdrawals approved with a one-time key.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. | Gno.land mainnet.<br>Cosmos SDK chains, then other chains, from the same protocol. |
 
 ## License
 
@@ -155,7 +188,7 @@ As those terms require, the web app (`web/`) and the publishing page (`publish/`
 
 Third-party code, icons, fonts and animations keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The RootLatch name and logo, and the images, videos and app icons in `web/public`, are not covered by either license. All rights reserved.
+The RootLatch name and logo, the images, videos and app icons in `web/public`, and the pictures in `docs/images`, are not covered by either license. All rights reserved.
 
 ---
 

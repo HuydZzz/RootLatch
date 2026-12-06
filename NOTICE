@@ -13,8 +13,9 @@ As those terms require, the web app (web/) and the publishing page
 the notice "Built on Gno.land", with an active link to https://gno.land,
 stays readily visible to their users.
 
-The RootLatch name and logo, and the images, videos and app icons in
-web/public, are not licensed under either license. All rights reserved.
+The RootLatch name and logo, the images, videos and app icons in
+web/public, and the pictures in docs/images, are not licensed under either
+license. All rights reserved.
 
 Third-party code, icons, fonts and animations keep their own licenses: see
 THIRD_PARTY_NOTICES.md.
