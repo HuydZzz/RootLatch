@@ -127,6 +127,12 @@
   margin-top: -2px;
   font: var(--text-body-large);
   color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* A name such as Keccak-256 is never broken at its hyphen. */
+.term {
+  white-space: nowrap;
 }
 
 .heroActions {
@@ -719,55 +725,6 @@
   width: 18px;
   font: var(--text-mono-small);
   color: var(--color-text-tertiary);
-}
-
-/* The chosen new key, as Recover shows it. */
-.choice {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px 20px 20px;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--color-border-focus);
-  background: var(--glass-card-fill-strong);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
-}
-
-.choiceRadio {
-  position: relative;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-accent-gold);
-}
-
-.choiceRadio::after {
-  content: "";
-  position: absolute;
-  inset: 3.5px;
-  border-radius: 50%;
-  background: var(--color-accent-gold);
-}
-
-.choiceText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.choiceTitle {
-  font: var(--text-body-default);
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.choiceDetail {
-  font: var(--text-mono-small);
-  color: var(--color-text-secondary);
 }
 
 /* ---------- Security ---------- */

@@ -12,7 +12,7 @@ export type KeySource = "derived" | "own";
 interface KeyChoiceProps {
   source: KeySource;
   onSource(source: KeySource): void;
-  /** "ML-DSA-65 · 7f3a…91c2", the key the recovery words give. */
+  /** "ML-DSA-65 · 7f3a…91c2", the key the 24 words give. */
   derivedSummary: string;
   ownType: string;
   onOwnType(type: string): void;
@@ -40,7 +40,7 @@ export function KeyChoice(props: KeyChoiceProps) {
         />
         <span className={styles.radio} aria-hidden="true" />
         <span className={styles.text}>
-          <span className={styles.title}>Create from my recovery words</span>
+          <span className={styles.title}>Create from my 24 words</span>
           <span className={styles.detail}>{props.derivedSummary}</span>
         </span>
       </label>

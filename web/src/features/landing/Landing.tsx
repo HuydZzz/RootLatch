@@ -14,19 +14,26 @@ import { LandingMotion } from "./LandingMotion";
 import { LivePicture } from "./LivePicture";
 import styles from "./landing.module.css";
 
-const HERO_TITLE = "Give your account a second way in before quantum computers can break its key.";
+const HERO_TITLE = "Keep one leaked wallet key from moving the funds that matter.";
 
-/** The sample account of the pictures, as the design shows it. */
-const SAMPLE_ACCOUNT = "g1jg8…qf5";
+/** The account of the product picture, protected on Onyx, shortened as the app shortens it. */
+const SAMPLE_ACCOUNT = "g1nzr…t2k";
 
 /** The cost is what Protect asks for 64 keys at Onyx prices: fee and deposit. */
 const SAMPLE_SUMMARY = [
   { label: "Account", value: SAMPLE_ACCOUNT },
-  { label: "Recovery keys", value: "64" },
+  { label: "One-time keys", value: "64" },
   { label: "Cost", value: "0.49 GNOT" },
 ];
 
-/** Recovery words of the first step's picture, numbered across the rows. */
+/** A withdrawal the wallet key asked for, waiting in the vault, as the third step shows it. */
+const SAMPLE_WAITING = [
+  { label: "Withdrawal waiting", value: "250 GNOT" },
+  { label: "To", value: "g1d59…ypg" },
+  { label: "Paid out in", value: "23 h 59 min" },
+];
+
+/** The 24 words of the first step's picture, numbered across the rows. */
 const SAMPLE_WORDS = [
   "abandon", "amount", "light", "orbit",
   "expire", "adjust", "cable", "salad",
@@ -43,34 +50,40 @@ const CHECKS = [
 ];
 
 const LIMITS: { icon: IconName; text: string; meter?: boolean }[] = [
-  { icon: "key", text: "It records a new key for your account. For that key to take control, the chain itself has to support it." },
-  { icon: "refresh", text: "Each one-time key works once. Renew them before they run out.", meter: true },
-  { icon: "alert", text: "Lose the 24 words and you lose this way in." },
-  { icon: "shield", text: "Register while your wallet key is still safe." },
+  { icon: "key", text: "Recover binds a new key to your account, ready for the day Gno.land can use it." },
+  { icon: "refresh", text: "Each one-time key signs once. When they run low, Renew makes 64 fresh ones.", meter: true },
+  { icon: "alert", text: "Your 24 words are the second key. Keep them safe, apart from your seed phrase." },
+  { icon: "shield", text: "Keep the funds that matter in the vault, or in any realm that asks for the second key." },
 ];
 
 const FAQ: FaqItem[] = [
   {
-    question: "How close are quantum computers to breaking wallet keys?",
+    question: "What could expose my wallet key?",
     answer:
-      "Nobody can say when. In 2026, Google Quantum AI estimated that breaking the kind of key Bitcoin, Ethereum and Gno.land accounts use would take fewer than 500,000 physical qubits running for minutes, about 20 times fewer than earlier estimates. The same year, Google set 2029 as the deadline to move its own systems to post-quantum cryptography.",
+      "Phishing, malware or a copied seed phrase, at any time. A quantum computer, or a classical attack on the curve found with AI, could one day work a key out from its public key. Either way, a withdrawal from the vault waits for the period you chose, and your 24 words can stop it.",
   },
   {
-    question: "Why register before such a machine exists?",
+    question: "Why not wait for a freeze or a recovery fork?",
     answer:
-      "Once one exists, the chain can no longer tell you apart from an attacker: whoever works out your key signs exactly as you do. A second way in only counts if it was registered while you alone could sign for the account.",
+      "Both come after a leak. GovDAO can freeze an account whose key leaked, and a recovery fork could let owners re-key by proving they know their seed phrase, but by then the funds may be gone. A realm that asks for the second key holds them before that point, including after leaks that never lead to a freeze.",
+  },
+  {
+    question: "Do I need this if my wallet uses a seed phrase?",
+    answer:
+      "Yes, for the funds that matter. Anyone who copies your seed phrase can sign as you. The 24 words are a separate secret, so a thief with your seed phrase can only ask for a withdrawal from the vault, and your words can stop it while it waits.",
   },
   {
     question: "Is this my wallet's seed phrase?",
-    answer: "No. The 24 words are a separate secret. Keep them apart from your seed phrase.",
+    answer:
+      "No. The 24 words are a secret of their own, made on your device. Keep them apart from your seed phrase, so that one leak cannot give away both.",
   },
   {
     question: "What if I lose my words?",
     answer:
-      "Then this way in is gone for good. Only the one-time keys made from your words can renew what you registered, so the account cannot register again. Your wallet keeps working as before.",
+      "Your wallet keeps working as before. In the vault, a withdrawal your wallet asks for is still paid once the wait is over, unless you used the words to stop your wallet key. The second key itself cannot be replaced, so keep the 24 words somewhere safe.",
   },
   {
-    question: "Who can see my recovery keys?",
+    question: "Who can see my one-time keys?",
     answer:
       "Nobody, until you use one. The chain keeps only their fingerprints, nothing secret. A key you use is shown on chain once and can never be used again.",
   },
@@ -82,15 +95,15 @@ const FAQ: FaqItem[] = [
   {
     question: "Which chains does RootLatch work on?",
     answer:
-      "Gno.land is the first. On most chains an account answers to a single elliptic-curve key, so they all face the same problem. The Cosmos SDK, for one, added post-quantum account keys in version 0.55, but its documentation says existing accounts cannot move to them in place. The protocol under RootLatch needs only SHA-256 and Keccak-256 and depends on no chain, so RootLatch is built to run on other chains too.",
+      "Gno.land. The protocol under RootLatch needs only SHA-256 and Keccak-256 and depends on no chain, so other chains could run the same registry from its specification and test vectors. RootLatch itself runs on Gno.land.",
   },
   {
     question: "Is RootLatch made by Gno.land?",
-    answer: `No. RootLatch is an independent project. It follows the Quantum Recovery Commit that the gno.land LAWS describe in their quantum roadmap, and runs on the ${network.name}.`,
+    answer: `No. RootLatch is an independent project. It implements the Quantum Recovery Commit from the advisory quantum roadmap in the gno.land LAWS, and its example vault holds withdrawals for a waiting period, of the kind the LAWS describe for safety wrapper contracts. It runs on the ${network.name}.`,
   },
 ];
 
-/** The landing page: what RootLatch is for, how it works, and its limits. */
+/** The landing page: what RootLatch is for, how it works, and how to make the most of it. */
 export function Landing() {
   return (
     <div className={styles.page}>
@@ -127,8 +140,9 @@ export function Landing() {
           </h1>
           <div className={styles.heroRow}>
             <p className={styles.heroLead}>
-              Register 64 hash-based recovery keys today. If your wallet key is ever broken, they let you bind a new
-              quantum-safe key to your account.
+              Register 64 one-time keys built only from <span className={styles.term}>SHA-256</span> and{" "}
+              <span className={styles.term}>Keccak-256</span>. A realm that holds your funds can require one before they
+              leave, or hold a withdrawal long enough for your 24 words to stop it.
             </p>
             <div className={styles.heroActions}>
               <div className={styles.heroButtons}>
@@ -137,7 +151,7 @@ export function Landing() {
                   Check an address
                 </ButtonLink>
               </div>
-              <p className={styles.heroNote}>Gno.land is the first chain RootLatch supports.</p>
+              <p className={styles.heroNote}>Runs on Gno.land, and any realm can opt in.</p>
             </div>
           </div>
         </section>
@@ -161,7 +175,7 @@ export function Landing() {
               <Image
                 className={styles.screen}
                 src="/images/product/my-account-protected@2x.webp"
-                alt="My account in RootLatch: the account is protected, with 3 of its 64 recovery keys used."
+                alt="My account in RootLatch, on the Gno.land testnet: the second key is registered and a new key is bound, with 1 of its 64 one-time keys used."
                 width={2880}
                 height={2048}
                 priority
@@ -179,8 +193,8 @@ export function Landing() {
                   </span>
                 </span>
                 <span className={styles.protectedText}>
-                  <span className={styles.protectedTitle}>This account is protected</span>
-                  <span className={styles.protectedDetail}>64 recovery keys are registered for {SAMPLE_ACCOUNT}.</span>
+                  <span className={styles.protectedTitle}>Second key registered</span>
+                  <span className={styles.protectedDetail}>64 one-time keys are registered for {SAMPLE_ACCOUNT}.</span>
                 </span>
               </div>
               <div className={styles.doneCard}>
@@ -190,7 +204,7 @@ export function Landing() {
           </figure>
         </div>
 
-        <section className={styles.problem} aria-label="Why a second way in">
+        <section className={styles.problem} aria-label="Why a second key">
           <article className={`${styles.card} ${styles.keyCard}`} data-glare>
             <div className={styles.art} aria-hidden="true">
               <LivePicture
@@ -204,11 +218,11 @@ export function Landing() {
               <Glare />
             </div>
             <h2 className={`${styles.cardTitle} ${styles.keyTitle}`}>
-              A large enough quantum computer could one day sign as you.
+              Anyone who gets your wallet key can sign as you.
             </h2>
             <p className={`${styles.cardText} ${styles.keyText}`}>
-              Your public key has been on chain since your first transaction. A quantum computer could work out the
-              private key from it and send everything away with a signature the chain accepts as yours.
+              Phishing, malware or a copied seed phrase can hand it over. Later, a quantum computer or an attack found with
+              AI could work it out from your public key. Either way, the chain accepts the thief&apos;s signature as yours.
             </p>
           </article>
 
@@ -217,9 +231,10 @@ export function Landing() {
               <Icon name="key" size={24} />
             </span>
             <div>
-              <h2 className={styles.cardTitle}>Today, your wallet key is the only way in.</h2>
+              <h2 className={styles.cardTitle}>And that one key moves everything you hold.</h2>
               <p className={`${styles.cardText} ${styles.onlyText}`}>
-                The chain accepts whatever that key signs. Nothing else can prove that the account is yours.
+                The chain accepts whatever it signs. A freeze or a recovery fork can only follow a leak, and by then the
+                funds may be gone.
               </p>
             </div>
           </article>
@@ -243,11 +258,11 @@ export function Landing() {
             </div>
             <div className={styles.registerCopy}>
               <h2 className={`${styles.cardTitle} ${styles.registerTitle}`}>
-                So register a second way in, while your key is still safe.
+                So let the realms that hold your funds ask for a second key.
               </h2>
               <p className={`${styles.cardText} ${styles.registerText}`}>
-                RootLatch registers 64 one-time keys built only from hash functions, the kind quantum computers are not
-                expected to break. The chain keeps two fingerprints of them, nothing secret.
+                RootLatch registers 64 one-time keys built only from SHA-256 and Keccak-256. A realm can require one before it
+                releases funds. The chain keeps two fingerprints of them, nothing secret.
               </p>
             </div>
             <div className={styles.registerFigure} inert aria-hidden="true">
@@ -260,7 +275,7 @@ export function Landing() {
         <section className={styles.section} aria-labelledby="how-title">
           <span className={`${styles.glow} ${styles.glowHow}`} aria-hidden="true" />
           <h2 id="how-title" className={`${styles.sectionTitle} ${styles.howTitle}`}>
-            The second way in takes 24 words and one transaction.
+            Setting up the second key takes 24 words and one transaction.
           </h2>
           <ol className={styles.steps}>
             <li className={styles.step} data-glare>
@@ -283,7 +298,7 @@ export function Landing() {
               <span className={styles.stepNumber} aria-hidden="true">
                 1
               </span>
-              <h3 className={styles.stepTitle}>Write down 24 recovery words.</h3>
+              <h3 className={styles.stepTitle}>Write down 24 words, kept apart from your seed phrase.</h3>
             </li>
             <li className={styles.step} data-glare>
               <div className={styles.art} aria-hidden="true">
@@ -305,19 +320,13 @@ export function Landing() {
                 <Glare />
               </div>
               <div className={`${styles.stepFigure} ${styles.stack}`} inert aria-hidden="true">
-                <div className={styles.choice}>
-                  <span className={styles.choiceRadio} />
-                  <span className={styles.choiceText}>
-                    <span className={styles.choiceTitle}>Create from my recovery words</span>
-                    <span className={styles.choiceDetail}>ML-DSA-65 · 7f3a…91c2</span>
-                  </span>
-                </div>
-                <TxStatus phase="done" href="#" />
+                <Summary rows={SAMPLE_WAITING} />
+                <Button>Stop it</Button>
               </div>
               <span className={styles.stepNumber} aria-hidden="true">
                 3
               </span>
-              <h3 className={styles.stepTitle}>If your key is ever broken, bind a new quantum-safe key from any wallet.</h3>
+              <h3 className={styles.stepTitle}>From then on, a withdrawal from the vault waits, and your 24 words can stop it.</h3>
             </li>
           </ol>
         </section>
@@ -342,7 +351,7 @@ export function Landing() {
               <Glare />
             </div>
             <h2 id="security-title" className={`${styles.sectionTitle} ${styles.securityTitle}`}>
-              Only your 24 words open the second way in.
+              Only your 24 words can sign with the second key.
             </h2>
             <ul className={styles.checks}>
               {CHECKS.map((check) => (
@@ -359,7 +368,7 @@ export function Landing() {
 
         <section className={styles.section} aria-labelledby="limits-title">
           <h2 id="limits-title" className={`${styles.sectionTitle} ${styles.limitsTitle}`}>
-            The second way in does not move your tokens by itself.
+            Make the most of the second key.
           </h2>
           <ul className={styles.limits}>
             {LIMITS.map((limit, index) => (
@@ -399,7 +408,7 @@ export function Landing() {
             <Glare />
           </div>
           <h2 id="cta-title" className={`${styles.sectionTitle} ${styles.ctaTitle}`}>
-            Open your second way in today, while your key is still yours.
+            One leaked key should not be enough.
           </h2>
           <div className={styles.ctaAction}>
             <ButtonLink href="/protect/">Protect my account</ButtonLink>

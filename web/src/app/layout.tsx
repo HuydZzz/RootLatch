@@ -18,16 +18,17 @@ const mono = Google_Sans_Code({
   display: "swap",
 });
 
-const description = "Give your account a second way in before quantum computers can break its key.";
+const description =
+  "Keep one leaked wallet key from moving the funds that matter. A second key made only of hashes, which Gno.land realms can ask for before funds leave.";
 
 // The picture a shared link shows on X, Telegram and other apps. A changed
 // picture needs a new file name: those apps keep the old one for a while.
 const preview = {
-  url: "/og.jpg",
+  url: "/og-second-key.jpg",
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  alt: "RootLatch: quantum-safe recovery for blockchain accounts. rootlatch.xyz, built on Gno.land.",
+  alt: "RootLatch: a second key made only of hashes. rootlatch.xyz, built on Gno.land.",
 };
 
 export const metadata: Metadata = {

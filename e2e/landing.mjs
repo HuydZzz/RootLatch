@@ -103,12 +103,12 @@ try {
 
       // The questions: the first is open, the others open on a click.
       const question = (name) => page.getByRole("button", { name });
-      const first = question("How close are quantum computers to breaking wallet keys?");
-      const second = question("Why register before such a machine exists?");
+      const first = question("What could expose my wallet key?");
+      const second = question("Why not wait for a freeze or a recovery fork?");
       check((await first.getAttribute("aria-expanded")) === "true", "the first question is not open");
       check((await second.getAttribute("aria-expanded")) === "false", "the second question is open");
       await second.click();
-      await page.getByRole("region", { name: "Why register before such a machine exists?" }).getByText(/tell you apart/).waitFor();
+      await page.getByRole("region", { name: "Why not wait for a freeze or a recovery fork?" }).getByText(/leaks that never lead to a freeze/).waitFor();
       check((await second.getAttribute("aria-expanded")) === "true", "the second question did not open");
       await page.waitForTimeout(400);
       const box = await page.locator("main section").filter({ has: second }).boundingBox();
@@ -120,7 +120,7 @@ try {
       await page.waitForTimeout(400);
       check((await first.getAttribute("aria-expanded")) === "false", "the first question did not close");
       check(
-        await page.getByRole("region", { name: "How close are quantum computers to breaking wallet keys?", includeHidden: true }).evaluate((panel) =>
+        await page.getByRole("region", { name: "What could expose my wallet key?", includeHidden: true }).evaluate((panel) =>
           panel.hasAttribute("inert"),
         ),
         "a closed answer is still reachable",
@@ -354,7 +354,7 @@ async function checkMotion(engineBrowser, engine) {
       check(rising > 0, `${engine}: no section rises in as the page scrolls`);
 
       // Moments to look at, sections on their way in.
-      for (const [index, name] of ["Why a second way in", "how-title", "limits-title"].entries()) {
+      for (const [index, name] of ["Why a second key", "how-title", "limits-title"].entries()) {
         const section = name.includes("-") ? page.locator(`#${name}`) : page.getByRole("region", { name });
         await section.evaluate((element) => {
           const box = element.getBoundingClientRect();

@@ -1,54 +1,72 @@
-![RootLatch: quantum-safe recovery for blockchain accounts](docs/images/banner.png)
+![RootLatch: a second key made only of hashes](docs/images/banner.png)
 
 Built on [Gno.land](https://gno.land)
 
-RootLatch gives a blockchain account a second way in: 64 one-time keys built only from hash functions, registered while the account's usual key is still safe. If a quantum computer ever breaks the usual key, the one-time keys can still name a new, quantum-safe key for the account. Nobody else can.
+RootLatch gives a Gno.land account a second key made only of hashes: 64 Lamport one-time keys, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. A realm that holds funds can require that key before the funds leave, or hold every withdrawal the wallet key asks for long enough for the second key to stop it. Either way, a thief who holds only the wallet key cannot take those funds before the owner can step in, whether the key leaked through phishing, malware or a copied seed phrase, or its curve is broken one day by a quantum computer or an attack found with AI.
 
-Gno.land is the first chain RootLatch supports. The protocol underneath, the Quantum Recovery Commit, does not depend on any one chain.
+The same keys can also bind a new public key of any type to the account, for the day the chain can use one.
+
+RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
 The app runs at [rootlatch.xyz](https://rootlatch.xyz), on the Gno.land testnet.
 
-[How it works](#how-it-works) · [Try it](#try-it) · [Deployed on the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Run it](#run-it) · [Specification](docs/PROTOCOL.md)
+[Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Deployed on the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
 
-## The problem
+## Why
 
-On Gno.land, as on most chains, an account answers to a single elliptic-curve key (secp256k1). The account's public key goes on chain with its first transaction and stays there. Shor's algorithm, run on a large enough quantum computer, works out a private key from its public key. The chain would then accept the attacker's signatures as the owner's, and nothing on chain could tell them apart.
+On Gno.land, as on most chains, an account answers to a single elliptic-curve key (secp256k1), and whoever holds that key can move everything the account holds. Keys leak through phishing, malware or a copied seed phrase. Later, a quantum computer running Shor's algorithm, or a classical attack found with AI, could work a private key out from the public key that goes on chain with an account's first transaction. In 2026, Google Quantum AI estimated that breaking a secp256k1 key would take fewer than 500,000 physical qubits running for minutes ([IACR ePrint 2026/625](https://eprint.iacr.org/2026/625)), about 20 times fewer than earlier estimates ([Google Research](https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/)).
 
-In 2026, Google Quantum AI estimated that breaking a secp256k1 key would take fewer than 500,000 physical qubits running for minutes ([IACR ePrint 2026/625](https://eprint.iacr.org/2026/625)), about 20 times fewer than earlier estimates ([Google Research](https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/)). No machine of that size was publicly known at the time.
+Gno.land has answers for after a leak. GovDAO can freeze an account whose key leaked ([gnolang/gno#6520](https://github.com/gnolang/gno/pull/6520)). For a broken curve, the core team plans no new account key type: account keys come from a seed phrase, so owners would re-key through a recovery fork by proving they know their seed ([gnolang/gno#6572](https://github.com/gnolang/gno/issues/6572), [#6575](https://github.com/gnolang/gno/issues/6575)). Both answers come after the theft, when the funds may already be gone.
 
-New post-quantum key types help only the owners who can still prove that an account is theirs. That proof has to be in place before the old key falls, and it has to rest on something a quantum computer cannot forge.
+RootLatch adds a guard that works before that point. A realm that holds funds can require one of the account's hash-based one-time keys, or hold withdrawals for a waiting period in which one of those keys can stop them. Nothing else has to change: no new account type, no fork and no migration.
 
-The gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md), in their Quantum Proof Cryptography Roadmap for user accounts, ask for exactly that:
+The gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md) describe both halves. Their section on safety wrapper contracts gives this example:
+
+> time-based restriction of outflows (a waiting period) allows for a circuit breaker to prevent a hacker from running off with stolen funds
+
+The example vault holds withdrawals for such a waiting period, with the one-time keys as the circuit breaker. And the advisory Quantum Proof Cryptography Roadmap in the same LAWS asks, for user accounts, for the Quantum Recovery Commit that the registry implements:
 
 > Determine a protocol to register each account with two Merkle tree hash commits of at least 64 distinct Lamport signature public keys with one commit using only the sha256 hash function and the other commit using a different hash function family such as sha3 (Quantum Recovery Commit) that can be used to securely register/sign-for at least 64 new arbitrary (e.g. quantum-proof) public key bytes of any length determined in the future (e.g. after "D-day") for each commit.
 
-The same advisory roadmap calls for requiring the registration system for all validators and new user accounts, and lets GovDAO, by supermajority, freeze accounts that have no Quantum Recovery Commit once a quantum threat is demonstrated. RootLatch implements that protocol, with a registry on Gno.land, a client library and an app.
+A realm opts in with one call, so the funds that matter sit behind the second key while the rest of the account works as before. The 24 words are a secret of their own, kept apart from the wallet's seed phrase.
 
 ## How it works
 
-![From 24 recovery words to two trees of 64 one-time keys, whose two roots go on chain. Later the words can recover the account, renew its keys or authorize a request.](docs/images/how-it-works.png)
+![From 24 words to two trees of 64 one-time keys, whose two roots go on chain. Then the words can authorize an action a realm guards, renew the keys, or bind a new key to the account.](docs/images/how-it-works.png)
 
-1. **Recovery words.** The app draws 32 bytes of entropy on the device and shows them as 24 words of the BIP-39 English list. They are a secret of their own, kept apart from the wallet's seed phrase.
-2. **Register.** From the words, the app derives two trees of 64 Lamport one-time keys, one hashed only with SHA-256 and the other only with Keccak-256. One ordinary transaction from the wallet stores the two Merkle roots in the registry. The roots reveal nothing about the keys.
-3. **Bind.** If the usual key is ever broken, the owner enters the 24 words and signs a request with the one-time key of the same number in each tree. The request names a new public key for the account: by default an ML-DSA-65 key (FIPS 204), derived from the same words. Any wallet can send the request and pay its fee. Whoever broke the usual key cannot produce these signatures.
-4. **Renew.** Each one-time key signs once. Before they run out, one of them signs a rotation to two fresh trees.
+1. **24 words.** The app draws 32 bytes of entropy on the device and shows them as 24 words of the BIP-39 English list. They are a secret of their own, kept apart from the wallet's seed phrase.
+2. **Protect (Register).** From the words, the app derives two trees of 64 Lamport one-time keys, one hashed only with SHA-256 and the other only with Keccak-256. One ordinary transaction from the wallet stores the two Merkle roots in the registry. The roots reveal nothing about the keys.
+3. **Authorize.** A realm can take a one-time signature as the account's approval of an action of its own. The registry checks that both proofs were made for that realm and that payload by a key of the account's commit, and spends the key; otherwise the call fails. The example vault is built on it.
+4. **Renew (Rotate).** Each one-time key signs once. Before they run out, one of them signs a rotation to two fresh trees.
+5. **Recover (Bind).** The owner enters the 24 words and signs a request with the one-time key of the same number in each tree. The request names a new public key for the account, by default an ML-DSA-65 key (FIPS 204) derived from the same words, and any wallet can send it and pay its fee. The registry records the key, ready for the day the chain can use it to sign for the account. A later request can replace it.
 
-A realm can also accept a one-time signature as the account's approval of a request of its own (Authorize). `contracts/qrcvault` is an example: a vault for GNOT that only the account's one-time keys can open, so whoever breaks the usual key cannot empty it.
+### The example vault
+
+`contracts/qrcvault2` keeps GNOT for accounts that hold a commit:
+
+- **Deposit.** The account sends GNOT and chooses a waiting period, from one minute to thirty days. A later deposit can lengthen the period; nothing can shorten it.
+- **Request.** The wallet key asks for a withdrawal of an amount to an address. Nothing moves until the waiting period is over. Then anyone can send Release, which pays it. Until then, the wallet key can cancel its request.
+- **Stop.** A one-time key cancels the waiting withdrawal and stops the wallet key for good. From then on, only the one-time keys take the coins out.
+- **Withdraw.** A one-time key pays out at once, and cancels the waiting withdrawal if there is one.
+
+Stop and Withdraw can be sent from any wallet: the approval says what they do, so an owner who can no longer use the account sends them from another one. A request shows on chain the moment it lands, and on the vault's page for the account with the time it can be paid. The owner picks a waiting period long enough to check.
+
+The first version, `contracts/qrcvault`, stays as it was: every withdrawal takes a one-time key, and the wallet key cannot withdraw at all.
 
 ### How the parts fit
 
-![On the device: the 24 words, the keys worked out from them, the journal of spent keys and the library. On Gno.land: p/qrc checks proofs, r/qrcregistry keeps each account's commit, and r/qrcvault is an example realm. One request carries two proofs, 33 KB, and any wallet can send it.](docs/images/architecture.png)
+![On the device: the 24 words, the keys worked out from them, the journal of spent keys and the library. On Gno.land: p/qrc checks proofs, r/qrcregistry keeps each account's commit, and r/qrcvault holds GNOT, where a withdrawal waits and an approval from Authorize stops it or pays out at once. One request carries two proofs, 33 KB, and any wallet can send it.](docs/images/architecture.png)
 
 The words, and every key made from them, are worked out and used on the device. The chain holds the roots and checks each request against them, with nothing more than SHA-256 and Keccak-256.
 
-### What protects the second way in
+### What protects the second key
 
 - **Two hash families.** Every request needs a valid signature from both trees, so breaking SHA-256 or Keccak-256 alone is not enough. Each tree is built with its own function only, from a seed derived with the other tree's function.
-- **Signatures bound to one commit.** Every signed message opens with the domain `QuantumRecoveryCommit/v1` and carries the commit ID: chain ID, registry path, account and generation. A signature made for one commit is worthless for any other.
+- **Signatures bound to one commit.** Every signed message opens with the domain `QuantumRecoveryCommit/v1` and carries the commit ID: chain ID, registry path, account and generation. A signature made for one commit is worthless for any other. An approval from Authorize also names the realm it is for.
 - **Spent keys stay spent.** Once a request signed with a one-time key has gone through, the registry refuses that key forever, and a rotation can never bring back a root the account has used before.
-- **Only the one-time keys can change a commit.** The usual key registers the commit once. From then on, replacing it takes a rotation signed by the one-time keys.
+- **Only the one-time keys can change a commit.** The wallet key registers the commit once. From then on, replacing it takes a rotation signed by the one-time keys.
 - **Nothing secret on chain.** For each account the chain holds its roots, current and retired, the record of spent keys and the bound public key. The words and the keys are worked out in the browser and stay on the device. A one-time key shows on chain only in the request it signs.
-- **No owner.** The registry has no administrator and no setting that can change after deployment.
+- **No owner.** The registry and both vaults have no administrator and no setting that can change after deployment.
 - **A journal on each device.** Before signing, the app records which one-time key it is about to use, so that a key never signs two different requests from the same device.
 
 The full specification, with byte layouts and the key derivation, is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
@@ -57,14 +75,14 @@ The full specification, with byte layouts and the key derivation, is in [docs/PR
 
 The app needs a browser with the [Adena](https://www.adena.app/) wallet extension, and test GNOT on the Gno.land testnet.
 
-![The app: register 64 recovery keys, send a recovery that binds an ML-DSA-65 key, and renew to 64 new keys.](docs/images/app.png)
+![The app: protect an account with 24 words, a withdrawal from the vault waiting, and the 24 words stopping it, paid for by another wallet.](docs/images/app.png)
 
 1. Install Adena, and create an account in it or use one you have.
 2. Get test GNOT for that account at [faucet.gno.land](https://faucet.gno.land). Protecting an account takes about 0.5 GNOT, most of it a storage deposit that stays with the commit.
 3. Open [rootlatch.xyz](https://rootlatch.xyz) and connect Adena. The app asks Adena to switch to the testnet, and to add it first if it is missing.
 4. **Protect my account.** Write the 24 words down, check a few of them, then approve the transaction in Adena.
-5. **Recover** and **Renew keys** start from the 24 words, and any wallet can pay for them. Recover names a new key for the account; Renew replaces the one-time keys with fresh ones.
-6. **Vault.** Deposit GNOT from the protected account. Taking it out takes the 24 words, and any wallet can send the withdrawal; the account's own key cannot do it.
+5. **Vault.** Deposit a little GNOT and choose a waiting period; for a first try, 2 minutes. Ask for a withdrawal with the wallet: the vault page shows when it can be paid. Stop it with the 24 words, from this wallet or another one. A stop is for good: after it, only the 24 words take GNOT out of this vault.
+6. **Renew keys** and **Recover** also start from the 24 words, and any wallet can pay for them. Renew replaces the one-time keys with fresh ones; Recover binds a new key that the registry records for the account.
 
 ## Deployed on the Gno.land testnet
 
@@ -75,42 +93,65 @@ RootLatch runs on Onyx (`onyx-1`), the Gno.land testnet.
 | Proof check | [`gno.land/p/nym-rootlatch001/qrc/v1`](https://onyx.testnets.gno.land/p/nym-rootlatch001/qrc/v1) | [1,650,609](https://gnoscan.io/transactions/details?txhash=LIPJbiEPZRFMF%2F4cNb3A8qfIJA164p3PC1OucS6ZI8k%3D&chainId=onyx-1) |
 | Reference signer | [`gno.land/p/nym-rootlatch001/qrcsigner/v1`](https://onyx.testnets.gno.land/p/nym-rootlatch001/qrcsigner/v1) | [1,650,628](https://gnoscan.io/transactions/details?txhash=a9bQbCR72z6EQ9qNHv1g4p%2F0NPTeo8GaWysxefvqxzM%3D&chainId=onyx-1) |
 | Registry | [`gno.land/r/nym-rootlatch001/qrcregistry/v1`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcregistry/v1) | [1,650,652](https://gnoscan.io/transactions/details?txhash=5sU60kOSIfD1mHOrdqLZAlgFt150UYtYOsJ5LdMoGG8%3D&chainId=onyx-1) |
-| Example vault | [`gno.land/r/nym-rootlatch001/qrcvault/v1`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v1) | [1,666,397](https://gnoscan.io/transactions/details?txhash=yu7noNjHKkw5qogxIcqlSZH5oyO5mHAhCc2CSnoeANQ%3D&chainId=onyx-1) |
+| Example vault, first version | [`gno.land/r/nym-rootlatch001/qrcvault/v1`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v1) | [1,666,397](https://gnoscan.io/transactions/details?txhash=yu7noNjHKkw5qogxIcqlSZH5oyO5mHAhCc2CSnoeANQ%3D&chainId=onyx-1) |
+| Example vault | [`gno.land/r/nym-rootlatch001/qrcvault/v2`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2) | [1,684,394](https://gnoscan.io/transactions/details?txhash=qLtP9Mcl9WyzJwi6WTW8GZ9KHACFoq9blrIqqXKPbX0%3D&chainId=onyx-1) |
 
-The registry writes its own pages on gnoweb: its home page lists the latest registrations, and `/r/nym-rootlatch001/qrcregistry/v1:<address>` shows one account. The vault does the same: its home page shows what it holds in all, and `/r/nym-rootlatch001/qrcvault/v1:<address>` what it holds for one account.
+The registry writes its own pages on gnoweb: its home page lists the latest registrations, and `/r/nym-rootlatch001/qrcregistry/v1:<address>` shows one account. Each vault does the same: its home page shows what it holds in all, and `:<address>` after its path shows what it holds for one account.
 
-On 6 December 2026 an account was protected, recovered and renewed on Onyx with the app and the Adena wallet, and then used the example vault:
+On 6 December 2026 an account was protected, recovered and renewed on Onyx with the app and the Adena wallet, and then used the first version of the vault:
 
 | Step | Block | Gas used |
 | --- | --- | --- |
 | Register, 64 keys | [1,664,489](https://gnoscan.io/transactions/details?txhash=V%2FJoR%2F9RK5H%2FB6HKKUxfIdE9ECdRPaNPWghOfoL%2BIH4%3D&chainId=onyx-1) | 6,291,213 |
 | Bind an ML-DSA-65 key, sent and paid for by another wallet | [1,664,578](https://gnoscan.io/transactions/details?txhash=JK6n91B97ERiKyqtMNxYrLgZNctZjvSpGQPvUM9UinA%3D&chainId=onyx-1) | 16,351,557 |
 | Rotate to 64 new keys | [1,664,605](https://gnoscan.io/transactions/details?txhash=9JanYpqtgDDeWlwdXEhuDqRWMqto4e8cWzLnQi1RcQY%3D&chainId=onyx-1) | 17,223,068 |
-| Vault: deposit 1 GNOT | [1,666,509](https://gnoscan.io/transactions/details?txhash=bzsPgnxMejWSsVTk5EM1kM6MC83umVyQ%2B223R4qkYoA%3D&chainId=onyx-1) | 12,005,698 |
-| Vault: withdraw 0.5 GNOT, approved with a one-time key | [1,666,528](https://gnoscan.io/transactions/details?txhash=pgMpTwsowv3%2F0%2F9kTLRNYNmsz4iVj99LNlJdS4h3zp8%3D&chainId=onyx-1) | 24,392,956 |
+| First vault: deposit 1 GNOT | [1,666,509](https://gnoscan.io/transactions/details?txhash=bzsPgnxMejWSsVTk5EM1kM6MC83umVyQ%2B223R4qkYoA%3D&chainId=onyx-1) | 12,005,698 |
+| First vault: withdraw 0.5 GNOT, approved with a one-time key | [1,666,528](https://gnoscan.io/transactions/details?txhash=pgMpTwsowv3%2F0%2F9kTLRNYNmsz4iVj99LNlJdS4h3zp8%3D&chainId=onyx-1) | 24,392,956 |
 
 ## Tested
 
-Each layer has its own tests, and the whole protocol has run on Onyx with a real wallet.
+Each layer has its own tests, and the protocol has run on Onyx with a real wallet.
 
 | Layer | What the tests check |
 | --- | --- |
-| **The Gno packages**<br>45 tests | Proof checks and their gas, the signed messages, key derivation and signing, and the rules of the registry and of the example vault. |
-| **A gno.land node, in memory**<br>7 tests | Register, Bind, Rotate, Authorize and the example vault as real transactions, with what each step costs; the test vectors; and that the Go packages match the Gno packages as they stand. |
-| **The library**<br>64 tests | Recovery words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, and the journal of spent keys. |
-| **The app, in Chrome**<br>8 walkthroughs | Protect, Recover, Renew keys, the vault, My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network and a declined transaction. |
-| **Onyx, with Adena**<br>5 transactions | Register, Bind, Rotate, a vault deposit and a withdrawal, in the table above. |
+| **The Gno packages**<br>63 tests | Proof checks and their gas, the signed messages, key derivation and signing, the rules of the registry, and both vaults: waiting periods, requests, releases, stops, withdrawals, nonces, time limits and the addresses they pay. |
+| **A gno.land node, in memory**<br>8 tests | Register, Bind, Rotate, Authorize and both vaults as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
+| **The library**<br>64 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, and the journal of spent keys. |
+| **The app, in Chrome**<br>8 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network and a declined transaction. |
+| **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
+| **Onyx, with Adena**<br>5 transactions | Register, Bind, Rotate, and a deposit and a withdrawal in the first vault, in the table above. |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 6 December 2026. The commands are under [Run it](#run-it).
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 7 December 2026. The commands are under [Run it](#run-it).
+
+## Require the second key in your realm
+
+Any realm can ask for the second key with one call to the registry, as the vault does:
+
+```go
+import "gno.land/r/nym-rootlatch001/qrcregistry/v1"
+
+qrcregistry.Authorize(cross(cur), account, leaf, []byte(payload), proofSHA256, proofKeccak256)
+```
+
+The call returns only if both proofs are signatures, by one-time key number `leaf` of the account's commit, of that payload for the calling realm; it then spends the key. An approval made for one realm is useless to any other. What the payload means is up to the realm, and so is the rest, as `contracts/qrcvault2/vault.gno` shows:
+
+- **Write the payload from the call's own arguments**, and read nothing out of it, so that what runs is exactly what was signed: `StopPayload` and `WithdrawPayload`.
+- **Put a nonce and a time limit in the payload, and check both before calling Authorize.** The registry gives an approval neither: `checkApproval`.
+- **Leave the account's last unspent key alone.** A renewal needs one: `keysLeft`.
+- **Take addresses only as the chain writes them**, in lower-case bech32, so that the signed line, the checks and the events agree: `checkPayee`.
+
+On the device, `prepareAuthorize` in the library (`sdk/src/registry.ts`) signs an approval for a realm's package path and payload. It records the key in the journal before signing, keeps the last key for a renewal, and returns the key number and the two proofs to pass on.
+
+In the measurements below, Authorize called from a realm used 17.0 million gas and stored 35 bytes. With 64 keys, each approval carries two proofs of 16,576 bytes.
 
 ## Repository
 
 | Folder | What it holds |
 | --- | --- |
-| `contracts/` | The four Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, and `qrcvault` is an example realm built on Authorize. |
-| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and the example vault as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; and `devchain`, a local chain for trying the app. |
-| `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: recovery words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
-| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, Recover, Renew keys, My account, Look up and the example vault. |
+| `contracts/` | The five Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, and `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize. |
+| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and both vaults as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; and `devchain`, a local chain for trying the app. |
+| `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
+| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
 | `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
 | `publish/` | A page served on the local machine that publishes the contracts with Adena. |
 | `vectors/` | `v1.json`, the test vectors another implementation can check itself against. |
@@ -134,6 +175,9 @@ From the repository root:
 # the library
 (cd sdk && npm ci && npm test)
 
+# the publishing page
+(cd publish && npm test)
+
 # the web app, built for Onyx into web/out
 (cd sdk && npm run build) && (cd web && npm ci && npm run build)
 ```
@@ -152,33 +196,35 @@ Measured with real transactions on an in-memory gno.land node, gno v1.8.1 (`go t
 | Replace a 32-byte bound key with an ML-DSA-87 key (2,592 bytes) | 16.5 million | 2,560 bytes |
 | Register, 65,536 keys | 7.4 million | 12,832 bytes |
 | Authorize, called from a realm | 17.0 million | 35 bytes |
-| Vault: first deposit of an account | 11.1 to 16.0 million | 1,908 to 2,933 bytes |
-| Vault: withdrawal approved with a one-time key | 23.9 to 27.4 million | 20 to 108 bytes |
+| Vault: first deposit of an account | 11.5 million | 2,111 bytes |
+| Vault: a withdrawal requested with the wallet key | 10.9 million | 887 bytes |
+| Vault: its release, once the waiting period is over | 5.5 million | none |
+| Vault: a request cancelled with the wallet key | 4.3 million | none |
+| Vault: a stop approved with a one-time key | 23.7 million | 35 bytes |
+| Vault: a withdrawal at once, approved with a one-time key | 30.4 million | none |
+| First vault: first deposit of an account | 11.1 to 16.0 million | 1,908 to 2,933 bytes |
+| First vault: withdrawal approved with a one-time key | 23.9 to 27.4 million | 20 to 108 bytes |
 
-Where a row gives a range, the lower figure is for the first account and the higher one the most measured while 64 accounts registered and used the vault one after another: the registry and the vault keep accounts in trees that grow deeper as they fill.
+Where a row gives a range, the lower figure is for the first account and the higher one the most measured while 64 accounts registered and used the first vault one after another: the registry and the vaults keep accounts in trees that grow deeper as they fill. The rows of the vault without a range were measured for one account.
 
-At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byte, registering 64 keys burns gas worth 0.0063 to 0.0105 GNOT and locks 0.40 to 0.47 GNOT of storage deposit. The deposit stays with the commit. A transaction pays the gas fee it offers: the app offers about 0.019 GNOT, for 16 million gas. With 64 keys, a Bind, Rotate or Authorize transaction carries two proofs of 16,576 bytes each.
+At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byte, registering 64 keys burns gas worth 0.0063 to 0.0105 GNOT and locks 0.40 to 0.47 GNOT of storage deposit. The deposit stays with the commit. An everyday withdrawal from the vault, a request and then its release, uses 16.4 million gas and no one-time key. A transaction pays the gas fee it offers: the app offers about 0.019 GNOT, for 16 million gas. With 64 keys, a Bind, Rotate or Authorize transaction carries two proofs of 16,576 bytes each.
 
-## Limits of v1
+## Good to know
 
-- **The chain has to accept the new key.** The registry records the bound key. For that key to sign transactions for the account, the chain itself must support the key type and let the account switch to it. Post-quantum account keys are still under discussion for Gno.land ([gnolang/gno#6572](https://github.com/gnolang/gno/issues/6572)).
-- **Register while the usual key is safe.** An account registers once, with its usual key. Whoever already holds that key could register a commit of their own first.
-- **Registration is final.** A commit can never be corrected or withdrawn, and the registry does not check that the roots come from a kit. The app and the library derive both roots and the height from the words and check them before sending.
-- **Lost words cannot be replaced.** Only the one-time keys made from them can renew a commit, and an account cannot register twice, so lost words close this way in for good. While the words are known, a rotation can move the commit to keys made from new words; the app always renews from the same words.
-- **64 one-time keys per commit in the app.** The registry accepts 64 to 65,536; the app registers and renews with 64. Each key signs once. Renew before they run out, and keep the last key for a rotation: a commit whose keys are all spent can do nothing more.
-- **Signed requests do not expire.** A signed request stays valid until its key is spent or the account rotates, and requests take effect in the order they land. To replace a bound key while an older request may still be pending, rotate first.
-- **Approvals from Authorize do not expire either.** A realm that accepts them must put a deadline and a nonce in its payload and check both, as the example vault does.
-- **The example vault needs ugnot to move freely.** On a chain that lets only some addresses send ugnot, the vault could never pay out, so it refuses deposits there.
-- **A signature counts as spent once it leaves the wallet.** A failed transaction still makes its signature public, so that key must never sign anything else. The app's journal enforces this on each device. A device restored from the words does not know what another device signed: it picks keys at random and should rotate soon.
-- **Keys up to 64 KiB.** Bind accepts public keys of 1 to 65,536 bytes. A larger key can be bound as a digest, under a label that says so.
-- **Keys follow the chain ID.** The keys of a generation are derived with the chain ID in force when the generation began.
-- **The sender pays the deposit.** Whoever sends a Bind or Rotate pays the storage deposit of the bytes it adds and receives the refund of the bytes it frees.
+- **The 24 words are the second key.** One of their one-time keys can stop a withdrawal or pay out at once, from any wallet. Keep them apart from the wallet's seed phrase, and away from wherever the wallet key is.
+- **Register while the wallet key is yours alone.** An account registers once, with its wallet key. From then on, only the one-time keys can change its commit.
+- **Pick a waiting period you can keep an eye on.** A withdrawal the wallet key asks for is public from the moment it lands, and is paid when the period is over unless the 24 words stop it.
+- **A stop is for good.** After a stop, only the one-time keys take GNOT out of the vault.
+- **Renew before the keys run out.** The app registers 64 one-time keys and keeps the last one for a renewal. The registry takes up to 65,536.
+- **Keep the words safe.** They cannot be replaced, since an account registers only once. Without them, the wallet key still withdraws from the vault once the waiting period is over, unless the words stopped it first.
+
+Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-using-the-keys-safely), in the specification.
 
 ## Status and roadmap
 
 | Live on Onyx | Tested locally | Next |
 | --- | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, and the example vault `qrcvault`.<br>The pages of the registry and the vault on gnoweb.<br>The web app at rootlatch.xyz: Protect, Recover, Renew keys and the vault, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>The example vault: deposits, and withdrawals approved with a one-time key.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. | Gno.land mainnet.<br>Cosmos SDK chains, then other chains, from the same protocol. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. | An independent audit of the contracts, and the library on npm.<br>The registry and the vault on Gno.land mainnet, once GNOT moves freely there.<br>Registries on other chains that can hash, from the same specification and test vectors. |
 
 ## License
 

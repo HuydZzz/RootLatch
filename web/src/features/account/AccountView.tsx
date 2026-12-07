@@ -118,10 +118,10 @@ function Protected({ record }: { record: CommitRecord }) {
         className={styles.addressLine}
       />
 
-      <section className={`${styles.card} ${styles.keys} rim`} aria-labelledby="recovery-keys">
+      <section className={`${styles.card} ${styles.keys} rim`} aria-labelledby="one-time-keys">
         <div className={styles.keysHead}>
-          <h2 id="recovery-keys" className={styles.label}>
-            Recovery keys
+          <h2 id="one-time-keys" className={styles.label}>
+            One-time keys
           </h2>
           {canRenew && (
             <ButtonLink href="/renew/" variant="secondary">

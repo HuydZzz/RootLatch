@@ -24,7 +24,7 @@ function suggestionsFor(typed: string): string[] {
 }
 
 /**
- * The 24 recovery words, one box each. Each box suggests words of the list as
+ * The 24 words, one box each. Each box suggests words of the list as
  * the person types, a pasted phrase fills the boxes from the one pasted in,
  * and a word that is not in the list is flagged once the box is left.
  */

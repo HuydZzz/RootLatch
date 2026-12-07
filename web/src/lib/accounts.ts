@@ -19,7 +19,7 @@ export async function checkAccount(address: string): Promise<AccountCheck> {
   }
 }
 
-/** The outcome of checking the 24 recovery words against an account. */
+/** The outcome of checking the 24 words against an account. */
 export type WordsCheck =
   | { kind: "ok"; entropy: Uint8Array; kit: Kit }
   | { kind: "unknown-word"; position: number }

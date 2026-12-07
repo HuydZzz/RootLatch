@@ -99,7 +99,7 @@ async function main() {
     const leaveFields = () => page.mouse.click(1300, 900);
 
     await page.goto(`${site.url}/recover/`);
-    await heading("Recover an account");
+    await heading("Recover: bind a new key");
     await page.locator("aside").getByText(medium(payer)).waitFor();
 
     // 1. The account

@@ -34,7 +34,7 @@ import styles from "../shared/steps.module.css";
 import { WordsStep } from "../shared/WordsStep";
 
 const STEPS = ["Account", "Words", "New key", "Send"] as const;
-const TITLES = ["Recover an account", "Enter the 24 words", "Choose the new key", "Send", "New key bound"] as const;
+const TITLES = ["Recover: bind a new key", "Enter the 24 words", "Choose the new key", "Send", "New key bound"] as const;
 
 interface Secret {
   entropy: Uint8Array;
@@ -262,7 +262,10 @@ function SendStep({
           { label: "Cost", value: estimate !== null ? formatGnot(estimate.expected) : "…" },
         ]}
       />
-      <p className={`${styles.note} ${styles.noteDefault}`}>Any wallet can pay for this. The old key is not needed.</p>
+      <p className={`${styles.note} ${styles.noteDefault}`}>
+        Any wallet can pay for this. The chain records the new key for your account, ready for the day Gno.land can use
+        it. You can replace it later.
+      </p>
       <FundsNote need={estimate !== null ? estimate.expected : null} />
       <div className={styles.after24}>
         {state.phase === "idle" ? (

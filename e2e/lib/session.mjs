@@ -71,9 +71,14 @@ export async function withSession({ here, out }, body) {
     const browser = await launchChrome();
     cleanup.unshift(() => browser.close());
 
-    /** A fresh page, 1440 by 1024 like the design frames, with the wallet double in it. */
+    /**
+     * A fresh page, 1440 by 1024 like the design frames, with the wallet double
+     * in it. SCALE=2 in the environment takes the screenshots at twice the
+     * pixels, as the landing page shows the app.
+     */
     const open = async (walletOptions) => {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 1024 }, deviceScaleFactor: 1 });
+      const scale = Number(process.env.SCALE ?? "1");
+      const context = await browser.newContext({ viewport: { width: 1440, height: 1024 }, deviceScaleFactor: scale });
       const page = await context.newPage();
       current = page;
       page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
