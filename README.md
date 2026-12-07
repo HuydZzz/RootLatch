@@ -108,6 +108,19 @@ On 6 December 2026 an account was protected, recovered and renewed on Onyx with 
 | First vault: deposit 1 GNOT | [1,666,509](https://gnoscan.io/transactions/details?txhash=bzsPgnxMejWSsVTk5EM1kM6MC83umVyQ%2B223R4qkYoA%3D&chainId=onyx-1) | 12,005,698 |
 | First vault: withdraw 0.5 GNOT, approved with a one-time key | [1,666,528](https://gnoscan.io/transactions/details?txhash=pgMpTwsowv3%2F0%2F9kTLRNYNmsz4iVj99LNlJdS4h3zp8%3D&chainId=onyx-1) | 24,392,956 |
 
+On 7 December 2026, for the demo video, a second account was protected on Onyx with the app and the Adena wallet, used the example vault and bound a new key:
+
+| Step | Block | Gas used |
+| --- | --- | --- |
+| Register, 64 keys | [1,690,656](https://gnoscan.io/transactions/details?txhash=AdLyCAsVpCE3fzt%2F0MW1fPyMUdOpjsvrGYj5lgTDapY%3D&chainId=onyx-1) | 7,171,042 |
+| Vault: deposit 5 GNOT, with a waiting period of one hour | [1,690,674](https://gnoscan.io/transactions/details?txhash=icPrMosQ2INoYUzQSGKi18vAbRz80Mz%2F0wuKRLy8qX4%3D&chainId=onyx-1) | 11,690,173 |
+| Vault: a request for all 5 GNOT, signed with the wallet key alone | [1,690,699](https://gnoscan.io/transactions/details?txhash=04rGJ538G3DQlUpK5msGC%2B0vTtyxZ3nD90eb9ory3Po%3D&chainId=onyx-1) | 11,306,244 |
+| Vault: a stop approved with a one-time key, 59 seconds later | [1,690,714](https://gnoscan.io/transactions/details?txhash=A%2B%2BKG7bloJiHFabZ%2Fcvxb8S7CiXj%2FhVY7CoHdQuBeZk%3D&chainId=onyx-1) | 23,730,813 |
+| Vault: the 5 GNOT paid out at once, approved with a one-time key | [1,690,742](https://gnoscan.io/transactions/details?txhash=qktEEahD8Ke08S97nfa8fX9Acd6Yh2uEFKnoGt2FFrA%3D&chainId=onyx-1) | 30,168,392 |
+| Bind an ML-DSA-65 key, sent and paid for by another wallet | [1,690,782](https://gnoscan.io/transactions/details?txhash=jfhL7vropBw7yQFmd815s3avfn%2FQPjeqfNjGGLtoWH8%3D&chainId=onyx-1) | 16,801,545 |
+
+Its pages on gnoweb show where it ended: [in the registry](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcregistry/v1:g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462), 3 of its 64 one-time keys used and the ML-DSA-65 key on record; [in the vault](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2:g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462), nothing held and the wallet key stopped.
+
 ## Tested
 
 Each layer has its own tests, and the protocol has run on Onyx with a real wallet.
@@ -119,7 +132,7 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 | **The library**<br>64 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, and the journal of spent keys. |
 | **The app, in Chrome**<br>8 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network and a declined transaction. |
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
-| **Onyx, with Adena**<br>5 transactions | Register, Bind, Rotate, and a deposit and a withdrawal in the first vault, in the table above. |
+| **Onyx, with Adena**<br>11 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the two tables above. |
 
 The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 7 December 2026. The commands are under [Run it](#run-it).
 
