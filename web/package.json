@@ -2,7 +2,7 @@
   "name": "@rootlatch/web",
   "version": "0.1.0",
   "private": true,
-  "description": "RootLatch web app: give a gno.land account a second way in, and use it to recover the account.",
+  "description": "RootLatch web app: the Quantum Recovery Commit from the gno.land LAWS, put to work as a second key made only of hashes.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

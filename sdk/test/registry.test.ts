@@ -246,7 +246,7 @@ describe("calls", () => {
     const journal = new Journal(new MemoryStorage());
     const otherWords = Kit.derive(new Uint8Array(32).fill(9), first.id, first.height);
     assert.throws(() => prepareAuthorize({ registry, record, kit: otherWords, journal, app: authorizeVector.app!, payload: utf8("x") }), {
-      message: /these recovery words do not hold the current commit/,
+      message: /these words do not hold the current commit/,
     });
     assert.throws(() => prepareAuthorize({ registry, record, kit, journal, app: "", payload: utf8("x") }), RangeError);
     assert.deepEqual(journal.entries(first.id), []);
@@ -261,7 +261,7 @@ describe("calls", () => {
       assert.equal(kitMatches(wrong, registry, record), false);
       const journal = new Journal(new MemoryStorage());
       assert.throws(() => prepareBind({ registry, record, kit: wrong, journal, keyType: "ML-DSA-65", key: bindKey }), {
-        message: /these recovery words do not hold the current commit/,
+        message: /these words do not hold the current commit/,
       });
     }
     assert.equal(kitMatches(kit, { ...registry, path: "gno.land/r/other/qrcregistry/v1" }, record), false);

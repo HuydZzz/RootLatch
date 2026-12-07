@@ -212,8 +212,8 @@ function sameID(a: CommitID, b: CommitID): boolean {
 
 /**
  * Tells whether kit holds the one-time keys of the current commit of the
- * account: same commit ID, same height, same roots. A kit derived from wrong
- * recovery words fails here, before anything is signed.
+ * account: same commit ID, same height, same roots. A kit derived from the
+ * wrong words fails here, before anything is signed.
  */
 export function kitMatches(kit: Kit, registry: Registry, record: CommitRecord): boolean {
   if (!sameID(kit.id, commitIDFor(registry, record)) || kit.height !== record.height) return false;
@@ -285,7 +285,7 @@ export function checkKey(key: Uint8Array): void {
 
 function expectKit(kit: Kit, registry: Registry, record: CommitRecord): CommitID {
   if (!kitMatches(kit, registry, record)) {
-    throw new RangeError("these recovery words do not hold the current commit of this account");
+    throw new RangeError("these words do not hold the current commit of this account");
   }
   return commitIDFor(registry, record);
 }
@@ -362,7 +362,7 @@ export interface RotateRequest {
 
 /**
  * Signs a request to replace the current commit of the account by the one
- * of next. The recovery words can stay the same: the commit ID, and so every
+ * of next. The 24 words can stay the same: the commit ID, and so every
  * key, changes with the generation.
  */
 export function prepareRotate(request: RotateRequest): Prepared {

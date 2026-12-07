@@ -11,7 +11,7 @@ import { type CommitRecord, isLeafUsed } from "./registry.js";
 // journal is what remembers, on a device, which key signed which message,
 // so that a key never signs two different ones.
 //
-// A device that restores a kit from its recovery words starts with an empty
+// A device that restores a kit from its 24 words starts with an empty
 // journal and does not know what another device signed. It picks keys at
 // random rather than in order, which makes a clash with a key another
 // device used unlikely, and it should rotate the commit soon.

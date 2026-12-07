@@ -9,9 +9,9 @@ import { ENTROPY_SIZE } from "./constants.js";
 //
 // These words are a secret of their own. They must not be the seed phrase of
 // a wallet, nor be derived from the classical key of the account they
-// protect: whoever breaks that key would then hold the recovery keys too.
+// protect: whoever breaks that key would then hold the one-time keys too.
 
-/** Number of recovery words. */
+/** Number of words that encode the entropy of a kit. */
 export const WORD_COUNT = 24;
 
 /** Fresh entropy for a kit, from the platform's secure random generator. */
@@ -19,7 +19,7 @@ export function newEntropy(): Uint8Array {
   return randomBytes(ENTROPY_SIZE);
 }
 
-/** The 24 recovery words that encode entropy. */
+/** The 24 words that encode entropy. */
 export function toWords(entropy: Uint8Array): string[] {
   if (entropy.length !== ENTROPY_SIZE) throw new RangeError("entropy must be 32 bytes long");
   return entropyToMnemonic(entropy, wordlist).split(" ");
@@ -67,7 +67,7 @@ export function splitWords(text: string): string[] {
 }
 
 /**
- * Reads recovery words back into entropy: one string holding all of them, or
+ * Reads the 24 words back into entropy: one string holding all of them, or
  * one string per word as typed in separate boxes. Throws a WordsError that
  * says what is wrong.
  */

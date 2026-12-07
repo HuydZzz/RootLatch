@@ -170,7 +170,7 @@ Since `info` holds the commit ID, two commits never share a key, whatever the ch
 
 ### The default new key
 
-When the app recovers an account, it offers by default an ML-DSA-65 key derived from the same entropy, so that the 24 words remain the only thing to back up. The owner may bind a key of their own instead. The default key comes from:
+When an account binds a new key with Recover, the app offers by default an ML-DSA-65 key derived from the same entropy, so that the 24 words remain the only thing to back up. The owner may bind a key of their own instead. The default key comes from:
 
 ```text
 seed = HMAC-SHA256(key = entropy,
@@ -179,7 +179,7 @@ seed = HMAC-SHA256(key = entropy,
 (publicKey, secretKey) = ML-DSA-65 key generation from seed (FIPS 204)
 ```
 
-`account` is written in lower-case bech32, the spelling the registry keeps: another spelling of the same address gives another key. The public key is 1,952 bytes and is bound under the label `ML-DSA-65`. It does not depend on the generation, so an account keeps the same new key across rotations; `index` is there to replace it if it ever leaks. Whoever holds the words can compute this key, exactly as they can sign with the one-time keys, so it adds no new way in.
+`account` is written in lower-case bech32, the spelling the registry keeps: another spelling of the same address gives another key. The public key is 1,952 bytes and is bound under the label `ML-DSA-65`. It does not depend on the generation, so an account keeps the same new key across rotations; `index` is there to replace it if it ever leaks. Whoever holds the words can compute this key, exactly as they can sign with the one-time keys, so deriving it from the words adds no new risk.
 
 ## 8. Using the keys safely
 

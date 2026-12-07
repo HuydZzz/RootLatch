@@ -1,7 +1,7 @@
-The Gno packages in this directory, `qrc`, `qrcsigner` and `qrcregistry`, are
-published on Gno.land networks, where published code comes under the GNO
-Network General Public License. The rest of this repository is licensed under the
-Apache License 2.0: see [../LICENSE](../LICENSE).
+The Gno packages in this directory, `qrc`, `qrcsigner`, `qrcregistry`,
+`qrcvault` and `qrcvault2`, are published on Gno.land networks, where published
+code comes under the GNO Network General Public License. The rest of this
+repository is licensed under the Apache License 2.0: see [../LICENSE](../LICENSE).
 
 ---
 

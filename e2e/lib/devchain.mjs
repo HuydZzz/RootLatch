@@ -116,7 +116,7 @@ export function callRequest(caller, call, { gasWanted = 50_000_000, gasFee = 100
   };
 }
 
-/** Entropy that is the same on every run, so that the recovery words are too. */
+/** Entropy that is the same on every run, so that the 24 words are too. */
 export function sampleEntropy(label) {
   return sum("sha256", utf8(`RootLatch devchain sample: ${label}`));
 }

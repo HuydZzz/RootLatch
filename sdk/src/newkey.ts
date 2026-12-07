@@ -5,9 +5,9 @@ import { addressBytes } from "./address.js";
 import { bytesToHex, concat, uint, utf8 } from "./bytes.js";
 import { DOMAIN, ENTROPY_SIZE } from "./constants.js";
 
-// The public key an account binds when it recovers. By default it comes from
-// the same 32 bytes of entropy as the one-time keys, so that the 24 recovery
-// words remain the only thing to back up:
+// The public key an account binds with Recover. By default it comes from the
+// same 32 bytes of entropy as the one-time keys, so that the 24 words remain
+// the only thing to back up:
 //
 //   seed = HMAC-SHA256(key = entropy,
 //                      message = "QuantumRecoveryCommit/v1/new-key/ML-DSA-65" || 0x00
@@ -19,8 +19,8 @@ import { DOMAIN, ENTROPY_SIZE } from "./constants.js";
 // depend on the generation of the commit, so an account keeps the same new
 // key across rotations; index is there to replace it if it ever leaks.
 //
-// Whoever holds the recovery words can compute this secret key, exactly as
-// they can sign with the one-time keys: it adds no new way in.
+// Whoever holds the 24 words can compute this secret key, exactly as they can
+// sign with the one-time keys: deriving it from the words adds no new risk.
 
 /** Label under which the registry stores a key from deriveNewKey. */
 export const NEW_KEY_TYPE = "ML-DSA-65";

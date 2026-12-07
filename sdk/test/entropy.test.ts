@@ -26,7 +26,7 @@ function problem(input: string | string[]): unknown {
   throw new Error("the words were accepted");
 }
 
-describe("recovery words", () => {
+describe("the 24 words", () => {
   it("match the BIP-39 test vectors", () => {
     assert.equal(words(new Uint8Array(32)), `${"abandon ".repeat(23)}art`);
     assert.equal(

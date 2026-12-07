@@ -11,7 +11,7 @@ import styles from "./vault.module.css";
 
 const TITLE = "First vault";
 
-/** What is left in the first vault for the connected account. It takes no new deposits. */
+/** What is left in the first vault for the connected account. The app takes deposits only on the Vault page. */
 export function FirstVaultView() {
   const wallet = useWallet();
   const account = wallet.status === "connected" && wallet.account !== null ? wallet.account.address : null;
@@ -47,7 +47,8 @@ export function FirstVaultView() {
   return (
     <Page title={TITLE}>
       <p className={styles.intro}>
-        The first vault takes no new deposits. What is left in it comes out with your 24 words, from any wallet.
+        The app takes deposits only on the Vault page. What is left in the first vault comes out with your 24 words,
+        from any wallet.
       </p>
       {account === null ? (
         <Message
