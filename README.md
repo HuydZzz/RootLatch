@@ -8,7 +8,7 @@ The same keys can also bind a new public key of any type to the account, for the
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
-The app runs at [rootlatch.xyz](https://rootlatch.xyz), on the Gno.land testnet.
+The app runs at [rootlatch.xyz](https://rootlatch.xyz), on the Gno.land testnet, and the [demo video](https://www.youtube.com/watch?v=-rrBxOe_A5o) (3:33) walks through it with the Adena wallet.
 
 [Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Deployed on the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
 
@@ -108,7 +108,7 @@ On 6 December 2026 an account was protected, recovered and renewed on Onyx with 
 | First vault: deposit 1 GNOT | [1,666,509](https://gnoscan.io/transactions/details?txhash=bzsPgnxMejWSsVTk5EM1kM6MC83umVyQ%2B223R4qkYoA%3D&chainId=onyx-1) | 12,005,698 |
 | First vault: withdraw 0.5 GNOT, approved with a one-time key | [1,666,528](https://gnoscan.io/transactions/details?txhash=pgMpTwsowv3%2F0%2F9kTLRNYNmsz4iVj99LNlJdS4h3zp8%3D&chainId=onyx-1) | 24,392,956 |
 
-On 7 December 2026, for the demo video, a second account was protected on Onyx with the app and the Adena wallet, used the example vault and bound a new key:
+On 7 December 2026, for the [demo video](https://www.youtube.com/watch?v=-rrBxOe_A5o), a second account was protected on Onyx with the app and the Adena wallet, used the example vault and bound a new key:
 
 | Step | Block | Gas used |
 | --- | --- | --- |
