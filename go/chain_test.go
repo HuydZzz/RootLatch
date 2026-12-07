@@ -399,7 +399,14 @@ func (c *testChain) latest() []map[string]any {
 // evalJSON evaluates an expression that returns a JSON string and decodes it.
 func (c *testChain) evalJSON(expression string, into any) {
 	c.t.Helper()
-	out := c.eval(expression)
+	c.evalJSONAt(c.registry, expression, into)
+}
+
+// evalJSONAt evaluates, in the realm at pkgPath, an expression that returns a
+// JSON string, and decodes it.
+func (c *testChain) evalJSONAt(pkgPath, expression string, into any) {
+	c.t.Helper()
+	out := c.evalAt(pkgPath, expression)
 	quoted := strings.TrimSuffix(strings.TrimPrefix(out, "("), " string)")
 	text, err := strconv.Unquote(quoted)
 	if err != nil {
@@ -475,6 +482,23 @@ func (h *holder) withdrawArgs(vault string, leaf int, amount int64, to crypto.Ad
 // one-time key signs to approve a withdrawal.
 func withdrawPayload(amount int64, to crypto.Address, nonce int, validUntil int64) string {
 	return fmt.Sprintf("withdraw %dugnot to %s nonce %d valid until %d", amount, to.String(), nonce, validUntil)
+}
+
+// stopArgs returns the arguments of a call to Stop of the second vault, at
+// vault, approved with leaf.
+func (h *holder) stopArgs(vault string, leaf, nonce int, validUntil int64) []string {
+	payload := stopPayload(nonce, validUntil)
+	a, b := h.kit.Sign(leaf, qrc.AuthorizeMessage(h.id, uint32(leaf), vault, []byte(payload)))
+	return []string{
+		h.account.String(), strconv.Itoa(nonce), strconv.FormatInt(validUntil, 10), strconv.Itoa(leaf),
+		b64(a), b64(b),
+	}
+}
+
+// stopPayload is what the second vault's StopPayload returns: the line a
+// one-time key signs to approve a stop.
+func stopPayload(nonce int, validUntil int64) string {
+	return fmt.Sprintf("stop nonce %d valid until %d", nonce, validUntil)
 }
 
 func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
@@ -781,6 +805,140 @@ func TestVaultLockedOnChain(t *testing.T) {
 	if got := c.evalAt(vault, fmt.Sprintf("Balance(%q)", owner.account.String())); got != "(0 int64)" {
 		t.Fatalf("Balance(deployer) = %s after the refused deposit", got)
 	}
+}
+
+// TestVaultV2OnChain runs the second vault on a gno.land node, with the
+// shortest waiting period, a minute. Alice asks for a withdrawal with her
+// usual key: it is refused before its time and paid after it, to whoever
+// sends Release. Carol's usual key is in other hands, which ask for all her
+// coins: a one-time key sent from an unrelated wallet stops the request and
+// the usual key with it, and another one-time key takes the coins out. It
+// prints what every step cost.
+func TestVaultV2OnChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts a node")
+	}
+	c := newTestChain(t)
+	c.registry = c.deploy("Deploy", "deployer", false)
+	vault := c.paths["qrcvault2"]
+	vaultAddress := gnolang.DerivePkgCryptoAddr(vault)
+	const delay = "60"
+
+	alice := c.holder("alice", 0, qrc.MinHeight)
+	carol := c.holder("carol", 0, qrc.MinHeight)
+	rootSHA256, rootKeccak256 := alice.roots()
+	c.mustCall("Register, 64 keys", "alice", "Register", rootSHA256, rootKeccak256, "6")
+	rootSHA256, rootKeccak256 = carol.roots()
+	c.mustCall("", "carol", "Register", rootSHA256, rootKeccak256, "6")
+	bob := c.address("bob")
+	fresh := c.address("auditor")
+	thief := crypto.AddressFromPreimage([]byte("thief"))
+
+	// Alice asks, with her usual key.
+	five := std.Coins{{Denom: ugnot.Denom, Amount: 5_000_000}}
+	vaultBefore := c.balance(vaultAddress)
+	if err := c.callSend(vault, "Vault v2: deposit", "alice", five, "Deposit", delay); err != nil {
+		t.Fatalf("deposit: %v", err)
+	}
+	if !c.emitted("Deposited", map[string]string{"account": alice.account.String(), "amount": "5000000", "delay": delay}) {
+		t.Fatalf("no Deposited event among %v", c.events)
+	}
+	// A request she thinks better of, called off with the same key.
+	c.mustCallAt(vault, "", "alice", "Request", "1000000", bob.String())
+	c.mustCallAt(vault, "Vault v2: cancel with the usual key", "alice", "Cancel")
+	if !c.emitted("Cancelled", map[string]string{"account": alice.account.String(), "to": bob.String(), "amount": "1000000"}) {
+		t.Fatalf("no Cancelled event among %v", c.events)
+	}
+	c.mustCallAt(vault, "Vault v2: request with the usual key", "alice", "Request", "2000000", bob.String())
+	var held struct {
+		Balance       int64  `json:"balance"`
+		PendingAmount int64  `json:"pendingAmount"`
+		PendingTo     string `json:"pendingTo"`
+		ReleaseAt     int64  `json:"releaseAt"`
+	}
+	c.evalJSONAt(vault, fmt.Sprintf("Lookup(%q)", alice.account.String()), &held)
+	if held.Balance != 5_000_000 || held.PendingAmount != 2_000_000 || held.PendingTo != bob.String() || held.ReleaseAt == 0 {
+		t.Fatalf("after the request: %+v", held)
+	}
+	if !c.emitted("Requested", map[string]string{"account": alice.account.String(), "to": bob.String(), "amount": "2000000", "releaseAt": strconv.FormatInt(held.ReleaseAt, 10)}) {
+		t.Fatalf("no Requested event among %v", c.events)
+	}
+	c.mustFailAt(vault, "this withdrawal waits until", "relayer", "Release", alice.account.String())
+
+	// Whoever holds Carol's usual key asks for everything.
+	three := std.Coins{{Denom: ugnot.Denom, Amount: 3_000_000}}
+	if err := c.callSend(vault, "", "carol", three, "Deposit", delay); err != nil {
+		t.Fatalf("deposit: %v", err)
+	}
+	c.mustCallAt(vault, "", "carol", "Request", "3000000", thief.String())
+
+	// Carol stops it from a wallet that has nothing to do with her account.
+	validUntil := time.Now().Add(time.Hour).Unix()
+	stop := carol.stopArgs(vault, 0, 0, validUntil)
+	tampered := append([]string(nil), stop...)
+	tampered[2] = strconv.FormatInt(validUntil+1, 10)
+	c.mustFailAt(vault, "sha256 proof rejected", "relayer", "Stop", tampered...)
+	c.mustCallAt(vault, "Vault v2: stop with a one-time key", "relayer", "Stop", stop...)
+	stopped := map[string]string{"account": carol.account.String(), "nonce": "0", "leaf": "0", "cancelled": "3000000"}
+	if !c.emitted("Stopped", stopped) {
+		t.Fatalf("no Stopped event with %v among %v", stopped, c.events)
+	}
+	authorized := map[string]string{
+		"account":       carol.account.String(),
+		"leaf":          "0",
+		"app":           vault,
+		"payloadSHA256": hexSHA256([]byte(stopPayload(0, validUntil))),
+	}
+	if !c.emitted("Authorized", authorized) {
+		t.Fatalf("no Authorized event with %v among %v", authorized, c.events)
+	}
+	c.mustFailAt(vault, "a one-time key stopped this account", "carol", "Request", "3000000", thief.String())
+	c.mustFailAt(vault, "no withdrawal of this account is waiting", "relayer", "Release", carol.account.String())
+
+	// Another one-time key takes her coins out at once.
+	freshBefore := c.balance(fresh)
+	c.mustCallAt(vault, "Vault v2: withdraw with a one-time key", "relayer", "Withdraw", carol.withdrawArgs(vault, 1, 3_000_000, fresh, 1, validUntil)...)
+	if got := c.balance(fresh); got != freshBefore+3_000_000 {
+		t.Fatalf("the fresh wallet holds %d ugnot after the withdrawal, want %d", got, freshBefore+3_000_000)
+	}
+	if got := c.balance(thief); got != 0 {
+		t.Fatalf("the thief holds %d ugnot", got)
+	}
+	page, _, err := c.client("auditor").Render(vault, carol.account.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(page, "| Usual key | stopped: only the one-time keys take the coins out |") {
+		t.Fatalf("account page:\n%s", page)
+	}
+
+	// Alice's request is paid once its time has come. This node makes a
+	// block only for a transaction, and dates a block by the votes on the one
+	// before, so the first block after a quiet spell still reads the time of
+	// the last: a refused release makes the block that moves the clock on.
+	time.Sleep(time.Until(time.Unix(held.ReleaseAt+1, 0)))
+	bobBefore := c.balance(bob)
+	for attempt := 1; ; attempt++ {
+		err := c.callAt(vault, "Vault v2: release after the waiting period", "relayer", "Release", alice.account.String())
+		if err == nil {
+			break
+		}
+		if !strings.Contains(err.Error(), "this withdrawal waits until") || attempt == 5 {
+			t.Fatalf("release, attempt %d: %v", attempt, err)
+		}
+		time.Sleep(time.Second)
+	}
+	if got := c.balance(bob); got != bobBefore+2_000_000 {
+		t.Fatalf("bob holds %d ugnot after the release, want %d", got, bobBefore+2_000_000)
+	}
+	if !c.emitted("Released", map[string]string{"account": alice.account.String(), "to": bob.String(), "amount": "2000000", "balance": "3000000"}) {
+		t.Fatalf("no Released event among %v", c.events)
+	}
+	if got := c.balance(vaultAddress); got != vaultBefore+3_000_000 {
+		t.Fatalf("the vault holds %d ugnot, want %d", got, vaultBefore+3_000_000)
+	}
+
+	printCosts(t, c.costs)
 }
 
 // TestGrowthOnChain measures what the steps cost as accounts pile up: the

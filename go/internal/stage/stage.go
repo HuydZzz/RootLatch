@@ -21,8 +21,10 @@ const Published = "nym-rootlatch001"
 
 // Package is one of the contract packages.
 type Package struct {
-	Dir  string // directory under the contracts directory
-	Kind string // "p" for a pure package, "r" for a realm
+	Dir     string // directory under the contracts directory
+	Kind    string // "p" for a pure package, "r" for a realm
+	Name    string // name in the package path, when it is not Dir
+	Version string // last element of the package path, when it is not "v1"
 }
 
 // Packages lists the contract packages in the order they must be deployed.
@@ -31,6 +33,7 @@ var Packages = []Package{
 	{Dir: "qrcsigner", Kind: "p"},
 	{Dir: "qrcregistry", Kind: "r"},
 	{Dir: "qrcvault", Kind: "r"},
+	{Dir: "qrcvault2", Kind: "r", Name: "qrcvault", Version: "v2"},
 }
 
 // Registry is the directory of the registry realm, the one the others
@@ -39,7 +42,14 @@ const Registry = "qrcregistry"
 
 // Path returns the path of the package once deployed under namespace.
 func (p Package) Path(namespace string) string {
-	return "gno.land/" + p.Kind + "/" + namespace + "/" + p.Dir + "/v1"
+	name, version := p.Name, p.Version
+	if name == "" {
+		name = p.Dir
+	}
+	if version == "" {
+		version = "v1"
+	}
+	return "gno.land/" + p.Kind + "/" + namespace + "/" + name + "/" + version
 }
 
 // Stage copies the packages from contractsDir to outDir, one directory each,

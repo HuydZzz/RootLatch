@@ -121,7 +121,7 @@ try {
   const row = (dir) => card("Packages").getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: dir, exact: true }) });
 
   const packages = (await readdir(contracts, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-  const order = ["qrc", "qrcsigner", "qrcregistry", "qrcvault"];
+  const order = ["qrc", "qrcsigner", "qrcregistry", "qrcvault", "qrcvault2"];
   if (packages.sort().join() !== [...order].sort().join()) throw new Error(`unexpected packages: ${packages}`);
 
   // 1. The wallet: connect, then move to the chain.
@@ -174,6 +174,7 @@ try {
   await row("qrcsigner").getByText("After qrc", { exact: true }).waitFor();
   await row("qrcregistry").getByText("After qrc and qrcsigner", { exact: true }).waitFor();
   await row("qrcvault").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
+  await row("qrcvault2").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
   await shot("5 Ready to publish");
 
   for (const dir of order) {
@@ -240,6 +241,14 @@ try {
   const keysLeft = await text(chain.rpc, "vm/qrender", `${vault}:${payer}`);
   if (!keysLeft.includes("| One-time keys left | 63 |")) throw new Error(`the vault does not read the registry:\n${keysLeft}`);
   summary.vault = { path: vault, total: held.replace("\n", ", ") };
+
+  // So is the second vault, the one with a waiting period.
+  const vault2 = chain.registry.replace(/\/qrcregistry\/v1$/, "/qrcvault/v2");
+  const held2 = (await text(chain.rpc, "vm/qeval", `${vault2}.Total()`)).trim();
+  if (held2 !== "(0 int64)\n(0 int)") throw new Error(`a fresh second vault holds ${held2}`);
+  const home2 = await text(chain.rpc, "vm/qrender", `${vault2}:`);
+  if (!home2.includes("## What moves the coins")) throw new Error(`the second vault does not show its home page:\n${home2}`);
+  summary.vault2 = { path: vault2, total: held2.replace("\n", ", ") };
   summary.balanceLeft = gnot(await balance());
   summary.totalSpent = gnot(100_000_000n - (await balance()));
 } catch (error) {
