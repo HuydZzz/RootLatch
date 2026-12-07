@@ -18,6 +18,12 @@ const GAS = {
   rotate: 29_000_000, // 17.2 to 18.8 million measured
   deposit: 25_000_000, // 11.1 to 16.0 million measured, the first deposit of an account
   withdraw: 42_000_000, // 23.9 to 27.4 million measured with 64 keys
+  // The vault with a waiting period.
+  request: 18_000_000, // 10.8 million measured
+  cancel: 8_000_000, // 4.3 million measured
+  release: 10_000_000, // 5.5 million measured
+  stop: 40_000_000, // 23.7 million measured
+  withdrawAtOnce: 50_000_000, // 30.3 million measured: it also checks the spelling of the address paid
 };
 
 /** Bytes the call adds to storage: measured, rounded up. */
@@ -27,6 +33,10 @@ const STORAGE = {
   rotateBase: 500, // 373 to 378 measured
   deposit: 3_000, // 1,908 to 2,933 measured for the first deposit of an account, less after
   withdraw: 200, // 20 to 108 measured
+  request: 1_400, // 887 to 907 measured
+  cancel: 100, // nothing measured
+  release: 100, // nothing measured
+  stop: 200, // 35 measured
 };
 
 export interface GasPrice {
@@ -85,4 +95,26 @@ export function depositEstimate(price: GasPrice): Estimate {
 
 export function withdrawEstimate(price: GasPrice): Estimate {
   return estimate(GAS.withdraw, STORAGE.withdraw, price);
+}
+
+/** The vault with a waiting period: a withdrawal asked for with the account's own key. */
+export function requestEstimate(price: GasPrice): Estimate {
+  return estimate(GAS.request, STORAGE.request, price);
+}
+
+export function cancelEstimate(price: GasPrice): Estimate {
+  return estimate(GAS.cancel, STORAGE.cancel, price);
+}
+
+export function releaseEstimate(price: GasPrice): Estimate {
+  return estimate(GAS.release, STORAGE.release, price);
+}
+
+export function stopEstimate(price: GasPrice): Estimate {
+  return estimate(GAS.stop, STORAGE.stop, price);
+}
+
+/** The vault with a waiting period: a withdrawal at once, approved with a one-time key. */
+export function withdrawAtOnceEstimate(price: GasPrice): Estimate {
+  return estimate(GAS.withdrawAtOnce, STORAGE.withdraw, price);
 }

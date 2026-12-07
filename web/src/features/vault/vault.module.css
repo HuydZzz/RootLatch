@@ -15,6 +15,10 @@
   color: var(--color-text-secondary);
 }
 
+.intro > p + p {
+  margin-top: 12px;
+}
+
 /* A sentence and the one thing to do about it. */
 .message {
   padding: 32px;
@@ -33,12 +37,61 @@
 }
 
 .held,
+.pending,
 .deposit {
   padding: 28px;
 }
 
+.pending,
 .deposit {
   margin-top: 16px;
+}
+
+/* A withdrawal the account's own key asked for: the one card that asks to be read. */
+.pending {
+  border-color: rgba(226, 168, 87, 0.4);
+}
+
+.address {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+.when {
+  margin-top: 20px;
+  font: var(--text-body-default);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.warn {
+  margin-top: 8px;
+  font: var(--text-body-default);
+  color: var(--color-status-warning);
+}
+
+.checkText {
+  margin-top: 13px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+/* The waiting period picker: a field like the others, with its own arrow. */
+select.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  font: var(--text-body-default);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' stroke='%23A6AAAB' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 12px;
+  cursor: pointer;
+}
+
+select.select option {
+  background: var(--color-background-raised);
+  color: var(--color-text-primary);
 }
 
 .head {
@@ -78,8 +131,21 @@
   color: var(--color-text-secondary);
 }
 
+/* Under a field, a choice that may be a mistake, without refusing it. */
+.fieldWarn {
+  margin-top: 10px;
+  font: var(--text-body-small);
+  color: var(--color-status-warning);
+}
+
 .nextField {
   margin-top: 24px;
+}
+
+/* Above the words, what the stop will act on. */
+.gateNote {
+  margin-top: 0;
+  margin-bottom: 24px;
 }
 
 .links {
@@ -95,6 +161,7 @@
   }
 
   .held,
+  .pending,
   .deposit {
     padding: 20px;
   }

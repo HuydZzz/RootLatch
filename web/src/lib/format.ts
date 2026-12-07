@@ -56,3 +56,42 @@ export function formatNumber(value: number): string {
 export function plural(count: number, one: string, many: string): string {
   return `${formatNumber(count)} ${count === 1 ? one : many}`;
 }
+
+const UNITS: readonly [number, string, string][] = [
+  [24 * 60 * 60, "day", "days"],
+  [60 * 60, "hour", "hours"],
+  [60, "minute", "minutes"],
+  [1, "second", "seconds"],
+];
+
+/** "2 minutes", "1 day 12 hours": a span of time in its two largest units. */
+export function formatDuration(seconds: number): string {
+  let rest = Math.max(0, Math.floor(seconds));
+  const parts: string[] = [];
+  for (const [size, one, many] of UNITS) {
+    const count = Math.floor(rest / size);
+    rest -= count * size;
+    if (count > 0 && parts.length < 2) parts.push(plural(count, one, many));
+  }
+  return parts.length > 0 ? parts.join(" ") : "0 seconds";
+}
+
+/** "1:58", "2 h 05 min", "3 days 4 h": the time left before something, as a countdown shows it. */
+export function formatCountdown(seconds: number): string {
+  const left = Math.max(0, Math.ceil(seconds));
+  if (left < 60 * 60) return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  if (left < 24 * 60 * 60) {
+    return `${Math.floor(left / 3600)} h ${String(Math.floor((left % 3600) / 60)).padStart(2, "0")} min`;
+  }
+  return `${plural(Math.floor(left / 86400), "day", "days")} ${Math.floor((left % 86400) / 3600)} h`;
+}
+
+/** "7 Dec, 14:32": a moment, in the time zone of the person reading. */
+export function formatMoment(unixSeconds: number): string {
+  return new Date(unixSeconds * 1000).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}

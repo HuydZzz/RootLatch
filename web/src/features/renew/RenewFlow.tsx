@@ -13,6 +13,7 @@ import { afterPaint } from "@/lib/accounts";
 import { type Estimate, gasPrice, rotateEstimate } from "@/lib/fees";
 import { formatGnot, formatNumber } from "@/lib/format";
 import { network, registry, transactionUrl } from "@/lib/network";
+import { rememberCommit } from "@/lib/ownership";
 import { useTransaction } from "@/lib/transaction";
 import { useWallet } from "@/lib/wallet";
 import { AccountStep } from "../shared/AccountStep";
@@ -38,7 +39,7 @@ function nextKit(entropy: Uint8Array, record: CommitRecord): Kit {
 
 /**
  * Replaces the one-time keys of an account by a fresh set from the same
- * recovery words. Any wallet can pay; the words never leave the device.
+ * 24 words. Any wallet can pay; the words never leave the device.
  */
 export function RenewFlow() {
   const wallet = useWallet();
@@ -134,7 +135,9 @@ function RenewStep({ record, secret, onDone }: { record: CommitRecord; secret: S
       },
       async confirm() {
         const after = await lookup(network.rpc, network.registry, record.account);
-        return after !== null && after.generation === record.generation + 1 && kitMatches(next, registry, after);
+        const renewed = after !== null && after.generation === record.generation + 1 && kitMatches(next, registry, after);
+        if (renewed) rememberCommit(after);
+        return renewed;
       },
     });
     if (ok) onDone();

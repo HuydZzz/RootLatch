@@ -6,16 +6,27 @@ import { Button } from "@/components/Button";
 import { InlineError } from "@/components/InlineError";
 import { WordGrid, allWordsValid, emptyWords } from "@/components/WordGrid";
 import { afterPaint, checkWords } from "@/lib/accounts";
+import { rememberCommit } from "@/lib/ownership";
 import styles from "./steps.module.css";
 
 interface WordsStepProps {
   record: CommitRecord;
   onContinue(secret: { entropy: Uint8Array; kit: Kit; words: string[] }): void;
   initialWords?: string[];
+  /** What to say when the words do not hold the account's commit. */
+  mismatch?: string;
+  /** The label of the button. */
+  action?: string;
 }
 
-/** The 24 recovery words, checked on this device against the account's commit. */
-export function WordsStep({ record, onContinue, initialWords }: WordsStepProps) {
+/** The 24 words, checked on this device against the account's commit. */
+export function WordsStep({
+  record,
+  onContinue,
+  initialWords,
+  mismatch = "These words do not match this account.",
+  action = "Continue",
+}: WordsStepProps) {
   const [words, setWords] = useState<string[]>(() => initialWords ?? emptyWords());
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -30,10 +41,12 @@ export function WordsStep({ record, onContinue, initialWords }: WordsStepProps) 
     setChecking(false);
     switch (result.kind) {
       case "ok":
+        // The words hold the commit on chain: this device now knows it is the owner's.
+        rememberCommit(record);
         onContinue({ entropy: result.entropy, kit: result.kit, words });
         return;
       case "mismatch":
-        setError("These words do not match this account.");
+        setError(mismatch);
         return;
       case "checksum":
         setError("These words do not belong together. Check each one.");
@@ -67,7 +80,7 @@ export function WordsStep({ record, onContinue, initialWords }: WordsStepProps) 
       )}
       <div className={styles.after24}>
         <Button type="submit" disabled={!ready || checking}>
-          {checking ? "Checking" : "Continue"}
+          {checking ? "Checking" : action}
         </Button>
       </div>
     </form>

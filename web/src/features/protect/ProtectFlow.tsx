@@ -16,13 +16,14 @@ import { afterPaint } from "@/lib/accounts";
 import { type Estimate, gasPrice, registerEstimate } from "@/lib/fees";
 import { formatGnot, formatNumber, shortAddress } from "@/lib/format";
 import { accountPageUrl, network, registry, transactionUrl } from "@/lib/network";
+import { FOREIGN_COMMIT, rememberCommit } from "@/lib/ownership";
 import { useTransaction } from "@/lib/transaction";
 import { useWallet } from "@/lib/wallet";
 import shared from "../shared/steps.module.css";
 import styles from "./protect.module.css";
 
 const STEPS = ["Words", "Check", "Register"] as const;
-const TITLES = ["Your recovery words", "Check your words", "Register", "This account is protected"] as const;
+const TITLES = ["Your 24 words", "Check your words", "Register", "Second key registered"] as const;
 
 /** 64 one-time keys: each recovery or renewal spends one. */
 const HEIGHT = MIN_HEIGHT;
@@ -91,7 +92,7 @@ export function ProtectFlow() {
             </>
           }
         >
-          {formatNumber(leaves(HEIGHT))} recovery keys are registered for {shortAddress(protectedAccount)}.
+          {formatNumber(leaves(HEIGHT))} one-time keys are registered for {shortAddress(protectedAccount)}.
         </DoneCard>
       )}
     </Page>
@@ -110,7 +111,7 @@ function WordsStep({ words, onContinue }: { words: readonly string[] | null; onC
         <ol
           className={`${styles.words} ${shown ? "" : styles.hidden} notranslate`}
           translate="no"
-          aria-label="Your recovery words"
+          aria-label="Your 24 words"
           aria-hidden={!shown || undefined}
         >
           {visible.map((word, index) => (
@@ -249,7 +250,7 @@ function RegisterStep({ entropy, onDone }: { entropy: Uint8Array; onDone(account
       async prepare(payer) {
         // Register is sent by the account itself, with its own key.
         if ((await lookup(network.rpc, network.registry, payer.address)) !== null) {
-          throw new Error("This account is already protected.");
+          throw new Error(FOREIGN_COMMIT);
         }
         const kit = prepared !== null && prepared.account === payer.address ? prepared.kit : deriveKit(entropy, payer.address);
         holder.value = { account: payer.address, kit };
@@ -259,7 +260,9 @@ function RegisterStep({ entropy, onDone }: { entropy: Uint8Array; onDone(account
         const sent = holder.value;
         if (sent === null) return false;
         const after = await lookup(network.rpc, network.registry, sent.account);
-        return after !== null && kitMatches(sent.kit, registry, after);
+        const mine = after !== null && kitMatches(sent.kit, registry, after);
+        if (mine) rememberCommit(after);
+        return mine;
       },
     });
     if (ok && holder.value !== null) onDone(holder.value.account);
@@ -274,13 +277,13 @@ function RegisterStep({ entropy, onDone }: { entropy: Uint8Array; onDone(account
             value: account !== null ? shortAddress(account) : "Connect a wallet",
             ...(account !== null && { title: account }),
           },
-          { label: "Recovery keys", value: formatNumber(leaves(HEIGHT)) },
+          { label: "One-time keys", value: formatNumber(leaves(HEIGHT)) },
           { label: "Cost", value: formatGnot(estimate.expected) },
         ]}
       />
       {already && (
         <div className={shared.after24}>
-          <InlineError>This account is already protected.</InlineError>
+          <InlineError>{FOREIGN_COMMIT}</InlineError>
         </div>
       )}
       <FundsNote need={already ? null : estimate.expected} />

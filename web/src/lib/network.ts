@@ -1,8 +1,8 @@
 import type { Registry } from "@rootlatch/sdk";
 
 /**
- * The chain the app talks to. Gno.land is the first chain RootLatch supports;
- * everything chain specific is gathered here and in the wallet adapter.
+ * The chain the app talks to. RootLatch runs on Gno.land; everything chain
+ * specific is gathered here and in the wallet adapter.
  *
  * Every value can be set at build time with a NEXT_PUBLIC_ variable, which is
  * how the same code runs against a local node and against the testnet.
@@ -16,8 +16,10 @@ export interface Network {
   rpc: string;
   /** Package path of the registry realm. */
   registry: string;
-  /** Package path of the example vault, next to the registry. Empty when there is none. */
+  /** Package path of the first vault, next to the registry. Empty when there is none. */
   vault: string;
+  /** Package path of the vault with a waiting period, next to the registry. Empty when there is none. */
+  vault2: string;
   /** gnoweb, where the registry and its account pages can be read. */
   gnoweb: string;
   /** Block explorer, for transactions. Empty when there is none. */
@@ -30,10 +32,10 @@ function env(value: string | undefined, fallback: string): string {
   return value !== undefined && value.trim() !== "" ? value.trim() : fallback;
 }
 
-/** The vault is published next to the registry, under the same namespace. */
-function vaultNextTo(registryPath: string): string {
+/** The vaults are published next to the registry, under the same namespace. */
+function nextToRegistry(registryPath: string, version: string): string {
   const match = /^(.+)\/qrcregistry\/v1$/.exec(registryPath);
-  return match ? `${match[1]}/qrcvault/v1` : "";
+  return match ? `${match[1]}/qrcvault/${version}` : "";
 }
 
 const registryPath = env(process.env.NEXT_PUBLIC_REGISTRY_PATH, "gno.land/r/nym-rootlatch001/qrcregistry/v1");
@@ -43,7 +45,8 @@ export const network: Network = {
   name: env(process.env.NEXT_PUBLIC_CHAIN_NAME, "Gno.land testnet"),
   rpc: env(process.env.NEXT_PUBLIC_RPC_URL, "https://rpc.onyx.testnets.gno.land:443"),
   registry: registryPath,
-  vault: env(process.env.NEXT_PUBLIC_VAULT_PATH, vaultNextTo(registryPath)),
+  vault: env(process.env.NEXT_PUBLIC_VAULT_PATH, nextToRegistry(registryPath, "v1")),
+  vault2: env(process.env.NEXT_PUBLIC_VAULT2_PATH, nextToRegistry(registryPath, "v2")),
   gnoweb: env(process.env.NEXT_PUBLIC_GNOWEB_URL, "https://onyx.testnets.gno.land"),
   explorer: env(process.env.NEXT_PUBLIC_EXPLORER_URL, "https://gnoscan.io"),
   faucet: env(process.env.NEXT_PUBLIC_FAUCET_URL, "https://faucet.gno.land"),
@@ -66,9 +69,9 @@ export function registryPageUrl(): string {
   return `${network.gnoweb}${webPath(network.registry)}`;
 }
 
-/** The page of the vault on gnoweb, or the one it writes for an account. */
-export function vaultPageUrl(account?: string): string {
-  return `${network.gnoweb}${webPath(network.vault)}${account !== undefined ? `:${account}` : ""}`;
+/** The page of a vault on gnoweb, or the one it writes for an account: the vault with a waiting period unless said otherwise. */
+export function vaultPageUrl(account?: string, pkgPath: string = network.vault2): string {
+  return `${network.gnoweb}${webPath(pkgPath)}${account !== undefined ? `:${account}` : ""}`;
 }
 
 /**

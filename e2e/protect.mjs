@@ -23,7 +23,7 @@ await withSession({ here, out }, async ({ chain, site, open, problems }) => {
   const button = (name) => page.getByRole("button", { name, exact: true });
 
   await page.goto(`${site.url}/protect/`);
-  await heading("Your recovery words");
+  await heading("Your 24 words");
   await page.locator("aside").getByText(medium(owner)).waitFor();
   await page.getByRole("button", { name: "Show words", disabled: false }).waitFor();
 
@@ -32,7 +32,7 @@ await withSession({ here, out }, async ({ chain, site, open, problems }) => {
   await button("Show words").click();
   await page.getByRole("checkbox", { name: "I wrote down all 24 words" }).check();
   const words = await page
-    .getByRole("list", { name: "Your recovery words" })
+    .getByRole("list", { name: "Your 24 words" })
     .locator("li")
     .evaluateAll((items) => items.map((item) => item.lastElementChild?.textContent ?? ""));
   if (words.length !== 24 || words.some((word) => word === "")) throw new Error(`expected 24 words, read ${words}`);
@@ -68,7 +68,7 @@ await withSession({ here, out }, async ({ chain, site, open, problems }) => {
   await page.getByText("Preparing your keys").waitFor();
   await shot("3 Register/loading");
   await price.release();
-  await page.getByText("Recovery keys").waitFor();
+  await page.getByText("One-time keys").waitFor();
   await page.getByText(/GNOT/).waitFor();
   await shot("3 Register/default");
 
@@ -85,7 +85,7 @@ await withSession({ here, out }, async ({ chain, site, open, problems }) => {
   await broadcast.release();
 
   // 4. Done: the sidebar no longer offers Protect.
-  await heading("This account is protected");
+  await heading("Second key registered");
   await page.locator("aside").getByRole("link", { name: "Protect my account" }).waitFor({ state: "detached" });
   await shot("4 Done");
 

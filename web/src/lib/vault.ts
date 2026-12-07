@@ -15,10 +15,11 @@ import {
 } from "@rootlatch/sdk";
 import { network, registry } from "./network";
 
-// The example vault (contracts/qrcvault): GNOT kept for protected accounts,
-// which only their one-time keys can take out. A deposit comes from the
-// account itself. A withdrawal is an approval signed with a one-time key, and
-// any wallet can send it.
+// The first vault (contracts/qrcvault, realm qrcvault/v1): GNOT kept for
+// protected accounts, which only their one-time keys can take out. A
+// withdrawal is an approval signed with a one-time key, and any wallet can
+// send it. The app takes nothing new into it: the vault with a waiting period
+// (vault2.ts) replaced it, and this one is read to take out what is left.
 
 const DENOM = "ugnot";
 
@@ -39,13 +40,16 @@ function realmAddress(pkgPath: string): Uint8Array {
 }
 
 /**
- * Tells whether address is the vault's own or the registry's. GNOT sent
- * there would stay for good: the vault refuses to pay itself, and the
- * registry never pays anything out.
+ * Tells whether address is a vault's own or the registry's. GNOT sent
+ * there would stay for good: a vault refuses to pay itself, and the registry
+ * never pays anything out.
  */
 export function isAppAddress(address: string): boolean {
   const bytes = addressBytes(address);
-  return bytes !== null && [network.vault, network.registry].some((path) => path !== "" && equal(bytes, realmAddress(path)));
+  return (
+    bytes !== null &&
+    [network.vault, network.vault2, network.registry].some((path) => path !== "" && equal(bytes, realmAddress(path)))
+  );
 }
 
 export interface Holding {
@@ -55,7 +59,7 @@ export interface Holding {
   nonce: number;
 }
 
-/** The vault is not on this chain: reading it cannot work, now or on a retry. */
+/** A vault is not on this chain: reading it cannot work, now or on a retry. */
 export class NoVault extends Error {
   constructor() {
     super("there is no vault on this network");
@@ -73,9 +77,14 @@ function count(results: string[], type: "int" | "int64"): number {
 }
 
 async function ask(expression: string): Promise<string[]> {
-  if (network.vault === "") throw new NoVault();
+  return askVault(network.vault, expression);
+}
+
+/** Evaluates expression in the vault at pkgPath. */
+export async function askVault(pkgPath: string, expression: string): Promise<string[]> {
+  if (pkgPath === "") throw new NoVault();
   try {
-    return await evaluate(network.rpc, network.vault, expression);
+    return await evaluate(network.rpc, pkgPath, expression);
   } catch (cause) {
     // A node asked about a package it does not have answers so, every time.
     if (cause instanceof QueryError && /not (found|available)|invalid package path|unknown package|does not exist/i.test(cause.message)) {
@@ -91,11 +100,6 @@ export async function readHolding(account: string): Promise<Holding> {
   if (!isAddress(account)) throw new RangeError("not a gno.land address");
   const [balance, nonce] = await Promise.all([ask(`Balance("${account}")`), ask(`Nonce("${account}")`)]);
   return { balance: count(balance, "int64"), nonce: count(nonce, "int") };
-}
-
-/** A deposit of amount ugnot. The account itself sends it, with the coins. */
-export function depositCall(amount: number): Call {
-  return { pkgPath: network.vault, func: "Deposit", args: [], send: `${amount}${DENOM}` };
 }
 
 /** What prepareWithdraw needs. */
