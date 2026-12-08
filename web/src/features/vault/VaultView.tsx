@@ -152,8 +152,9 @@ function Intro() {
         is over. Until then, your 24 words can stop it from any wallet, and they can also take the GNOT out at once.
       </p>
       <p>
-        Only GNOT in this vault is covered. Nothing warns you of a request unless the stop ticket page is open: it
-        watches the vault, rings when a withdrawal is asked for, and stops it without your words.
+        Only GNOT in this vault is covered. Nothing warns you of a request unless a stop ticket is loaded on the stop
+        ticket page and that page stays open: it reads the vault every few seconds, rings when a withdrawal is asked for
+        if alerts are on, and lets whoever is there stop it from any wallet, without your words.
       </p>
     </div>
   );

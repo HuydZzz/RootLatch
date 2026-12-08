@@ -4,6 +4,7 @@ import {
   type Journal,
   type Kit,
   QueryError,
+  type QueryOptions,
   addressBytes,
   equal,
   evaluate,
@@ -81,10 +82,10 @@ async function ask(expression: string): Promise<string[]> {
 }
 
 /** Evaluates expression in the vault at pkgPath. */
-export async function askVault(pkgPath: string, expression: string): Promise<string[]> {
+export async function askVault(pkgPath: string, expression: string, options: QueryOptions = {}): Promise<string[]> {
   if (pkgPath === "") throw new NoVault();
   try {
-    return await evaluate(network.rpc, pkgPath, expression);
+    return await evaluate(network.rpc, pkgPath, expression, options);
   } catch (cause) {
     // A node asked about a package it does not have answers so, every time.
     if (cause instanceof QueryError && /not (found|available)|invalid package path|unknown package|does not exist/i.test(cause.message)) {

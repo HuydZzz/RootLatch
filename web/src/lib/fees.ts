@@ -48,9 +48,9 @@ export interface GasPrice {
 const FALLBACK_PRICE: GasPrice = { ugnot: 1, gas: 1000 };
 
 /** The gas price the chain asks for now. */
-export async function gasPrice(): Promise<GasPrice> {
+export async function gasPrice(signal?: AbortSignal): Promise<GasPrice> {
   try {
-    const bytes = await abciQuery(network.rpc, "auth/gasprice", "");
+    const bytes = await abciQuery(network.rpc, "auth/gasprice", "", signal !== undefined ? { signal } : {});
     const value = JSON.parse(new TextDecoder().decode(bytes)) as { gas?: string; price?: string };
     const gas = Number(value.gas);
     const match = /^(\d+)ugnot$/.exec(value.price ?? "");

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CommitRecord, Journal, type Kit, lookup } from "@rootlatch/sdk";
+import { type CommitRecord, Journal, type Kit, LookupError, QueryError, lookup } from "@rootlatch/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
@@ -55,11 +55,13 @@ export function MakeTicketFlow() {
   const [step, setStep] = useState(0);
   const [record, setRecord] = useState<CommitRecord | null>(null);
   const [kit, setKit] = useState<Kit | null>(null);
+  const [made, setMade] = useState<StopTicket | null>(null);
 
   const restart = () => {
     setStep(0);
     setRecord(null);
     setKit(null);
+    setMade(null);
   };
 
   if (network.vault2 === "") {
@@ -99,9 +101,20 @@ export function MakeTicketFlow() {
           }}
         />
       )}
-      {(step === 2 || step === 3) && record !== null && kit !== null && (
-        <TicketStep record={record} kit={kit} done={step === 3} onDone={() => setStep(3)} onRestart={restart} />
+      {step === 2 && record !== null && kit !== null && (
+        <TicketStep
+          record={record}
+          kit={kit}
+          onDone={(ticket) => {
+            setMade(ticket);
+            // The one-time keys are not needed once the ticket is signed: they leave memory.
+            setKit(null);
+            setStep(3);
+          }}
+          onRestart={restart}
+        />
       )}
+      {step === 3 && made !== null && <TicketMade ticket={made} />}
     </Page>
   );
 }
@@ -182,30 +195,63 @@ function WordsGate({ record, onContinue, onRestart }: { record: CommitRecord; on
 }
 
 /** What went wrong while making the ticket, in words a person can act on. */
-function explain(message: string): string {
+function explain(cause: unknown): string {
+  if (cause instanceof NoVault) return "There is no vault on this network yet.";
+  // A node that did not answer, or answered something else than expected.
+  if (cause instanceof QueryError || cause instanceof LookupError || cause instanceof TypeError) {
+    return "The network could not be read. Try again in a moment.";
+  }
+  if (!(cause instanceof Error)) return "Something went wrong.";
+  const message = cause.message;
   if (/kept for a rotation/i.test(message)) return "Only the key kept for renewing is left. Renew the keys first.";
   if (/journal .* damaged/i.test(message)) return "This browser's record of the one-time keys it used is damaged, so it cannot sign safely.";
   return message.endsWith(".") ? message : `${message}.`;
 }
 
+/** The ticket, signed: the file to give, and the stop ticket page to watch from. */
+function TicketMade({ ticket }: { ticket: StopTicket }) {
+  const router = useRouter();
+  return (
+    <DoneCard
+      actions={
+        <>
+          <Button onClick={() => download(ticketFileName(ticket), ticketFile(ticket))}>Download again</Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              keepTicket(ticket);
+              router.push("/vault/ticket/");
+            }}
+          >
+            Watch from this device
+          </Button>
+          <ButtonLink variant="secondary" href="/vault/">
+            Done
+          </ButtonLink>
+        </>
+      }
+    >
+      The ticket is in your downloads, good until the end of {formatDate(ticket.validUntil)}, UTC. Give it to someone you
+      trust, or keep it on another device: whoever loads it on the stop ticket page can stop this vault from any wallet.
+    </DoneCard>
+  );
+}
+
 function TicketStep({
   record,
   kit,
-  done,
   onDone,
   onRestart,
 }: {
   record: CommitRecord;
   kit: Kit;
-  done: boolean;
-  onDone(): void;
+  onDone(ticket: StopTicket): void;
   onRestart(): void;
 }) {
-  const router = useRouter();
   const periodId = useId();
   const [days, setDays] = useState(DEFAULT_TICKET_DAYS);
-  const [ticket, setTicket] = useState<StopTicket | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // restart: the only way on is to start again from the account.
+  const [error, setError] = useState<{ text: string; restart: boolean } | null>(null);
   const [making, setMaking] = useState(false);
   const until = ticketDeadline(nowSeconds(), days);
 
@@ -216,49 +262,29 @@ function TicketStep({
     try {
       const [fresh, holding] = await Promise.all([lookup(network.rpc, network.registry, record.account), readHolding(record.account)]);
       if (fresh === null || fresh.generation !== record.generation) {
-        throw new Error("The keys of this account changed since you started. Start again.");
+        setError({ text: "The keys of this account changed since you started, so the words you entered no longer sign for it.", restart: true });
+        return;
       }
       if (holding === null) throw new Error("This account never deposited in the vault.");
       if (holding.stopped) throw new Error("This vault is stopped already, so a ticket would have nothing to stop.");
       await afterPaint();
       const made = makeTicket({ record: fresh, kit, journal: new Journal(window.localStorage), nonce: holding.nonce, days });
-      if (made.landed) throw new Error("This very stop was sent already. Look at the vault.");
+      // The vault is not stopped, so this ticket's own stop did not land: something else spent its key.
+      if (made.landed) {
+        setError({
+          text: "Another device used the one-time key this ticket would be signed with. Choose another period, or make the ticket again after midnight UTC.",
+          restart: false,
+        });
+        return;
+      }
       download(ticketFileName(made.ticket), ticketFile(made.ticket));
-      setTicket(made.ticket);
-      onDone();
+      onDone(made.ticket);
     } catch (cause) {
-      setError(cause instanceof Error ? explain(cause.message) : "Something went wrong.");
+      setError({ text: explain(cause), restart: false });
     } finally {
       setMaking(false);
     }
   };
-
-  if (done && ticket !== null) {
-    return (
-      <DoneCard
-        actions={
-          <>
-            <Button onClick={() => download(ticketFileName(ticket), ticketFile(ticket))}>Download again</Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                keepTicket(ticket);
-                router.push("/vault/ticket/");
-              }}
-            >
-              Watch from this device
-            </Button>
-            <ButtonLink variant="secondary" href="/vault/">
-              Done
-            </ButtonLink>
-          </>
-        }
-      >
-        The ticket is in your downloads, good until the end of {formatDate(ticket.validUntil)}. Give it to someone you trust,
-        or keep it on another device: whoever loads it on the stop ticket page can stop this vault from any wallet.
-      </DoneCard>
-    );
-  }
 
   return (
     <div>
@@ -294,13 +320,17 @@ function TicketStep({
       </p>
       {error !== null && (
         <div className={styles.after24}>
-          <InlineError>{error}</InlineError>
+          <InlineError>{error.text}</InlineError>
         </div>
       )}
       <div className={styles.after24}>
-        <Button onClick={() => void make()} disabled={making}>
-          {making ? "Making" : "Make the ticket"}
-        </Button>
+        {error?.restart ? (
+          <Button onClick={onRestart}>Start again</Button>
+        ) : (
+          <Button onClick={() => void make()} disabled={making}>
+            {making ? "Making" : "Make the ticket"}
+          </Button>
+        )}
       </div>
     </div>
   );

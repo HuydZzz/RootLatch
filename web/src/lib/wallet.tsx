@@ -103,8 +103,26 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [adopt]);
 
+  // Read by the listeners below, which outlive a render.
+  const statusNow = useRef(status);
+  useEffect(() => {
+    statusNow.current = status;
+  }, [status]);
+
   useEffect(() => {
     let live = true;
+    // A page that found no account when it loaded, while Adena was not
+    // ready yet for instance, asks again when the person comes back to it.
+    // It only ever gains an account this way: a failed answer changes nothing.
+    const again = () => {
+      if (document.visibilityState !== "visible" || statusNow.current !== "disconnected" || window.adena === undefined) return;
+      currentAccount().then(
+        (next) => {
+          if (live && next !== null) adopt(next);
+        },
+        () => {},
+      );
+    };
     void (async () => {
       const present = await detect();
       if (!live) return;
@@ -114,11 +132,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
       await refresh();
       onWalletChange(() => void refresh());
+      document.addEventListener("visibilitychange", again);
+      window.addEventListener("focus", again);
     })();
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", again);
+      window.removeEventListener("focus", again);
     };
-  }, [refresh]);
+  }, [refresh, adopt]);
 
   const switchNetwork = useCallback(async () => {
     setError(null);

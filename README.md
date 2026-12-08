@@ -235,7 +235,7 @@ At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byt
 - **A stop is for good.** After a stop, only the one-time keys take GNOT out of the vault.
 - **Give a stop ticket only to someone you trust.** It cannot move GNOT, but whoever holds it can stop the vault, and after a stop only the 24 words take GNOT out. A renewal of the keys ends every ticket: make new ones after it.
 - **Make tickets on the device you sign with.** Each ticket is signed with one of the one-time keys, and only the device that made it knows that key is taken. Another device, restored from the words, may pick it for something else: the ticket then stops working, and the stop ticket page says so.
-- **Alerts need the page open.** The stop ticket page watches the vault only while it is open, and browsers slow down a page left in the background, so an alert there can come late.
+- **Alerts need the page open.** The stop ticket page watches the vault only while it is open, and browsers slow down a page left in the background, so an alert there can come late. After the page loads, the browser keeps it silent until someone clicks or taps on it, and the page says so.
 - **Renew before the keys run out.** The app registers 64 one-time keys and keeps the last one for a renewal. The registry takes up to 65,536.
 - **Keep the words safe.** They cannot be replaced, since an account registers only once. Without them, the wallet key still withdraws from the vault once the waiting period is over, unless the words stopped it first.
 

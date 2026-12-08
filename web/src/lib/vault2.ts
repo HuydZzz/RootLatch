@@ -4,6 +4,7 @@ import {
   type Journal,
   type Kit,
   QueryError,
+  type QueryOptions,
   isAddress,
   prepareAuthorize,
   readString,
@@ -101,10 +102,10 @@ export function parseHolding(text: string): Holding | null {
 }
 
 /** What the vault holds for account, or null if it never deposited. */
-export async function readHolding(account: string): Promise<Holding | null> {
+export async function readHolding(account: string, options: QueryOptions = {}): Promise<Holding | null> {
   // The address goes into an expression the node evaluates: only an address may.
   if (!isAddress(account)) throw new RangeError("not a gno.land address");
-  const results = await askVault(network.vault2, `Lookup("${account}")`);
+  const results = await askVault(network.vault2, `Lookup("${account}")`, options);
   if (results.length !== 1) throw new QueryError("unexpected answer from the vault");
   return parseHolding(readString(results[0] ?? ""));
 }

@@ -11,7 +11,9 @@ import {
   keysLeft,
   lookup,
   proofSize,
+  type QueryOptions,
   SIGNATURE_SIZE,
+  toBase64,
   utf8,
 } from "@rootlatch/sdk";
 import { network, registry } from "./network";
@@ -81,12 +83,18 @@ export function ticketDeadline(now: number, days: number): number {
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
-/** A proof as the vault takes it: base64, and as long as a proof of some height of tree. */
+/**
+ * A proof as the vault takes it: base64 written the one way the chain reads
+ * it, padding included, and as long as a proof of some height of tree.
+ */
 function isProof(text: string): boolean {
   if (!BASE64.test(text)) return false;
   let size: number;
   try {
-    size = fromBase64(text).length;
+    const bytes = fromBase64(text);
+    // The browser also reads base64 without its padding; the chain does not.
+    if (toBase64(bytes) !== text) return false;
+    size = bytes.length;
   } catch {
     return false;
   }
@@ -160,8 +168,10 @@ export function ticketFile(ticket: StopTicket): string {
   return `${JSON.stringify({ kind: KIND, version: VERSION, about, ...ticket }, null, 2)}\n`;
 }
 
+/** Names the file after the account and the ticket's last day, so that a newer ticket does not look like a copy of an older one. */
 export function ticketFileName(ticket: StopTicket): string {
-  return `rootlatch-stop-ticket-${ticket.account}.json`;
+  const lastDay = new Date(ticket.validUntil * 1000).toISOString().slice(0, 10);
+  return `rootlatch-stop-ticket-${ticket.account}-until-${lastDay}.json`;
 }
 
 /** What making a ticket needs: the account as Lookup returned it, the kit of its commit and this device's journal. */
@@ -235,19 +245,19 @@ export type TicketState =
 /**
  * Reads the account and the vault, and tells whether the vault would take
  * the ticket's stop now: the checks the vault and the registry make, the
- * proofs included. holding, when given, was just read.
+ * proofs included. holding, when given, was just read. The proofs are
+ * checked before the nonce and the last day, so that a file whose nonce or
+ * last day was changed reads as not valid, not as a ticket used or expired.
  */
-export async function readTicketState(ticket: StopTicket, holding?: Holding | null): Promise<TicketState> {
+export async function readTicketState(ticket: StopTicket, holding?: Holding | null, options: QueryOptions = {}): Promise<TicketState> {
   const [record, held] = await Promise.all([
-    lookup(network.rpc, network.registry, ticket.account),
-    holding !== undefined ? Promise.resolve(holding) : readHolding(ticket.account),
+    lookup(network.rpc, network.registry, ticket.account, options),
+    holding !== undefined ? Promise.resolve(holding) : readHolding(ticket.account, options),
   ]);
   if (record === null) return { kind: "not-protected" };
   if (held === null) return { kind: "never-deposited" };
   if (held.stopped) return { kind: "stopped", holding: held };
   if (record.generation !== ticket.generation) return { kind: "renewed" };
-  if (held.nonce !== ticket.nonce) return { kind: "used" };
-  if (nowSeconds() > ticket.validUntil) return { kind: "expired" };
   const verdict = checkAuthorization({
     registry,
     record,
@@ -258,6 +268,8 @@ export async function readTicketState(ticket: StopTicket, holding?: Holding | nu
   });
   if (verdict === "spent") return { kind: "spent" };
   if (verdict !== "ok") return { kind: "not-valid" };
+  if (held.nonce !== ticket.nonce) return { kind: "used" };
+  if (nowSeconds() > ticket.validUntil) return { kind: "expired" };
   if (keysLeft(record) < 2) return { kind: "no-keys" };
   return { kind: "ready", holding: held, record };
 }
