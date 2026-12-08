@@ -1,0 +1,108 @@
+# Runs the test suites (all but the browser walkthroughs, which need Chrome
+# and a local chain) and builds the web app, on each push to main and on pull
+# requests. The README badge shows the result of the last run on main.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Gno packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      # As under "Run it" in the README: the gno command of gno v1.8.1,
+      # installed from a checkout of that tag, which it then knows the place of.
+      - name: Install gno v1.8.1
+        run: |
+          git clone --quiet --depth 1 --branch v1.8.1 https://github.com/gnolang/gno.git "$HOME/gno"
+          make -C "$HOME/gno" install.gno
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: gno test
+        working-directory: contracts
+        run: gno test -v ./...
+
+  go:
+    name: Go build and in-memory gno.land node
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: go test
+        working-directory: go
+        run: go test -v -count=1 ./...
+
+  library:
+    name: TypeScript library
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  publish:
+    name: Publishing page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: publish
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm test
+
+  app:
+    name: Web app build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            sdk/package-lock.json
+            web/package-lock.json
+      - name: Build the library
+        working-directory: sdk
+        run: npm ci && npm run build
+      - name: Typecheck and build the app
+        working-directory: web
+        run: npm ci && npm run typecheck && npm run build
