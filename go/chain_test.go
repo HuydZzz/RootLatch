@@ -85,6 +85,12 @@ func startChain(t *testing.T, locked bool) *testChain {
 	t.Helper()
 	gnoroot := gnoenv.RootDir()
 	config := integration.TestingMinimalNodeConfig(gnoroot)
+	// The helper makes gnoroot the node's root folder, where the node writes
+	// its address book. When gno comes from the Go module cache, as on GitHub
+	// Actions, that folder is read only: give the node a folder of its own,
+	// and name the standard library, which it would look for under its root.
+	config.StdlibDir = filepath.Join(gnoroot, "gnovm", "stdlibs")
+	config.TMConfig.SetRootDir(t.TempDir())
 
 	// The registry imports avl, which a live chain already has.
 	deployerKey, err := integration.GeneratePrivKeyFromMnemonic(integration.DefaultAccount_Seed, "", 0, 0)
