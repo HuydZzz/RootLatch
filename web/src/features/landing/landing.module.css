@@ -153,6 +153,21 @@
   color: var(--color-text-secondary);
 }
 
+/* The second note, for a visitor without a wallet, sits right under the first. */
+.heroNote + .heroNote {
+  margin-top: 4px;
+}
+
+.heroNoteLink {
+  color: var(--color-text-accent);
+}
+
+.heroNoteLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
 /* ---------- Showcase: My account, with what protecting it says ---------- */
 
 .showcaseWrap {

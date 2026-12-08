@@ -152,6 +152,12 @@ export function Landing() {
                 </ButtonLink>
               </div>
               <p className={styles.heroNote}>Runs on Gno.land, and any realm can opt in.</p>
+              <p className={styles.heroNote}>
+                No wallet?{" "}
+                <Link className={styles.heroNoteLink} href={`/lookup/?address=${network.demoAccount}`}>
+                  See a protected account
+                </Link>
+              </p>
             </div>
           </div>
         </section>

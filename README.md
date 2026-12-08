@@ -6,6 +6,8 @@ Built on [Gno.land](https://gno.land)
 
 RootLatch gives a Gno.land account a second key made only of hashes: 64 Lamport one-time keys, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. A realm that holds funds can require that key before the funds leave, or hold every withdrawal the wallet key asks for long enough for the second key to stop it. Either way, a thief who holds only the wallet key cannot take those funds before the owner can step in, whether the key leaked through phishing, malware or a copied seed phrase, or its curve is broken one day by a quantum computer or an attack found with AI.
 
+RootLatch leaves the wallet key as it is and only adds the second key beside it, as the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md) ask of new quantum-proof key systems, and an approval made with that key costs about 17 million gas to check.
+
 The same keys can also bind a new public key of any type to the account, for the day the chain can use one.
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
@@ -81,6 +83,8 @@ The full specification, with byte layouts and the key derivation, is in [docs/PR
 
 The app needs a browser with the [Adena](https://www.adena.app/) wallet extension, and test GNOT on the Gno.land testnet.
 
+No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the account from the demo video as the registry holds it: 3 of its 64 one-time keys used and an ML-DSA-65 key bound. Its [vault page](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2:g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the wallet key stopped.
+
 ![The app: protect an account with 24 words, a withdrawal from the vault waiting, and the 24 words stopping it, paid for by another wallet.](docs/images/app.png)
 
 1. Install Adena, and create an account in it or use one you have.
@@ -143,6 +147,7 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 | Layer | What the tests check |
 | --- | --- |
 | **The Gno packages**<br>63 tests | Proof checks and their gas, the signed messages, key derivation and signing, the rules of the registry, and both vaults: waiting periods, requests, releases, stops, withdrawals, nonces, time limits and the addresses they pay. |
+| **The proof check, built as Go**<br>21,424 broken requests | Valid requests broken in 25 ways, each of which must be refused with the right error: bits flipped in the signature or the path, hashes overwritten, swapped or shown hashed, the signature or path of another key, two proofs spliced, proofs cut short or made longer, and another message, key number, root, hash function, tree height or commit. Then Go's fuzzer breaks them in its own ways, for a minute on every push. |
 | **A gno.land node, in memory**<br>8 tests | Register, Bind, Rotate, Authorize and both vaults as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
 | **The library**<br>65 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, approvals checked against the commit as it stands, and the journal of spent keys. |
 | **The app, in Chrome**<br>9 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), the stop ticket (made with the 24 words, then loaded by another wallet, which is alerted to a withdrawal and stops it), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network, a declined transaction, and ticket files that are not tickets, are for another network or were altered. |
@@ -177,7 +182,7 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 | Folder | What it holds |
 | --- | --- |
 | `contracts/` | The five Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, and `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize. |
-| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and both vaults as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; and `devchain`, a local chain for trying the app. |
+| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and both vaults as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; `brokenproofs`, which feeds the proof check broken requests by the thousand and fuzzes it; and `devchain`, a local chain for trying the app. |
 | `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
 | `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
 | `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
@@ -197,8 +202,11 @@ From the repository root:
 # the contracts
 (cd contracts && gno test ./...)
 
-# Go build, test vectors, costs on an in-memory node
+# Go build, test vectors, broken proofs, costs on an in-memory node
 (cd go && go test ./...)
+
+# the fuzzer, for a minute
+(cd go && go test -run '^$' -fuzz '^FuzzVerify$' -fuzztime 1m ./brokenproofs)
 
 # the library
 (cd sdk && npm ci && npm test)

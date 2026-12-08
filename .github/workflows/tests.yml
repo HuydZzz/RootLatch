@@ -1,6 +1,7 @@
 # Runs the test suites (all but the browser walkthroughs, which need Chrome
-# and a local chain) and builds the web app, on each push to main and on pull
-# requests. The README badge shows the result of the last run on main.
+# and a local chain), fuzzes the proof check for a minute and builds the web
+# app, on each push to main and on pull requests. The README badge shows the
+# result of the last run on main.
 name: Tests
 
 on:
@@ -51,6 +52,32 @@ jobs:
       - name: go test
         working-directory: go
         run: go test -v -count=1 ./...
+
+  fuzz:
+    name: Proof check, fuzzed for a minute
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      # The go job breaks valid requests in set ways. Here Go's fuzzer edits
+      # them as it likes, and each request it makes must get the answer the
+      # proof check owes it.
+      - name: go test -fuzz
+        working-directory: go
+        run: go test -run '^$' -fuzz '^FuzzVerify$' -fuzztime 1m ./brokenproofs
+      # A request the proof check answered wrongly is saved under testdata;
+      # copied into go/brokenproofs, it runs again with `go test`.
+      - name: Keep the failing request
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failure
+          path: go/brokenproofs/testdata/fuzz
+          if-no-files-found: ignore
 
   library:
     name: TypeScript library

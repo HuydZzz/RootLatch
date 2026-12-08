@@ -26,6 +26,8 @@ export interface Network {
   explorer: string;
   /** Where test GNOT can be had for this chain, offered when a wallet holds too little. */
   faucet: string;
+  /** An account protected on this chain, which the landing page offers to look up without a wallet. */
+  demoAccount: string;
 }
 
 function env(value: string | undefined, fallback: string): string {
@@ -50,6 +52,9 @@ export const network: Network = {
   gnoweb: env(process.env.NEXT_PUBLIC_GNOWEB_URL, "https://onyx.testnets.gno.land"),
   explorer: env(process.env.NEXT_PUBLIC_EXPLORER_URL, "https://gnoscan.io"),
   faucet: env(process.env.NEXT_PUBLIC_FAUCET_URL, "https://faucet.gno.land"),
+  // On Onyx, the account of the demo video: 3 of its 64 one-time keys used,
+  // an ML-DSA-65 key bound, and its vault stopped.
+  demoAccount: env(process.env.NEXT_PUBLIC_DEMO_ACCOUNT, "g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462"),
 };
 
 export const registry: Registry = { chainID: network.chainId, path: network.registry };

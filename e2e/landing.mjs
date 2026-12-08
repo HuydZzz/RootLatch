@@ -89,6 +89,9 @@ try {
         (await href(page.getByRole("link", { name: "Check an address" }))) === "/lookup/",
         "Check an address does not lead to /lookup/",
       );
+      // Without a wallet: a protected account, looked up straight away.
+      const demo = (await href(page.getByRole("link", { name: "See a protected account" }))) ?? "";
+      check(/^\/lookup\/\?address=g1[02-9ac-hj-np-z]{38}$/.test(demo), "See a protected account does not lead to an account on /lookup/");
       const project = page.getByRole("navigation", { name: "Project" });
       // The notice the license of Gno.land asks for, with its live link.
       const attribution = project.getByRole("link", { name: "Built on Gno.land" });
