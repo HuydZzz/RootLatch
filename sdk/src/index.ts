@@ -27,6 +27,8 @@ export {
   type RotateRequest,
   type AuthorizeRequest,
   type Approval,
+  type AuthorizationCheck,
+  type AuthorizationVerdict,
   type LatestEntry,
   LookupError,
   parseLookup,
@@ -41,6 +43,7 @@ export {
   prepareBind,
   prepareRotate,
   prepareAuthorize,
+  checkAuthorization,
 } from "./registry.js";
 export {
   type JournalStorage,

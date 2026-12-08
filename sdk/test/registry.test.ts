@@ -14,6 +14,7 @@ import {
   MAX_KEY_SIZE,
   MemoryStorage,
   bytesToHex,
+  checkAuthorization,
   checkKey,
   checkKeyType,
   commitIDFor,
@@ -239,6 +240,31 @@ describe("calls", () => {
       [bytesToHex(sha256(approval.proofs.sha256)), bytesToHex(sha256(approval.proofs.keccak256))],
       [authorizeVector.proofSHA256.sha256, authorizeVector.proofKeccak256.sha256],
     );
+  });
+
+  it("check an approval signed earlier against the commit as it is now", () => {
+    const record = recordFor(kit);
+    const app = "gno.land/r/demo/vault";
+    const payload = utf8("stop nonce 0 valid until 1767225600");
+    const approval = prepareAuthorize({ registry, record, kit, journal: new Journal(new MemoryStorage()), app, payload });
+    const check = { registry, record, app, payload, leaf: approval.leaf, proofs: approval.proofs };
+    assert.equal(checkAuthorization(check), "ok");
+
+    // Another payload, another realm, another registry: the proofs no longer hold.
+    assert.equal(checkAuthorization({ ...check, payload: utf8("stop nonce 1 valid until 1767225600") }), "mismatch");
+    assert.equal(checkAuthorization({ ...check, app: "gno.land/r/demo/other" }), "mismatch");
+    assert.equal(checkAuthorization({ ...check, registry: { ...registry, path: "gno.land/r/other/qrcregistry/v1" } }), "mismatch");
+    // Another key's proofs, or a damaged proof.
+    assert.equal(checkAuthorization({ ...check, leaf: (approval.leaf + 1) % 64 }), "mismatch");
+    const damaged = approval.proofs.sha256.slice();
+    damaged[100]! ^= 1;
+    assert.equal(checkAuthorization({ ...check, proofs: { ...approval.proofs, sha256: damaged } }), "mismatch");
+    assert.equal(checkAuthorization({ ...check, proofs: { ...approval.proofs, keccak256: approval.proofs.sha256 } }), "mismatch");
+    // The key spent since, or the account on new keys since.
+    assert.equal(checkAuthorization({ ...check, record: recordFor(kit, [approval.leaf]) }), "spent");
+    assert.equal(checkAuthorization({ ...check, record: recordFor(nextKit) }), "mismatch");
+    assert.equal(checkAuthorization({ ...check, leaf: 64 }), "leaf-out-of-range");
+    assert.equal(checkAuthorization({ ...check, leaf: -1 }), "leaf-out-of-range");
   });
 
   it("approve nothing for words that do not hold the current commit, or for no realm", () => {

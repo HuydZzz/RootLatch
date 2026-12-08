@@ -456,3 +456,37 @@ export function prepareAuthorize(request: AuthorizeRequest): Approval {
     landed: claim.landed,
   };
 }
+
+/** What checkAuthorization looks at: an approval signed earlier, and the account as Lookup returns it now. */
+export interface AuthorizationCheck {
+  registry: Registry;
+  record: CommitRecord;
+  /** Package path of the realm the approval is for. */
+  app: string;
+  payload: Uint8Array;
+  leaf: number;
+  proofs: PerHash<Uint8Array>;
+}
+
+/** What checkAuthorization found. Anything but "ok" is an approval the registry would refuse. */
+export type AuthorizationVerdict = "ok" | "leaf-out-of-range" | "spent" | "mismatch";
+
+/**
+ * Checks an approval made with prepareAuthorize against the current commit
+ * of the account, as the registry does when the realm at app passes it to
+ * Authorize. An approval signed ahead of time and handed to someone else
+ * can be checked this way, with nothing but the chain, before anyone pays to
+ * send it. "mismatch" covers an approval for another realm, another payload
+ * or an earlier commit of the account: once it renews its keys, approvals
+ * signed before no longer hold.
+ */
+export function checkAuthorization(check: AuthorizationCheck): AuthorizationVerdict {
+  const { registry, record, app, payload, leaf, proofs } = check;
+  if (!Number.isInteger(leaf) || leaf < 0 || leaf >= leaves(record.height)) return "leaf-out-of-range";
+  if (isLeafUsed(record, leaf)) return "spent";
+  const msg = authorizeMessage(commitIDFor(registry, record), leaf, app, payload);
+  const sound =
+    verify("sha256", record.rootSHA256, record.height, leaf, msg, proofs.sha256) === "ok" &&
+    verify("keccak256", record.rootKeccak256, record.height, leaf, msg, proofs.keccak256) === "ok";
+  return sound ? "ok" : "mismatch";
+}
