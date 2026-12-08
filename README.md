@@ -1,5 +1,7 @@
 ![RootLatch: a second key made only of hashes](docs/images/banner.png)
 
+[![Tests](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml/badge.svg)](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml)
+
 Built on [Gno.land](https://gno.land)
 
 RootLatch gives a Gno.land account a second key made only of hashes: 64 Lamport one-time keys, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. A realm that holds funds can require that key before the funds leave, or hold every withdrawal the wallet key asks for long enough for the second key to stop it. Either way, a thief who holds only the wallet key cannot take those funds before the owner can step in, whether the key leaked through phishing, malware or a copied seed phrase, or its curve is broken one day by a quantum computer or an attack found with AI.
@@ -147,7 +149,7 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
 | **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables above. |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 8 December 2026. The commands are under [Run it](#run-it).
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 8 December 2026. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
 
 ## Require the second key in your realm
 
