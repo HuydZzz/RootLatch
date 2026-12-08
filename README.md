@@ -51,6 +51,10 @@ A realm opts in with one call, so the funds that matter sit behind the second ke
 
 Stop and Withdraw can be sent from any wallet: the approval says what they do, so an owner who can no longer use the account sends them from another one. A request shows on chain the moment it lands, and on the vault's page for the account with the time it can be paid. The owner picks a waiting period long enough to check.
 
+A stop can also be signed ahead of time. Its approval carries a time limit and the account's nonce, which only Stop and Withdraw move. The app signs one with the 24 words and saves it as a file, a stop ticket, good for 7, 30 or 90 days. Whoever holds the file can stop the vault from any wallet without the words, and cannot move GNOT with it. Nothing the wallet key can do voids a ticket: only something signed with the 24 words can, such as a stop, a withdrawal or a renewal of the keys. A ticket also ends with its last day.
+
+On the app's stop ticket page, the holder loads the file. While the page stays open, it reads the vault every few seconds. When a withdrawal is asked for, the page shows it with a button that sends the stop from the holder's wallet, and with alerts on, it rings and shows a notification. A closed page warns nobody.
+
 The first version, `contracts/qrcvault`, stays as it was: every withdrawal takes a one-time key, and the wallet key cannot withdraw at all.
 
 ### How the parts fit
@@ -81,8 +85,9 @@ The app needs a browser with the [Adena](https://www.adena.app/) wallet extensio
 2. Get test GNOT for that account at [faucet.gno.land](https://faucet.gno.land). Protecting an account takes about 0.5 GNOT, most of it a storage deposit that stays with the commit.
 3. Open [rootlatch.xyz](https://rootlatch.xyz) and connect Adena. The app asks Adena to switch to the testnet, and to add it first if it is missing.
 4. **Protect my account.** Write the 24 words down, check a few of them, then approve the transaction in Adena.
-5. **Vault.** Deposit a little GNOT and choose a waiting period; for a first try, 2 minutes. Ask for a withdrawal with the wallet: the vault page shows when it can be paid. Stop it with the 24 words, from this wallet or another one. A stop is for good: after it, only the 24 words take GNOT out of this vault.
-6. **Renew keys** and **Recover** also start from the 24 words, and any wallet can pay for them. Renew replaces the one-time keys with fresh ones; Recover binds a new key that the registry records for the account.
+5. **Vault.** Deposit a little GNOT and choose a waiting period; for a first try, 2 minutes. Ask for a withdrawal with the wallet: the vault page shows when it can be paid.
+6. **Stop it.** Stop the withdrawal with the 24 words, from this wallet or another one. Or, before asking for the withdrawal, make a stop ticket from the vault page and load it on the stop ticket page in another browser, with another wallet: with alerts on, that page rings when the withdrawal is asked for, and its wallet stops it without the words. A stop is for good: after it, only the 24 words take GNOT out of this vault.
+7. **Renew keys** and **Recover** also start from the 24 words, and any wallet can pay for them. Renew replaces the one-time keys with fresh ones; Recover binds a new key that the registry records for the account.
 
 ## Deployed on the Gno.land testnet
 
@@ -129,12 +134,12 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 | --- | --- |
 | **The Gno packages**<br>63 tests | Proof checks and their gas, the signed messages, key derivation and signing, the rules of the registry, and both vaults: waiting periods, requests, releases, stops, withdrawals, nonces, time limits and the addresses they pay. |
 | **A gno.land node, in memory**<br>8 tests | Register, Bind, Rotate, Authorize and both vaults as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
-| **The library**<br>64 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, and the journal of spent keys. |
-| **The app, in Chrome**<br>8 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network and a declined transaction. |
+| **The library**<br>65 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, approvals checked against the commit as it stands, and the journal of spent keys. |
+| **The app, in Chrome**<br>9 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), the stop ticket (made with the 24 words, then loaded by another wallet, which is alerted to a withdrawal and stops it), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network, a declined transaction, and ticket files that are not tickets, are for another network or were altered. |
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
 | **Onyx, with Adena**<br>11 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the two tables above. |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 7 December 2026. The commands are under [Run it](#run-it).
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 8 December 2026. The commands are under [Run it](#run-it).
 
 ## Require the second key in your realm
 
@@ -164,7 +169,7 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 | `contracts/` | The five Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, and `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize. |
 | `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and both vaults as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; and `devchain`, a local chain for trying the app. |
 | `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
-| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
+| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
 | `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
 | `publish/` | A page served on the local machine that publishes the contracts with Adena. |
 | `vectors/` | `v1.json`, the test vectors another implementation can check itself against. |
@@ -226,8 +231,11 @@ At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byt
 
 - **The 24 words are the second key.** One of their one-time keys can stop a withdrawal or pay out at once, from any wallet. Keep them apart from the wallet's seed phrase, and away from wherever the wallet key is.
 - **Register while the wallet key is yours alone.** An account registers once, with its wallet key. From then on, only the one-time keys can change its commit.
-- **Pick a waiting period you can keep an eye on.** A withdrawal the wallet key asks for is public from the moment it lands, and is paid when the period is over unless the 24 words stop it.
+- **Pick a waiting period you can keep an eye on.** A withdrawal the wallet key asks for is public from the moment it lands, and is paid when the period is over unless the 24 words or a stop ticket stops it.
 - **A stop is for good.** After a stop, only the one-time keys take GNOT out of the vault.
+- **Give a stop ticket only to someone you trust.** It cannot move GNOT, but whoever holds it can stop the vault, and after a stop only the 24 words take GNOT out. A renewal of the keys ends every ticket: make new ones after it.
+- **Make tickets on the device you sign with.** Each ticket is signed with one of the one-time keys, and only the device that made it knows that key is taken. Another device, restored from the words, may pick it for something else: the ticket then stops working, and the stop ticket page says so.
+- **Alerts need the page open.** The stop ticket page watches the vault only while it is open, and browsers slow down a page left in the background, so an alert there can come late.
 - **Renew before the keys run out.** The app registers 64 one-time keys and keeps the last one for a renewal. The registry takes up to 65,536.
 - **Keep the words safe.** They cannot be replaced, since an account registers only once. Without them, the wallet key still withdraws from the vault once the waiting period is over, unless the words stopped it first.
 
