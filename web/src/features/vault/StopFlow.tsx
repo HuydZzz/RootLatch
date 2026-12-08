@@ -2,7 +2,7 @@
 
 import { type CommitRecord, Journal, type Kit, isLeafUsed, lookup } from "@rootlatch/sdk";
 import { useEffect, useRef, useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button, ButtonLink, TextLink } from "@/components/Button";
 import { DoneCard } from "@/components/DoneCard";
 import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
@@ -58,15 +58,20 @@ export function StopFlow() {
   return (
     <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }}>
       {step === 0 && (
-        <AccountStep
-          initialAddress={connected}
-          minKeys={2}
-          tooFewKeys="Only the key kept for renewing is left. Renew the keys first, then stop."
-          onContinue={(found) => {
-            setRecord(found);
-            setStep(1);
-          }}
-        />
+        <>
+          <AccountStep
+            initialAddress={connected}
+            minKeys={2}
+            tooFewKeys="Only the key kept for renewing is left. Renew the keys first, then stop."
+            onContinue={(found) => {
+              setRecord(found);
+              setStep(1);
+            }}
+          />
+          <div className={vaultStyles.links}>
+            <TextLink href="/vault/ticket/">Have a stop ticket? Stop without the words</TextLink>
+          </div>
+        </>
       )}
       {step === 1 && record !== null && (
         <WordsGate

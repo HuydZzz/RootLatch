@@ -26,6 +26,7 @@ import {
   parseGnot,
 } from "@/lib/format";
 import { network, transactionUrl, vaultPageUrl } from "@/lib/network";
+import { useNow } from "@/lib/now";
 import { knowsCommit } from "@/lib/ownership";
 import { useTransaction } from "@/lib/transaction";
 import { NoVault, isAppAddress, readHolding as readFirstHolding } from "@/lib/vault";
@@ -51,19 +52,6 @@ const ADDRESS_LENGTH = 40;
 /** What the words say when they did not make the commit the vault would sit behind. */
 const NOT_YOUR_COMMIT =
   "These words do not match this account's commit. If they are the words you protected it with, someone else made this commit with your wallet key: do not deposit, and move your funds to a new account.";
-
-/** Unix seconds now, ticking every second while active. */
-function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
-  useEffect(() => {
-    if (!active) return;
-    const tick = () => setNow(Math.floor(Date.now() / 1000));
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [active]);
-  return now;
-}
 
 /** The fee estimate for one kind of transaction, once the gas price is known. */
 function useEstimate(make: (price: Awaited<ReturnType<typeof gasPrice>>) => Estimate): Estimate | null {
@@ -105,10 +93,14 @@ export function VaultView() {
               <ButtonLink variant="secondary" href="/vault/stop/">
                 Stop a withdrawal
               </ButtonLink>
+              <ButtonLink variant="secondary" href="/vault/ticket/">
+                Stop ticket
+              </ButtonLink>
             </>
           }
         >
-          Connect a wallet to see what the vault holds for your account. Stopping a withdrawal takes only your 24 words.
+          Connect a wallet to see what the vault holds for your account. Stopping a withdrawal takes only your 24 words, or
+          a stop ticket.
         </Message>
       </Page>
     );
@@ -159,7 +151,10 @@ function Intro() {
         GNOT here waits before it leaves. Your wallet key can ask for a withdrawal, which is paid only once the waiting period
         is over. Until then, your 24 words can stop it from any wallet, and they can also take the GNOT out at once.
       </p>
-      <p>Only GNOT in this vault is covered, and nothing warns you of a request: check this page.</p>
+      <p>
+        Only GNOT in this vault is covered. Nothing warns you of a request unless the stop ticket page is open: it
+        watches the vault, rings when a withdrawal is asked for, and stops it without your words.
+      </p>
     </div>
   );
 }
@@ -290,6 +285,7 @@ function Holdings({ record }: { record: CommitRecord }) {
 
       <div className={styles.links}>
         {holding && !holding.stopped && <TextLink href="/vault/stop/">Stop with your 24 words</TextLink>}
+        {holding && !holding.stopped && <TextLink href="/vault/ticket/make/">Make a stop ticket</TextLink>}
         <TextLink href={vaultPageUrl(record.account)} external>
           Vault page
         </TextLink>

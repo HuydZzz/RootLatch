@@ -1,0 +1,58 @@
+/* The stop ticket page: its cards, one under the other. */
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  padding: 28px;
+}
+
+/* A withdrawal waits: the card that asks to be read, as on the vault page. */
+.alarm {
+  border-color: rgba(226, 168, 87, 0.4);
+}
+
+/* A ticket file dragged over the card that loads it. */
+.over {
+  border-color: var(--color-border-focus);
+}
+
+/* The ticket file field: out of sight, opened by its button. */
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* What the ticket is, under what it says: its last day, its key, forgetting it. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 20px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+}
+
+/* A button that reads as a link. */
+.plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mono {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: 20px;
+  }
+}
