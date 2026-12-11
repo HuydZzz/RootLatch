@@ -34,21 +34,27 @@ test("the contracts of this repository are ready to publish", async () => {
       "gno.land/p/nym-rootlatch001/qrc/v1",
       "gno.land/p/nym-rootlatch001/qrcsigner/v1",
       "gno.land/r/nym-rootlatch001/qrcregistry/v1",
+      "gno.land/r/nym-rootlatch001/qrcadmin/v1",
       "gno.land/r/nym-rootlatch001/qrcvault/v1",
       "gno.land/r/nym-rootlatch001/qrcvault/v2",
     ],
   );
-  const [qrc, signer, registry, vault, vault2] = read.packages;
+  const [qrc, signer, registry, admin, vault, vault2] = read.packages;
   assert.deepEqual(
-    [qrc.name, signer.name, registry.name, vault.name, vault2.name],
-    ["qrc", "qrcsigner", "qrcregistry", "qrcvault", "qrcvault"],
+    [qrc.name, signer.name, registry.name, admin.name, vault.name, vault2.name],
+    ["qrc", "qrcsigner", "qrcregistry", "qrcadmin", "qrcvault", "qrcvault"],
   );
-  assert.deepEqual([qrc.kind, signer.kind, registry.kind, vault.kind, vault2.kind], ["p", "p", "r", "r", "r"]);
+  assert.deepEqual(
+    [qrc.kind, signer.kind, registry.kind, admin.kind, vault.kind, vault2.kind],
+    ["p", "p", "r", "r", "r", "r"],
+  );
   assert.equal(vault2.dir, "qrcvault2");
   assert.deepEqual(qrc.needs, []);
   assert.deepEqual(signer.needs, [qrc.path]);
-  // The tests of the registry and of the vaults sign with the signer package.
+  // The tests of the registry, of the admin seat and of the vaults sign with
+  // the signer package.
   assert.deepEqual(registry.needs, [qrc.path, signer.path]);
+  assert.deepEqual(admin.needs, [qrc.path, signer.path, registry.path]);
   assert.deepEqual(vault.needs, [qrc.path, signer.path, registry.path]);
   assert.deepEqual(vault2.needs, [qrc.path, signer.path, registry.path]);
 });

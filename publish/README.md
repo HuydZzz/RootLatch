@@ -36,6 +36,7 @@ Measured on gno 1.8.1 with gas at 1 ugnot for 1000 gas and storage at 100 ugnot 
 | `qrc` | 0.05 GNOT | 2.24 GNOT |
 | `qrcsigner` | 0.03 GNOT | 0.54 GNOT |
 | `qrcregistry` | 0.09 GNOT | 2.86 GNOT |
+| `qrcadmin` | 0.05 GNOT | 1.38 GNOT |
 | `qrcvault` | 0.05 GNOT | 1.78 GNOT |
 | `qrcvault2` | 0.09 GNOT | 3.00 GNOT |
 

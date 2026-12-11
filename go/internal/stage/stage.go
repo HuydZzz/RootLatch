@@ -34,6 +34,7 @@ var Packages = []Package{
 	{Dir: "qrcregistry", Kind: "r"},
 	{Dir: "qrcvault", Kind: "r"},
 	{Dir: "qrcvault2", Kind: "r", Name: "qrcvault", Version: "v2"},
+	{Dir: "qrcadmin", Kind: "r"},
 }
 
 // Registry is the directory of the registry realm, the one the others

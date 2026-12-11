@@ -2,8 +2,9 @@
 // machine that takes new code the way the testnets of gno.land do: the page
 // of publish/ submits each package, and gpao, the program that approves
 // packages on those testnets, enables it. The wallet holds what the faucet
-// of a testnet gives. Then the published registry is used once, and the
-// published vault is checked to read it.
+// of a testnet gives. Then the published registry is used once, the
+// published vaults are checked to read it, and the admin seat to be held by
+// the account that published it.
 //
 //   node publish.mjs [folder] [--page-gas]
 //
@@ -121,7 +122,7 @@ try {
   const row = (dir) => card("Packages").getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: dir, exact: true }) });
 
   const packages = (await readdir(contracts, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-  const order = ["qrc", "qrcsigner", "qrcregistry", "qrcvault", "qrcvault2"];
+  const order = ["qrc", "qrcsigner", "qrcregistry", "qrcvault", "qrcvault2", "qrcadmin"];
   if (packages.sort().join() !== [...order].sort().join()) throw new Error(`unexpected packages: ${packages}`);
 
   // 1. The wallet: connect, then move to the chain.
@@ -175,6 +176,7 @@ try {
   await row("qrcregistry").getByText("After qrc and qrcsigner", { exact: true }).waitFor();
   await row("qrcvault").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
   await row("qrcvault2").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
+  await row("qrcadmin").getByText("After qrc, qrcsigner and qrcregistry", { exact: true }).waitFor();
   await shot("5 Ready to publish");
 
   for (const dir of order) {
@@ -249,6 +251,16 @@ try {
   const home2 = await text(chain.rpc, "vm/qrender", `${vault2}:`);
   if (!home2.includes("## What moves the coins")) throw new Error(`the second vault does not show its home page:\n${home2}`);
   summary.vault2 = { path: vault2, total: held2.replace("\n", ", ") };
+
+  // The admin seat is held by the account that published it.
+  const seat = chain.registry.replace(/\/qrcregistry\/v1$/, "/qrcadmin/v1");
+  const seated = (await text(chain.rpc, "vm/qeval", `${seat}.Admin()`)).trim();
+  if (!seated.includes(publisher)) throw new Error(`the admin seat is held by ${seated}, not by the publisher`);
+  const seatPage = await text(chain.rpc, "vm/qrender", `${seat}:`);
+  if (!seatPage.includes("| One-time keys left | none: the admin holds no commit")) {
+    throw new Error(`the admin seat does not show its page:\n${seatPage}`);
+  }
+  summary.admin = { path: seat, admin: publisher };
   summary.balanceLeft = gnot(await balance());
   summary.totalSpent = gnot(100_000_000n - (await balance()));
 } catch (error) {

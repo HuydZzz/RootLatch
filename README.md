@@ -146,15 +146,15 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 
 | Layer | What the tests check |
 | --- | --- |
-| **The Gno packages**<br>63 tests | Proof checks and their gas, the signed messages, key derivation and signing, the rules of the registry, and both vaults: waiting periods, requests, releases, stops, withdrawals, nonces, time limits and the addresses they pay. |
+| **The Gno packages**<br>71 tests | Proof checks and their gas, the signed messages, key derivation and signing, the rules of the registry, both vaults (waiting periods, requests, releases, stops, withdrawals, nonces, time limits and the addresses they pay) and the admin seat, which a stolen wallet key cannot hand over. |
 | **The proof check, built as Go**<br>21,424 broken requests | Valid requests broken in 25 ways, each of which must be refused with the right error: bits flipped in the signature or the path, hashes overwritten, swapped or shown hashed, the signature or path of another key, two proofs spliced, proofs cut short or made longer, and another message, key number, root, hash function, tree height or commit. Then Go's fuzzer breaks them in its own ways, for a minute on every push. |
-| **A gno.land node, in memory**<br>8 tests | Register, Bind, Rotate, Authorize and both vaults as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
+| **A gno.land node, in memory**<br>9 tests | Register, Bind, Rotate, Authorize, both vaults and the admin seat as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
 | **The library**<br>65 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, approvals checked against the commit as it stands, and the journal of spent keys. |
 | **The app, in Chrome**<br>9 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), the stop ticket (made with the 24 words, then loaded by another wallet, which is alerted to a withdrawal and stops it), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network, a declined transaction, and ticket files that are not tickets, are for another network or were altered. |
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
 | **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables above. |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). Every one of these passed on 8 December 2026. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 11 December 2026, and the Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
 
 ## Require the second key in your realm
 
@@ -173,6 +173,8 @@ The call returns only if both proofs are signatures, by one-time key number `lea
 - **Leave the account's last unspent key alone.** A renewal needs one: `keysLeft`.
 - **Take addresses only as the chain writes them**, in lower-case bech32, so that the signed line, the checks and the events agree: `checkPayee`.
 
+`contracts/qrcadmin/admin.gno` follows the same rules in another kind of realm, one with an admin. The admin's wallet key does the everyday part, here the notice the realm shows, and only one of the admin's one-time keys can hand the seat to another account, which must hold a commit of its own. Whoever steals the admin's wallet key can change the notice but not who the admin is, and the owner can hand the seat to a fresh account from any wallet.
+
 On the device, `prepareAuthorize` in the library (`sdk/src/registry.ts`) signs an approval for a realm's package path and payload. It records the key in the journal before signing, keeps the last key for a renewal, and returns the key number and the two proofs to pass on.
 
 In the measurements below, Authorize called from a realm used 17.0 million gas and stored 35 bytes. With 64 keys, each approval carries two proofs of 16,576 bytes.
@@ -181,8 +183,8 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 
 | Folder | What it holds |
 | --- | --- |
-| `contracts/` | The five Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, and `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize. |
-| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize and both vaults as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; `brokenproofs`, which feeds the proof check broken requests by the thousand and fuzzes it; and `devchain`, a local chain for trying the app. |
+| `contracts/` | The six Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize, and `qrcadmin` is an example admin seat that only a one-time key hands over. |
+| `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize, both vaults and the admin seat as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; `brokenproofs`, which feeds the proof check broken requests by the thousand and fuzzes it; and `devchain`, a local chain for trying the app. |
 | `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
 | `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
 | `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
@@ -240,8 +242,9 @@ Measured with real transactions on an in-memory gno.land node, gno v1.8.1 (`go t
 | Vault: a withdrawal at once, approved with a one-time key | 30.4 million | none |
 | First vault: first deposit of an account | 11.1 to 16.0 million | 1,908 to 2,933 bytes |
 | First vault: withdrawal approved with a one-time key | 23.9 to 27.4 million | 20 to 108 bytes |
+| Admin seat: a hand-over approved with a one-time key | 33.3 million | 40 bytes |
 
-Where a row gives a range, the lower figure is for the first account and the higher one the most measured while 64 accounts registered and used the first vault one after another: the registry and the vaults keep accounts in trees that grow deeper as they fill. The rows of the vault without a range were measured for one account.
+Where a row gives a range, the lower figure is for the first account and the higher one the most measured while 64 accounts registered and used the first vault one after another: the registry and the vaults keep accounts in trees that grow deeper as they fill. The rows of the vault and of the admin seat without a range were measured for one account.
 
 At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byte, registering 64 keys burns gas worth 0.0063 to 0.0105 GNOT and locks 0.40 to 0.47 GNOT of storage deposit. The deposit stays with the commit. An everyday withdrawal from the vault, a request and then its release, uses 16.4 million gas and no one-time key. A transaction pays the gas fee it offers: the app offers about 0.019 GNOT, for 16 million gas. With 64 keys, a Bind, Rotate or Authorize transaction carries two proofs of 16,576 bytes each.
 
@@ -263,7 +266,7 @@ Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-usi
 
 | Live on Onyx | Tested locally |
 | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
 
 ### Roadmap
 

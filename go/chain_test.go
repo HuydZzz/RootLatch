@@ -507,6 +507,23 @@ func stopPayload(nonce int, validUntil int64) string {
 	return fmt.Sprintf("stop nonce %d valid until %d", nonce, validUntil)
 }
 
+// handOverArgs returns the arguments of a call to HandOver of the admin seat
+// at admin, handing it to to, approved with leaf.
+func (h *holder) handOverArgs(admin string, leaf int, to crypto.Address, nonce int, validUntil int64) []string {
+	payload := handOverPayload(to, nonce, validUntil)
+	a, b := h.kit.Sign(leaf, qrc.AuthorizeMessage(h.id, uint32(leaf), admin, []byte(payload)))
+	return []string{
+		to.String(), strconv.Itoa(nonce), strconv.FormatInt(validUntil, 10), strconv.Itoa(leaf),
+		b64(a), b64(b),
+	}
+}
+
+// handOverPayload is what the admin seat's HandOverPayload returns: the line
+// a one-time key signs to approve a hand-over.
+func handOverPayload(to crypto.Address, nonce int, validUntil int64) string {
+	return fmt.Sprintf("hand over to %s nonce %d valid until %d", to.String(), nonce, validUntil)
+}
+
 func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
 
 func hexSHA256(b []byte) string {
@@ -942,6 +959,92 @@ func TestVaultV2OnChain(t *testing.T) {
 	}
 	if got := c.balance(vaultAddress); got != vaultBefore+3_000_000 {
 		t.Fatalf("the vault holds %d ugnot, want %d", got, vaultBefore+3_000_000)
+	}
+
+	printCosts(t, c.costs)
+}
+
+// TestAdminOnChain runs the example admin seat on a gno.land node: the
+// account that deploys it holds the seat, its usual key sets the notice, and
+// only a one-time key of its commit hands the seat over, in a transaction any
+// wallet can send. It prints what every step cost.
+func TestAdminOnChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts a node")
+	}
+	c := newTestChain(t)
+	c.registry = c.deploy("Deploy", "deployer", false)
+	admin := c.paths["qrcadmin"]
+	owner := c.holder("deployer", 0, qrc.MinHeight)
+	alice := c.holder("alice", 0, qrc.MinHeight)
+
+	// Deploying the realm seats the account that sent it, whose usual key
+	// does the everyday part.
+	if got := c.evalAt(admin, "Admin()"); !strings.Contains(got, owner.account.String()) {
+		t.Fatalf("Admin() = %s, want %s", got, owner.account)
+	}
+	c.mustCallAt(admin, "Admin: set the notice with the usual key", "deployer", "SetNotice", "Open from 9 to 5, UTC.")
+	if !c.emitted("NoticeSet", map[string]string{"admin": owner.account.String(), "notice": "Open from 9 to 5, UTC."}) {
+		t.Fatalf("no NoticeSet event among %v", c.events)
+	}
+	c.mustFailAt(admin, "only the admin can set the notice", "alice", "SetNotice", "mine now")
+
+	// The seat moves only between accounts that hold a commit.
+	validUntil := time.Now().Add(time.Hour).Unix()
+	handOver := owner.handOverArgs(admin, 0, alice.account, 0, validUntil)
+	c.mustFailAt(admin, "the new admin has no commit in the registry", "relayer", "HandOver", handOver...)
+	rootSHA256, rootKeccak256 := alice.roots()
+	c.mustCall("", "alice", "Register", rootSHA256, rootKeccak256, "6")
+	c.mustFailAt(admin, "the admin has no commit in the registry", "relayer", "HandOver", handOver...)
+	rootSHA256, rootKeccak256 = owner.roots()
+	c.mustCall("", "deployer", "Register", rootSHA256, rootKeccak256, "6")
+
+	// Whoever sees the approval cannot change a word of it, and an approval
+	// signed for another realm is no hand-over here.
+	tampered := append([]string(nil), handOver...)
+	tampered[2] = strconv.FormatInt(validUntil+1, 10)
+	c.mustFailAt(admin, "sha256 proof rejected", "relayer", "HandOver", tampered...)
+	elsewhere := owner.handOverArgs(c.paths["qrcvault2"], 0, alice.account, 0, validUntil)
+	c.mustFailAt(admin, "sha256 proof rejected", "relayer", "HandOver", elsewhere...)
+
+	// The owner hands the seat over from a wallet that has nothing to do with
+	// the account.
+	c.mustCallAt(admin, "Admin: hand over with a one-time key", "relayer", "HandOver", handOver...)
+	handedOver := map[string]string{"from": owner.account.String(), "to": alice.account.String(), "nonce": "0", "leaf": "0"}
+	if !c.emitted("HandedOver", handedOver) {
+		t.Fatalf("no HandedOver event with %v among %v", handedOver, c.events)
+	}
+	authorized := map[string]string{
+		"account":       owner.account.String(),
+		"leaf":          "0",
+		"app":           admin,
+		"payloadSHA256": hexSHA256([]byte(handOverPayload(alice.account, 0, validUntil))),
+	}
+	if !c.emitted("Authorized", authorized) {
+		t.Fatalf("no Authorized event with %v among %v", authorized, c.events)
+	}
+	if got := c.evalAt(admin, "Admin()"); !strings.Contains(got, alice.account.String()) {
+		t.Fatalf("Admin() = %s after the hand-over, want %s", got, alice.account)
+	}
+
+	// The usual key of the old admin has no say any more, and the same
+	// approval does not go through twice.
+	c.mustFailAt(admin, "only the admin can set the notice", "deployer", "SetNotice", "still mine")
+	c.mustCallAt(admin, "", "alice", "SetNotice", "Alice holds the seat.")
+	c.mustFailAt(admin, "this account holds the seat already", "relayer", "HandOver", handOver...)
+	page, _, err := c.client("auditor").Render(admin, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"| Admin | [" + alice.account.String() + "](",
+		"| One-time keys left | 64 |",
+		"| Nonce of the next hand-over | 1 |",
+		"    Alice holds the seat.\n",
+	} {
+		if !strings.Contains(page, want) {
+			t.Fatalf("the page lacks %q:\n%s", want, page)
+		}
 	}
 
 	printCosts(t, c.costs)
