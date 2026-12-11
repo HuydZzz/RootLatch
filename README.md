@@ -4,11 +4,11 @@
 
 Built on [Gno.land](https://gno.land)
 
-RootLatch gives a Gno.land account a second key made only of hashes: 64 Lamport one-time keys, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. A realm that holds funds can require that key before the funds leave, or hold every withdrawal the wallet key asks for long enough for the second key to stop it. Either way, a thief who holds only the wallet key cannot take those funds before the owner can step in, whether the key leaked through phishing, malware or a copied seed phrase, or its curve is broken one day by a quantum computer or an attack found with AI.
+If your wallet key leaks through phishing, malware or a copied seed phrase, the GNOT you keep in the RootLatch vault cannot simply be taken. A withdrawal the wallet key asks for waits for the period you chose, and a second key, made from 24 words you keep apart from your seed phrase, can stop it from any wallet or take the GNOT out at once. In the demo, a request for all 5 GNOT, signed with the wallet key alone, was stopped with the second key 59 seconds later. Every transaction is linked below.
 
-RootLatch leaves the wallet key as it is and only adds the second key beside it, as the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md) ask of new quantum-proof key systems, and an approval made with that key costs about 17 million gas to check.
+RootLatch is built from two parts of the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md). The second key is the Quantum Recovery Commit from the advisory quantum roadmap: 64 Lamport one-time keys per account, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. The LAWS describe that commit as a way to register new public keys, such as quantum-proof ones, after "D-day". RootLatch can already bind one to an account, for the day the chain can use it. The vault is a safety wrapper of the kind the LAWS describe: its waiting period leaves room for a circuit breaker, and the one-time keys are that breaker. The wallet key stays as it is, with the second key beside it, as the LAWS ask of new quantum-proof key systems. Any realm can require the second key with one call, and checking an approval costs about 17 million gas.
 
-The same keys can also bind a new public key of any type to the account, for the day the chain can use one.
+Setting it up takes 24 words and one transaction: the app turns the words into the one-time keys on your device, and only the two roots go on chain. Withdrawals that wait out the period spend no one-time key, and when the keys run low, the same words rotate to 64 fresh ones in one transaction.
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
