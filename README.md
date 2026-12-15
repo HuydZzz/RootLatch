@@ -4,7 +4,7 @@
 
 Built on [Gno.land](https://gno.land)
 
-If your wallet key leaks through phishing, malware or a copied seed phrase, the GNOT you keep in the RootLatch vault cannot simply be taken. A withdrawal the wallet key asks for waits for the period you chose, and a second key, made from 24 words you keep apart from your seed phrase, can stop it from any wallet or take the GNOT out at once. In the demo, a request for all 5 GNOT, signed with the wallet key alone, was stopped with the second key 59 seconds later. Every transaction is linked below.
+If your wallet key leaks through phishing, malware or a copied seed phrase, the GNOT you keep in the RootLatch vault cannot simply be taken. A withdrawal the wallet key asks for waits for the period you chose, and a second key, made from 24 words you keep apart from your seed phrase, can stop it from any wallet or take the GNOT out at once. In the demo, a request for all 5 GNOT, signed with the wallet key alone, was stopped with the second key 59 seconds later. RootLatch is live on Gno.land mainnet, where an account of ours has been through the same steps. The transactions of both are linked below.
 
 RootLatch is built from two parts of the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md). The second key is the Quantum Recovery Commit from the advisory quantum roadmap: 64 Lamport one-time keys per account, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. The LAWS describe that commit as a way to register new public keys, such as quantum-proof ones, after "D-day". RootLatch can already bind one to an account, for the day the chain can use it. The vault is a safety wrapper of the kind the LAWS describe: its waiting period leaves room for a circuit breaker, and the one-time keys are that breaker. The wallet key stays as it is, with the second key beside it, as the LAWS ask of new quantum-proof key systems. Any realm can require the second key with one call, and checking an approval costs about 17 million gas.
 
@@ -12,9 +12,9 @@ Setting it up takes 24 words and one transaction: the app turns the words into t
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
-The app runs at [rootlatch.xyz](https://rootlatch.xyz), on the Gno.land testnet, and the [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
+The app at [rootlatch.xyz](https://rootlatch.xyz) runs on the Gno.land testnet, where GNOT is free, and the [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
 
-[Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Deployed on the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
+[Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Live on mainnet](#live-on-gnoland-mainnet) · [On the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
 
 ## Why
 
@@ -95,9 +95,36 @@ No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy
 6. **Stop it.** Stop the withdrawal with the 24 words, from this wallet or another one. Or, before asking for the withdrawal, make a stop ticket from the vault page and load it on the stop ticket page in another browser, with another wallet: with alerts on, that page rings when the withdrawal is asked for, and its wallet stops it without the words. A stop is for good: after it, only the 24 words take GNOT out of this vault.
 7. **Renew keys** and **Recover** also start from the 24 words, and any wallet can pay for them. Renew replaces the one-time keys with fresh ones; Recover binds a new key that the registry records for the account.
 
+## Live on Gno.land mainnet
+
+These packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`.
+
+| Package | Path | Live since block |
+| --- | --- | --- |
+| Proof check | [`gno.land/p/nym-rootlatch001/qrc/v1`](https://gno.land/p/nym-rootlatch001/qrc/v1) | [2,291,397](https://gnoscan.io/transactions/details?txhash=nNLNdY3XZsQziGZqIcdL3DrtoqQQHRwsJIbPeJo9N4g%3D&chainId=gnoland-1) |
+| Reference signer | [`gno.land/p/nym-rootlatch001/qrcsigner/v1`](https://gno.land/p/nym-rootlatch001/qrcsigner/v1) | [2,294,441](https://gnoscan.io/transactions/details?txhash=bVHJRmnWV42qpyzG9NHv3VLfkuLB5oTRrxZig%2B7HlmU%3D&chainId=gnoland-1) |
+| Registry | [`gno.land/r/nym-rootlatch001/qrcregistry/v1`](https://gno.land/r/nym-rootlatch001/qrcregistry/v1) | [2,294,442](https://gnoscan.io/transactions/details?txhash=ap4ZkaVcV5daBIwomu1844O2cVSXDFOM2wO6r3%2FWe9o%3D&chainId=gnoland-1) |
+| Example vault | [`gno.land/r/nym-rootlatch001/qrcvault/v2`](https://gno.land/r/nym-rootlatch001/qrcvault/v2) | [2,295,490](https://gnoscan.io/transactions/details?txhash=sbkpuojmjI0mkvSbFUP%2BflrhVxquXHjZmTi%2F0GP1M4E%3D&chainId=gnoland-1) |
+| Example admin seat | [`gno.land/r/nym-rootlatch001/qrcadmin/v1`](https://gno.land/r/nym-rootlatch001/qrcadmin/v1) | [2,295,489](https://gnoscan.io/transactions/details?txhash=68tNCDP7FRkhnRxkzoQBkZmU4OVteDalh3jHBZ2h3X0%3D&chainId=gnoland-1) |
+
+The realms write their own pages on gnoweb. The [registry's home page](https://gno.land/r/nym-rootlatch001/qrcregistry/v1) lists the latest registrations, the [vault's](https://gno.land/r/nym-rootlatch001/qrcvault/v2) shows what it holds in all, and `:<address>` after either path shows one account.
+
+On 15 December 2026 the project's sample account went through the steps of the demo on mainnet, with the app and the Adena wallet:
+
+| Step | Block | Gas used |
+| --- | --- | --- |
+| Register, 64 keys | [2,296,015](https://gnoscan.io/transactions/details?txhash=YXO70o6tYCO2kfkbGslr5h%2FcBxKHSqNRXXaYd0%2BuUvc%3D&chainId=gnoland-1) | 6,278,775 |
+| Vault: deposit 1 GNOT, with a waiting period of one hour | [2,296,059](https://gnoscan.io/transactions/details?txhash=iZMllGOCBV4VU08cluxirin1jePSe42BxG8MpdavAsA%3D&chainId=gnoland-1) | 11,356,733 |
+| Vault: a request for the whole 1 GNOT, signed with the wallet key alone | [2,296,064](https://gnoscan.io/transactions/details?txhash=dRPSzDnbWNw%2FPDSNhoWoZOO0GgAj0iUbtKwzDqeGkrU%3D&chainId=gnoland-1) | 11,457,506 |
+| Vault: a stop approved with a one-time key, 28 seconds later | [2,296,072](https://gnoscan.io/transactions/details?txhash=8flovc06jT%2BlogoyTMQcs%2FxA8yUbejE3FshbcMbFO94%3D&chainId=gnoland-1) | 23,264,539 |
+| Vault: 0.5 GNOT paid out at once, approved with a one-time key | [2,296,142](https://gnoscan.io/transactions/details?txhash=EC8O7k7a4bZ7YasrZn7PcoP2kZ1bj3e4eDXGWSiR%2Fls%3D&chainId=gnoland-1) | 30,187,251 |
+| Bind an ML-DSA-65 key | [2,296,158](https://gnoscan.io/transactions/details?txhash=2ugsT2IWM%2B9jcomef6WBFZg3ePdXnZfdVZKVS%2FO9iXU%3D&chainId=gnoland-1) | 16,351,861 |
+
+[Its page in the registry](https://gno.land/r/nym-rootlatch001/qrcregistry/v1:g1r6rk0vdetxudszfmlywm80gvv7hc28cmlutmzf) shows 3 of its 64 one-time keys used and the ML-DSA-65 key on record, and [its page in the vault](https://gno.land/r/nym-rootlatch001/qrcvault/v2:g1r6rk0vdetxudszfmlywm80gvv7hc28cmlutmzf) shows 0.5 GNOT held and the wallet key stopped.
+
 ## Deployed on the Gno.land testnet
 
-RootLatch runs on Onyx (`onyx-1`), the Gno.land testnet.
+RootLatch also runs on Onyx (`onyx-1`), the Gno.land testnet, which the app at rootlatch.xyz and the demo video use.
 
 | Package | Path | Published at block |
 | --- | --- | --- |
@@ -106,8 +133,6 @@ RootLatch runs on Onyx (`onyx-1`), the Gno.land testnet.
 | Registry | [`gno.land/r/nym-rootlatch001/qrcregistry/v1`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcregistry/v1) | [1,650,652](https://gnoscan.io/transactions/details?txhash=5sU60kOSIfD1mHOrdqLZAlgFt150UYtYOsJ5LdMoGG8%3D&chainId=onyx-1) |
 | Example vault, first version | [`gno.land/r/nym-rootlatch001/qrcvault/v1`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v1) | [1,666,397](https://gnoscan.io/transactions/details?txhash=yu7noNjHKkw5qogxIcqlSZH5oyO5mHAhCc2CSnoeANQ%3D&chainId=onyx-1) |
 | Example vault | [`gno.land/r/nym-rootlatch001/qrcvault/v2`](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2) | [1,684,394](https://gnoscan.io/transactions/details?txhash=qLtP9Mcl9WyzJwi6WTW8GZ9KHACFoq9blrIqqXKPbX0%3D&chainId=onyx-1) |
-
-The registry writes its own pages on gnoweb: its home page lists the latest registrations, and `/r/nym-rootlatch001/qrcregistry/v1:<address>` shows one account. Each vault does the same: its home page shows what it holds in all, and `:<address>` after its path shows what it holds for one account.
 
 On 6 December 2026 an account was protected, recovered and renewed on Onyx with the app and the Adena wallet, and then used the first version of the vault:
 
@@ -142,7 +167,7 @@ On 8 December 2026, for the opening of the demo video, the account of 6 December
 
 ## Tested
 
-Each layer has its own tests, and the protocol has run on Onyx with a real wallet.
+Each layer has its own tests, and the protocol has run on mainnet and on Onyx with a real wallet.
 
 | Layer | What the tests check |
 | --- | --- |
@@ -152,9 +177,10 @@ Each layer has its own tests, and the protocol has run on Onyx with a real walle
 | **The library**<br>65 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, approvals checked against the commit as it stands, and the journal of spent keys. |
 | **The app, in Chrome**<br>9 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), the stop ticket (made with the 24 words, then loaded by another wallet, which is alerted to a withdrawal and stops it), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network, a declined transaction, and ticket files that are not tickets, are for another network or were altered. |
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
-| **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables above. |
+| **Mainnet, with Adena**<br>6 transactions | Register, Bind, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the table under [Live on Gno.land mainnet](#live-on-gnoland-mainnet). |
+| **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables under [Deployed on the Gno.land testnet](#deployed-on-the-gnoland-testnet). |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 11 December 2026, and the Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the mainnet and Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 11 December 2026, and the mainnet and Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
 
 ## Require the second key in your realm
 
@@ -246,7 +272,7 @@ Measured with real transactions on an in-memory gno.land node, gno v1.8.1 (`go t
 
 Where a row gives a range, the lower figure is for the first account and the higher one the most measured while 64 accounts registered and used the first vault one after another: the registry and the vaults keep accounts in trees that grow deeper as they fill. The rows of the vault and of the admin seat without a range were measured for one account.
 
-At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byte, registering 64 keys burns gas worth 0.0063 to 0.0105 GNOT and locks 0.40 to 0.47 GNOT of storage deposit. The deposit stays with the commit. An everyday withdrawal from the vault, a request and then its release, uses 16.4 million gas and no one-time key. A transaction pays the gas fee it offers: the app offers about 0.019 GNOT, for 16 million gas. With 64 keys, a Bind, Rotate or Authorize transaction carries two proofs of 16,576 bytes each.
+At the prices mainnet and Onyx use, 1 ugnot for 1,000 gas and 100 ugnot for each stored byte, registering 64 keys burns gas worth 0.0063 to 0.0105 GNOT and locks 0.40 to 0.47 GNOT of storage deposit. The deposit stays with the commit. An everyday withdrawal from the vault, a request and then its release, uses 16.4 million gas and no one-time key. A transaction pays the gas fee it offers: the app offers about 0.019 GNOT, for 16 million gas. With 64 keys, a Bind, Rotate or Authorize transaction carries two proofs of 16,576 bytes each.
 
 ## Good to know
 
@@ -259,20 +285,21 @@ At the prices Onyx uses, 1 ugnot for 1,000 gas and 100 ugnot for each stored byt
 - **Alerts need the page open.** The stop ticket page watches the vault only while it is open, and browsers slow down a page left in the background, so an alert there can come late. After the page loads, the browser keeps it silent until someone clicks or taps on it, and the page says so.
 - **Renew before the keys run out.** The app registers 64 one-time keys and keeps the last one for a renewal. The registry takes up to 65,536.
 - **Keep the words safe.** They cannot be replaced, since an account registers only once. Without them, the wallet key still withdraws from the vault once the waiting period is over, unless the words stopped it first.
+- **On mainnet, start with a small amount.** Nobody can change the contracts there, and an independent audit is next on the roadmap.
 
 Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-using-the-keys-safely), in the specification.
 
 ## Status and roadmap
 
-| Live on Onyx | Tested locally |
-| --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
+| Live on mainnet | Live on Onyx | Tested locally |
+| --- | --- | --- |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, the example vault and the example admin seat.<br>The pages of the registry, the vault and the admin seat on gnoweb.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
 
 ### Roadmap
 
 One leaked key should not be enough, wherever people keep funds that matter. The way there, in this order:
 
-1. **Gno.land.** An independent audit of the contracts. The library on npm, with a guide for realms that want to require the second key. Signing with the 24 words on a device that stays offline. Alerts that reach the owner when no page is open. Then the registry and the vault on Gno.land mainnet, once GNOT moves freely there.
+1. **Gno.land.** The registry and the vault are live on mainnet. Next, an independent audit of the contracts. The library on npm, with a guide for realms that want to require the second key. Signing with the 24 words on a device that stays offline. Alerts that reach the owner when no page is open.
 2. **Cosmos.** A registry and a vault for chains built with the Cosmos SDK, from the same specification and test vectors, so their accounts can hold a second key of the same kind.
 3. **Other chains.** Registries on other chains that can hash with SHA-256 and Keccak-256, such as EVM chains, again from the same specification and test vectors.
 
