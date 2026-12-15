@@ -4,15 +4,19 @@
 
 Built on [Gno.land](https://gno.land)
 
-If your wallet key leaks through phishing, malware or a copied seed phrase, the GNOT you keep in the RootLatch vault cannot simply be taken. A withdrawal the wallet key asks for waits for the period you chose, and a second key, made from 24 words you keep apart from your seed phrase, can stop it from any wallet or take the GNOT out at once. In the demo, a request for all 5 GNOT, signed with the wallet key alone, was stopped with the second key 59 seconds later. RootLatch is live on Gno.land mainnet, where an account of ours has been through the same steps. The transactions of both are linked below.
+If your wallet key leaks through phishing, malware or a copied seed phrase, the GNOT you keep in the [RootLatch vault](https://gno.land/r/nym-rootlatch001/qrcvault/v2) cannot simply be taken. A withdrawal the wallet key asks for waits for the period you chose, and a second key, made from 24 words you keep apart from your seed phrase, can stop it from any wallet or take the GNOT out at once. On Gno.land mainnet, a request for all that our sample account kept in the vault, signed with the wallet key alone, was stopped with the second key 28 seconds later. The [transactions](#live-on-gnoland-mainnet) are below.
 
-RootLatch is built from two parts of the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md). The second key is the Quantum Recovery Commit from the advisory quantum roadmap: 64 Lamport one-time keys per account, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. The LAWS describe that commit as a way to register new public keys, such as quantum-proof ones, after "D-day". RootLatch can already bind one to an account, for the day the chain can use it. The vault is a safety wrapper of the kind the LAWS describe: its waiting period leaves room for a circuit breaker, and the one-time keys are that breaker. The wallet key stays as it is, with the second key beside it, as the LAWS ask of new quantum-proof key systems. Any realm can require the second key with one call, and checking an approval costs about 17 million gas.
+[![A round of Rob this vault: the stolen wallet key is refused at every turn, then the owner's 24 words move the 5 GNOT to safety.](docs/images/robbery.webp)](https://rootlatch.xyz/rob/)
+
+**[Rob this vault](https://rootlatch.xyz/rob/)** to see it for yourself, with no wallet. The page hands you the owner's wallet key and runs a whole Gno.land chain in your browser, with the contracts from mainnet, so every answer you get is the contracts' own. [How it is built](practice/).
+
+RootLatch is built from two parts of the gno.land [LAWS](https://github.com/gnolang/gno/blob/master/docs/LAWS.md). The second key is the Quantum Recovery Commit from the advisory quantum roadmap: 64 Lamport one-time keys per account, committed on chain as two Merkle roots, one over SHA-256 and one over Keccak-256. The LAWS describe that commit as a way to register new public keys, such as quantum-proof ones, after "D-day". RootLatch can already bind one to an account, for the day the chain can use it. The vault is a safety wrapper of the kind the LAWS describe: its waiting period leaves room for a circuit breaker, and the one-time keys are that breaker. The wallet key stays as it is, with the second key beside it, as the LAWS ask of new quantum-proof key systems. Any realm can require the second key with [one call](#require-the-second-key-in-your-realm). On mainnet the vault does, and so does an [admin seat](https://gno.land/r/nym-rootlatch001/qrcadmin/v1) that a stolen wallet key cannot hand over. Checking an approval costs about 17 million gas.
 
 Setting it up takes 24 words and one transaction: the app turns the words into the one-time keys on your device, and only the two roots go on chain. Withdrawals that wait out the period spend no one-time key, and when the keys run low, the same words rotate to 64 fresh ones in one transaction.
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
-The app runs on Gno.land mainnet at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz), and on the testnet, where GNOT is free, at [rootlatch.xyz](https://rootlatch.xyz). The [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
+The app runs on Gno.land mainnet at [rootlatch.xyz](https://rootlatch.xyz), and on the testnet, where GNOT is free, at [testnet.rootlatch.xyz](https://testnet.rootlatch.xyz). The [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
 
 [Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Live on mainnet](#live-on-gnoland-mainnet) · [On the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
 
@@ -81,15 +85,17 @@ The full specification, with byte layouts and the key derivation, is in [docs/PR
 
 ## Try it
 
-The app needs a browser with the [Adena](https://www.adena.app/) wallet extension. The steps below use the testnet, where GNOT is free. On mainnet they are the same, at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz), with GNOT of your own.
+**Without a wallet.** [Rob this vault](https://rootlatch.xyz/rob/) runs in any recent browser, on a phone too. You hold the owner's wallet key: ask for the GNOT, forge the owner's signature, register keys of your own, cut the wait, replay a signature the owner has used. Then be the owner, whose 24 words stop the wallet key and move the GNOT out. Underneath is the application of a gno.land v1.9.0 node, compiled to WebAssembly, with the registry and the vault published under their mainnet paths. While you play, the page asks mainnet for the same files, and which release of gno it runs, and compares them. The source is in [`practice/`](practice/), with a list of what differs from mainnet.
 
-No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the account from the demo video as the registry holds it: 3 of its 64 one-time keys used and an ML-DSA-65 key bound. Its [vault page](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2:g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the wallet key stopped.
+[Look up](https://rootlatch.xyz/lookup/?address=g1r6rk0vdetxudszfmlywm80gvv7hc28cmlutmzf) shows our sample account as the registry on mainnet holds it: 3 of its 64 one-time keys used and an ML-DSA-65 key bound. Its [vault page](https://gno.land/r/nym-rootlatch001/qrcvault/v2:g1r6rk0vdetxudszfmlywm80gvv7hc28cmlutmzf) shows 0.5 GNOT held and the wallet key stopped.
+
+**With a wallet.** The app needs a browser with the [Adena](https://www.adena.app/) wallet extension. The steps below use the testnet, where GNOT is free. On mainnet they are the same, at [rootlatch.xyz](https://rootlatch.xyz), with GNOT of your own.
 
 ![The app: protect an account with 24 words, a withdrawal from the vault waiting, and the 24 words stopping it, paid for by another wallet.](docs/images/app.png)
 
 1. Install Adena, and create an account in it or use one you have.
 2. Get test GNOT for that account at [faucet.gno.land](https://faucet.gno.land). Protecting an account takes about 0.5 GNOT, most of it a storage deposit that stays with the commit.
-3. Open [rootlatch.xyz](https://rootlatch.xyz) and connect Adena. The app asks Adena to switch to the testnet, and to add it first if it is missing.
+3. Open [testnet.rootlatch.xyz](https://testnet.rootlatch.xyz) and connect Adena. The app asks Adena to switch to the testnet, and to add it first if it is missing.
 4. **Protect my account.** Write the 24 words down, check a few of them, then approve the transaction in Adena.
 5. **Vault.** Deposit a little GNOT and choose a waiting period; for a first try, 2 minutes. Ask for a withdrawal with the wallet: the vault page shows when it can be paid.
 6. **Stop it.** Stop the withdrawal with the 24 words, from this wallet or another one. Or, before asking for the withdrawal, make a stop ticket from the vault page and load it on the stop ticket page in another browser, with another wallet: with alerts on, that page rings when the withdrawal is asked for, and its wallet stops it without the words. A stop is for good: after it, only the 24 words take GNOT out of this vault.
@@ -97,7 +103,7 @@ No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy
 
 ## Live on Gno.land mainnet
 
-All six packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`. The app for mainnet is at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz).
+All six packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`. The app for mainnet is at [rootlatch.xyz](https://rootlatch.xyz).
 
 | Package | Path | Live since block |
 | --- | --- | --- |
@@ -125,7 +131,7 @@ On 15 December 2026 the project's sample account went through the steps of the d
 
 ## Deployed on the Gno.land testnet
 
-RootLatch also runs on Onyx (`onyx-1`), the Gno.land testnet, which the app at rootlatch.xyz and the demo video use.
+RootLatch also runs on Onyx (`onyx-1`), the Gno.land testnet, which the app at testnet.rootlatch.xyz and the demo video use.
 
 | Package | Path | Published at block |
 | --- | --- | --- |
@@ -177,6 +183,7 @@ Each layer has its own tests, and the protocol has run on mainnet and on Onyx wi
 | **A gno.land node, in memory**<br>9 tests | Register, Bind, Rotate, Authorize, both vaults and the admin seat as real transactions, with what each step costs, 64 accounts one after another, the test vectors, and that the Go packages match the Gno packages as they stand. |
 | **The library**<br>65 tests | The 24 words against the BIP-39 test vectors, the ML-DSA-65 key, addresses, registry reads, requests built with exactly the proofs of the test vectors, approvals checked against the commit as it stands, and the journal of spent keys. |
 | **The app, in Chrome**<br>9 walkthroughs | Protect, Recover, Renew keys, the vault (a deposit, a longer waiting period, a withdrawal that waits, a stop sent by another wallet, a withdrawal with the 24 words, and the first vault), the stop ticket (made with the 24 words, then loaded by another wallet, which is alerted to a withdrawal and stops it), My account, Look up and the landing page, against a local chain with a stand-in for the wallet; also no wallet, the wrong network, a declined transaction, and ticket files that are not tickets, are for another network or were altered. |
+| **Rob this vault**<br>1 walkthrough and 2 tests | In Chrome and in WebKit, Safari's engine: each trick of the thief, refused by the contracts; the owner's stop and withdrawal; a robbery nobody stops; the comparison with mainnet, which must notice a single changed file; a phone; and what the page offers where the chain cannot run. The tests in Go play the same moves on the chain itself, and every push builds the file the page runs again and compares it byte for byte. |
 | **The publishing page**<br>26 tests | The order packages are published in, what the chain would refuse, the transactions Adena is asked to sign, and that each package published is the same source as on disk. |
 | **Mainnet, with Adena**<br>6 transactions | Register, Bind, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the table under [Live on Gno.land mainnet](#live-on-gnoland-mainnet). |
 | **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables under [Deployed on the Gno.land testnet](#deployed-on-the-gnoland-testnet). |
@@ -213,8 +220,9 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 | `contracts/` | The six Gno packages and their tests: `qrc` checks proofs and lays out the signed messages, `qrcsigner` derives keys and signs (off chain), `qrcregistry` is the registry realm, `qrcvault2` and `qrcvault` are the two versions of the example vault built on Authorize, and `qrcadmin` is an example admin seat that only a one-time key hands over. |
 | `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize, both vaults and the admin seat as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; `brokenproofs`, which feeds the proof check broken requests by the thousand and fuzzes it; and `devchain`, a local chain for trying the app. |
 | `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
-| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
-| `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against the live network it was built for. |
+| `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. And Rob this vault, which needs no wallet. |
+| `practice/` | The chain behind Rob this vault: the application of a gno.land node, driven block by block with no network around it, its tests, and the build that turns it into WebAssembly. |
+| `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, a full round of Rob this vault, and a read-only check of the app against the live network it was built for. |
 | `publish/` | A page served on the local machine that publishes the contracts with Adena. |
 | `vectors/` | `v1.json`, the test vectors another implementation can check itself against. |
 | `docs/` | `PROTOCOL.md`, the Quantum Recovery Commit v1 specification, and in `images/` the pictures of this page. |
@@ -223,7 +231,7 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 
 Requirements: Go 1.25.9 or later, Node 22.18 or later (23.6 or later on the 23 line), the `gno` command of gno v1.9.0, and Chrome for the browser tests.
 
-The Go module fetches gno v1.9.0 by itself. For the `gno` command, check out github.com/gnolang/gno at tag `v1.9.0` and run `make install.gno` there: the command it installs knows where that checkout is.
+The Go modules fetch gno v1.9.0 by themselves. For the `gno` command, check out github.com/gnolang/gno at tag `v1.9.0` and run `make install.gno` there: the command it installs knows where that checkout is.
 
 From the repository root:
 
@@ -236,6 +244,9 @@ From the repository root:
 
 # the fuzzer, for a minute
 (cd go && go test -run '^$' -fuzz '^FuzzVerify$' -fuzztime 1m ./brokenproofs)
+
+# the chain of Rob this vault, then the file the page runs, built again and compared
+(cd practice && go test ./... && node build.mjs --check)
 
 # the library
 (cd sdk && npm ci && npm test)
@@ -297,7 +308,7 @@ Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-usi
 
 | Live on mainnet | Live on Onyx | Tested locally |
 | --- | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, both versions of the example vault and the example admin seat.<br>The pages of the registry, the vaults and the admin seat on gnoweb.<br>The web app at mainnet.rootlatch.xyz.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, both versions of the example vault and the example admin seat.<br>The pages of the registry, the vaults and the admin seat on gnoweb.<br>The web app at rootlatch.xyz, with Rob this vault.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at testnet.rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
 
 ### Roadmap
 
@@ -309,7 +320,7 @@ One leaked key should not be enough, wherever people keep funds that matter. The
 
 ## License
 
-The Gno packages in `contracts/` are published on Gno.land networks and licensed under the GNO Network General Public License, version 6 or later, with its Strong Attribution terms: see [contracts/LICENSE.md](contracts/LICENSE.md). The rest of the repository is licensed under the [Apache License 2.0](LICENSE).
+The Gno packages in `contracts/`, published on Gno.land networks, and the chain in `practice/`, which links gno, are licensed under the GNO Network General Public License, version 6 or later, with its Strong Attribution terms: see [contracts/LICENSE.md](contracts/LICENSE.md) and [practice/LICENSE.md](practice/LICENSE.md). The rest of the repository is licensed under the [Apache License 2.0](LICENSE).
 
 As those terms require, the web app (`web/`) and the publishing page (`publish/`), and any work based on them, may be deployed or operated only if the notice "Built on Gno.land", with an active link to https://gno.land, stays readily visible to their users. See [NOTICE](NOTICE).
 

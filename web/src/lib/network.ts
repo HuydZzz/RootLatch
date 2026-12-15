@@ -53,8 +53,8 @@ const TESTNET: Settings = {
   // The account of the demo video: 3 of its 64 one-time keys used, an
   // ML-DSA-65 key bound, and its vault stopped.
   demoAccount: "g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462",
-  site: "https://rootlatch.xyz",
-  other: { site: "https://mainnet.rootlatch.xyz", label: "Open it on mainnet" },
+  site: "https://testnet.rootlatch.xyz",
+  other: { site: "https://rootlatch.xyz", label: "Open it on mainnet" },
   mainnet: false,
 };
 
@@ -67,8 +67,8 @@ const MAINNET: Settings = {
   // The project's sample account, which went through the steps of the demo
   // on mainnet and still keeps 0.5 GNOT in the vault.
   demoAccount: "g1r6rk0vdetxudszfmlywm80gvv7hc28cmlutmzf",
-  site: "https://mainnet.rootlatch.xyz",
-  other: { site: "https://rootlatch.xyz", label: "Try it with free GNOT" },
+  site: "https://rootlatch.xyz",
+  other: { site: "https://testnet.rootlatch.xyz", label: "Try it with free GNOT" },
   mainnet: true,
 };
 

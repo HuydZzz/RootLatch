@@ -106,7 +106,7 @@ try {
       // The app on the other network, where the build names it.
       const other = page.getByRole("main").getByRole("link", { name: /^(Open it on mainnet|Try it with free GNOT)$/ });
       if ((await other.count()) > 0) {
-        check(/^https:\/\/(mainnet\.)?rootlatch\.xyz$/.test((await href(other)) ?? ""), "the link to the other network leads elsewhere");
+        check(/^https:\/\/(testnet\.)?rootlatch\.xyz$/.test((await href(other)) ?? ""), "the link to the other network leads elsewhere");
       }
       const project = page.getByRole("navigation", { name: "Project" });
       // The notice the license of Gno.land asks for, with its live link.
