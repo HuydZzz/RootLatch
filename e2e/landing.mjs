@@ -66,11 +66,9 @@ try {
     await page.waitForTimeout(200);
 
     if (width === 390) {
-      // A phone has no wallet to connect: its second button shows a protected account.
-      const second = page.getByRole("main").getByRole("link", { name: "See a protected account" });
-      check((await second.count()) === 1, "a phone should show one link to a protected account");
-      check(/^\/lookup\/\?address=g1/.test((await second.getAttribute("href")) ?? ""), "on a phone, See a protected account leads elsewhere");
-      check((await page.getByRole("link", { name: "Check an address" }).count()) === 0, "Check an address still shows on a phone");
+      // A phone has no wallet to connect: its second button needs none.
+      const second = page.getByRole("main").getByRole("link", { name: "Rob our vault" });
+      check(await second.isVisible(), "Rob our vault does not show on a phone");
       check(await page.getByRole("link", { name: "Built on Gno.land" }).isVisible(), "Built on Gno.land does not show on a phone");
     }
 
@@ -101,10 +99,7 @@ try {
       const protect = page.getByRole("link", { name: "Protect my account" });
       check((await protect.count()) === 2, "there should be two Protect my account links");
       for (const link of await protect.all()) check((await href(link)) === "/protect/", "a Protect link misses /protect/");
-      check(
-        (await href(page.getByRole("link", { name: "Check an address" }))) === "/lookup/",
-        "Check an address does not lead to /lookup/",
-      );
+      check((await href(page.getByRole("link", { name: "Rob our vault" }))) === "/rob/", "Rob our vault does not lead to /rob/");
       // Without a wallet: a protected account, looked up straight away.
       const demo = (await href(page.getByRole("link", { name: "See a protected account" }))) ?? "";
       check(/^\/lookup\/\?address=g1[02-9ac-hj-np-z]{38}$/.test(demo), "See a protected account does not lead to an account on /lookup/");

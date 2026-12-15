@@ -5,6 +5,7 @@ import {
   type Kit,
   QueryError,
   type QueryOptions,
+  type Registry,
   isAddress,
   prepareAuthorize,
   readString,
@@ -130,6 +131,13 @@ export function releaseCall(account: string): Call {
   return { pkgPath: network.vault2, func: "Release", args: [account] };
 }
 
+/** Where an approval is meant to go: a registry, and the vault next to it. */
+export interface Place {
+  registry: Registry;
+  /** Package path of the vault. */
+  vault: string;
+}
+
 /** What a one-time key approves. */
 interface ApprovalRequest {
   /** The account, as Lookup returned it just before. */
@@ -140,6 +148,8 @@ interface ApprovalRequest {
   nonce: number;
   /** Unix seconds. */
   validUntil: number;
+  /** The vault of this network unless given: the practice chain of /rob/ has one of its own. */
+  place?: Place;
 }
 
 export interface PreparedApproval {
@@ -151,17 +161,18 @@ export interface PreparedApproval {
 }
 
 function approve(request: ApprovalRequest, payload: string, func: string, args: (leaf: number, proofs: [string, string]) => string[]): PreparedApproval {
+  const place = request.place ?? { registry, vault: network.vault2 };
   const approval = prepareAuthorize({
-    registry,
+    registry: place.registry,
     record: request.record,
     kit: request.kit,
     journal: request.journal,
-    app: network.vault2,
+    app: place.vault,
     payload: utf8(payload),
   });
   const proofs: [string, string] = [toBase64(approval.proofs.sha256), toBase64(approval.proofs.keccak256)];
   return {
-    call: { pkgPath: network.vault2, func, args: args(approval.leaf, proofs) },
+    call: { pkgPath: place.vault, func, args: args(approval.leaf, proofs) },
     leaf: approval.leaf,
     landed: approval.reused && approval.landed,
   };

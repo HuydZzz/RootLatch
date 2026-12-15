@@ -163,11 +163,6 @@
   color: var(--color-text-accent);
 }
 
-/* What phones show in place of something else. */
-.heroButtons > .narrow {
-  display: none;
-}
-
 .heroNoteLink:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1589,11 +1584,6 @@
     flex-direction: column;
   }
 
-  .heroButtons > .narrow {
-    display: inline-flex;
-  }
-
-  .heroButtons > .broad,
   .heroNote.broad {
     display: none;
   }

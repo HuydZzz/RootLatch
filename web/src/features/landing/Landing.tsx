@@ -1,17 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, Fragment } from "react";
-import { Button, ButtonLink, TextLink } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { Icon, type IconName } from "@/components/icons";
-import { Logo } from "@/components/Logo";
 import { StatusChip } from "@/components/StatusChip";
 import { Summary } from "@/components/Summary";
 import { TxStatus } from "@/components/TxStatus";
-import { network, registryPageUrl } from "@/lib/network";
-import { attributionUrl, docsExternal, docsUrl, repositoryUrl } from "@/lib/site";
+import { network } from "@/lib/network";
 import { Faq, type FaqItem } from "./Faq";
 import { LandingMotion } from "./LandingMotion";
 import { LivePicture } from "./LivePicture";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
 import styles from "./landing.module.css";
 
 const HERO_TITLE = "Keep one leaked wallet key from moving the funds that matter.";
@@ -110,20 +110,7 @@ export function Landing() {
       <LandingMotion />
       <span className={`${styles.glow} ${styles.glowHero}`} aria-hidden="true" />
 
-      <header className={styles.header}>
-        <nav className={`${styles.nav} rim`} aria-label="Main">
-          <Link href="/" className={`${styles.brand} press`} aria-label="RootLatch, home">
-            <Logo />
-            <span className={styles.brandName}>RootLatch</span>
-          </Link>
-          <div className={styles.navLinks}>
-            <TextLink href={docsUrl} external={docsExternal}>
-              Docs
-            </TextLink>
-            <ButtonLink href="/account/">Open app</ButtonLink>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">
@@ -147,16 +134,9 @@ export function Landing() {
             <div className={styles.heroActions}>
               <div className={styles.heroButtons}>
                 <ButtonLink href="/protect/">Protect my account</ButtonLink>
-                <ButtonLink href="/lookup/" variant="secondary" className={styles.broad}>
-                  Check an address
-                </ButtonLink>
-                {/* Phones have no wallet to connect: what an account looks like comes second there. */}
-                <ButtonLink
-                  href={`/lookup/?address=${network.demoAccount}`}
-                  variant="secondary"
-                  className={styles.narrow}
-                >
-                  See a protected account
+                {/* Needs no wallet, so it works on a phone too. */}
+                <ButtonLink href="/rob/" variant="secondary">
+                  Rob our vault
                 </ButtonLink>
               </div>
               <p className={styles.heroNote}>
@@ -452,36 +432,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className={`${styles.card} ${styles.footer}`} data-glare>
-        <div className={styles.art} aria-hidden="true">
-          <span className={`${styles.glow} ${styles.footerTeal}`} />
-          <span className={`${styles.glow} ${styles.footerAmber}`} />
-          <Glare />
-        </div>
-        <div className={styles.footerTop}>
-          <div className={styles.footerNotes}>
-            <p>Runs on the {network.name}</p>
-            <p>An independent project, not affiliated with Gno.land.</p>
-          </div>
-          <nav className={styles.footerLinks} aria-label="Project">
-            <TextLink href={attributionUrl} external>
-              Built on Gno.land
-            </TextLink>
-            {repositoryUrl !== "" && (
-              <TextLink href={repositoryUrl} external>
-                GitHub
-              </TextLink>
-            )}
-            <TextLink href={registryPageUrl()} external>
-              Contract
-            </TextLink>
-          </nav>
-        </div>
-        <div className={styles.lockup} aria-hidden="true">
-          <Logo className={styles.lockupMark} height={194} />
-          <span className={styles.wordmark}>RootLatch</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

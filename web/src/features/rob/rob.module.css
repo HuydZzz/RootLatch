@@ -1,0 +1,1123 @@
+/*
+ * Rob this vault. The stage is the landing page's dark with its two lights:
+ * amber on the thief's side, teal on the owner's, and the one that is ahead
+ * shines brighter. Between them the vault, a ring of glass inside a dial of
+ * 120 ticks, one for each second of the wait.
+ *
+ * The type is the landing's, the panels are the app's glass. Mono type is
+ * kept for what the contracts say themselves.
+ */
+
+@property --from {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --to {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.page {
+  --thief: var(--color-status-warning);
+  --owner: var(--color-status-protected);
+}
+
+/* ---------- The two lights ---------- */
+
+.glowThief,
+.glowOwner {
+  transition: opacity 1200ms var(--ease-out);
+}
+
+.glowThief {
+  left: -460px;
+  top: 300px;
+  width: 980px;
+  height: 780px;
+  --glow: 74 46 25;
+  background: rgb(var(--glow));
+  filter: blur(90px);
+}
+
+.glowOwner {
+  right: -440px;
+  top: -260px;
+  width: 1120px;
+  height: 900px;
+  --glow: 32 56 67;
+  background: rgb(var(--glow));
+  filter: blur(90px);
+}
+
+.page[data-chapter="asked"] .glowOwner {
+  opacity: 0.55;
+}
+
+.page[data-chapter="over"] .glowOwner,
+.page[data-chapter="stolen"] .glowOwner {
+  opacity: 0.15;
+}
+
+.page[data-chapter="stopped"] .glowThief {
+  opacity: 0.3;
+}
+
+.page[data-chapter="saved"] .glowThief {
+  opacity: 0.1;
+}
+
+/* ---------- The story ---------- */
+
+.robbery {
+  --dial: clamp(340px, calc(100dvh - 420px), 480px);
+  padding-top: 56px;
+}
+
+.title {
+  font: var(--text-display-hero);
+  font-variation-settings: "opsz" 34;
+  letter-spacing: var(--text-display-hero-tracking);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 12px;
+  font: var(--text-body-large);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* ---------- The stage ---------- */
+
+.stage {
+  display: grid;
+  grid-template-columns: 368px minmax(0, 1fr) 368px;
+  align-items: start;
+  margin-top: 40px;
+}
+
+.side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 456px;
+  padding: 24px 24px 12px;
+  border: 1px solid var(--glass-card-edge);
+  border-radius: var(--radius-4xl);
+  background: var(--glass-card-fill);
+  box-shadow: var(--glass-card-drop);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+}
+
+.sideTitle {
+  font: var(--text-title-card);
+  letter-spacing: var(--text-title-card-tracking);
+  color: var(--color-text-primary);
+}
+
+.sideText {
+  margin-top: 4px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.main {
+  flex: none;
+  margin-top: 20px;
+}
+
+.main + .main {
+  margin-top: 12px;
+}
+
+/* ---------- The thief's tricks ---------- */
+
+.tricks {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trick + .trick {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.trick button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: var(--text-body-default);
+  text-align: left;
+  color: var(--color-text-primary);
+  transition: color 160ms var(--ease-out);
+}
+
+.trick button:disabled {
+  color: var(--color-text-tertiary);
+  cursor: not-allowed;
+}
+
+/* The mark of a trick: a way in, then what the vault said of it. */
+.marks {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-tertiary);
+}
+
+.marks svg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.25);
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    transform 250ms ease-in-out;
+}
+
+.trick:not([data-tried]) .marks svg:nth-child(1),
+.trick[data-tried="failed"] .marks svg:nth-child(2),
+.trick[data-tried="worked"] .marks svg:nth-child(3) {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.trick[data-tried="failed"] .marks {
+  color: var(--color-status-error);
+}
+
+.trick[data-tried="worked"] .marks {
+  color: var(--color-status-bound);
+}
+
+.trickAnswer {
+  display: none;
+}
+
+@media (hover: hover) {
+  .trick button:hover:not(:disabled) {
+    color: var(--color-text-accent);
+  }
+}
+
+/* ---------- The owner's keys, and what each side holds ---------- */
+
+.keys {
+  margin-top: 28px;
+}
+
+.keys > p {
+  margin-bottom: 12px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.purse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  margin-top: auto;
+  border-top: 1px solid var(--color-border-subtle);
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.purseAmount {
+  font: var(--text-label-button);
+  color: var(--color-text-primary);
+}
+
+.thief .purseAmount[data-full] {
+  color: var(--thief);
+}
+
+.owner .purseAmount[data-full] {
+  color: var(--owner);
+}
+
+/* ---------- The vault ---------- */
+
+.vault {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.dial {
+  position: relative;
+  container-type: inline-size;
+  width: min(var(--dial), 100%);
+  aspect-ratio: 1;
+}
+
+/* The glass, in the middle of the dial. The picture's ring is not in the
+   middle of the picture: its center lies at 49.3% by 49.3% of it. It dims by
+   its brightness: with less than full opacity, the picture would no longer
+   blend with what lies behind it. */
+.glass {
+  position: absolute;
+  inset: 0;
+}
+
+.glass .ring {
+  position: absolute;
+  left: -49.7%;
+  top: -16.5%;
+  width: 202.3%;
+  max-width: none;
+  height: auto;
+  mix-blend-mode: screen;
+  filter: brightness(0.4);
+  transition:
+    opacity 400ms var(--ease-out),
+    filter 900ms var(--ease-out);
+}
+
+.page[data-phase="ready"] .ring {
+  filter: brightness(1);
+}
+
+/* Nothing left to light it. */
+.page:is([data-chapter="saved"], [data-chapter="stolen"]) .ring {
+  filter: brightness(0.5);
+}
+
+/* The light in the ring, dimmed where words lie over it. */
+.hole {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(5, 6, 7, 0.86) 0, rgba(5, 6, 7, 0.6) 34%, rgba(5, 6, 7, 0) 70%);
+}
+
+.ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Each tick in the middle of its three degrees, so that none is cut. */
+  transform: rotate(-88.74deg);
+  color: rgba(255, 255, 255, 0.12);
+}
+
+.lit,
+.flash {
+  position: absolute;
+  inset: 0;
+}
+
+/* Only the ticks between --from and --to show, clockwise from the top. */
+.lit {
+  -webkit-mask: conic-gradient(
+    transparent calc(var(--from) * 360deg),
+    #000 0 calc(var(--to) * 360deg),
+    transparent 0
+  );
+  mask: conic-gradient(transparent calc(var(--from) * 360deg), #000 0 calc(var(--to) * 360deg), transparent 0);
+  transition:
+    --from 700ms var(--ease-out),
+    --to 700ms var(--ease-out);
+}
+
+.lit .ticks {
+  color: var(--color-accent-champagne);
+  transition: color 600ms var(--ease-out);
+}
+
+.dial[data-state="starting"] .lit {
+  transition: --to 8s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+/* A second is one tick: it goes out at once. */
+.dial[data-state="asked"] .lit {
+  transition: none;
+}
+
+.dial[data-state="asked"] .lit .ticks {
+  color: var(--thief);
+}
+
+.dial:is([data-state="stopped"], [data-state="saved"]) .lit .ticks {
+  color: var(--owner);
+}
+
+.flash {
+  opacity: 0;
+}
+
+.flash .ticks {
+  color: var(--color-status-error);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.amount,
+.clock {
+  font: 400 76px/76px var(--font-sans);
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.clock {
+  font-size: 60px;
+  line-height: 64px;
+  letter-spacing: -2px;
+}
+
+.unit {
+  font: var(--text-body-small);
+  color: var(--color-text-primary);
+}
+
+.loading {
+  width: 168px;
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+@container (max-width: 419px) {
+  .amount {
+    font-size: 56px;
+    line-height: 56px;
+    letter-spacing: -2px;
+  }
+
+  .clock {
+    font-size: 44px;
+    line-height: 48px;
+    letter-spacing: -1px;
+  }
+
+  .unit {
+    font: var(--text-label-small);
+  }
+
+  .loading {
+    width: 120px;
+    font: var(--text-body-small);
+  }
+}
+
+/* ---------- What the vault answers ---------- */
+
+.answer {
+  width: min(448px, 100%);
+  min-height: 84px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.answerIn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--text-label-default);
+  color: var(--color-status-bound);
+}
+
+.verdict > span {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.refused {
+  color: var(--color-status-error);
+}
+
+.kept {
+  color: var(--owner);
+}
+
+.ours {
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+.theirs {
+  font: var(--text-mono-default);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+.skip {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: var(--text-label-small);
+  color: var(--color-text-accent);
+}
+
+@media (hover: hover) {
+  .skip:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+.begin,
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(400px, 100%);
+  margin-top: 20px;
+  font: var(--text-body-small);
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.failed {
+  font: var(--text-body-default);
+  color: var(--color-text-primary);
+}
+
+.failed > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+}
+
+
+
+.bar {
+  display: none;
+}
+
+/* ---------- What the chain recorded ---------- */
+
+.blocks,
+.real {
+  margin-top: 120px;
+}
+
+.blocksHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.height {
+  font: var(--text-mono-large);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.height > span {
+  display: inline-block;
+  color: var(--color-text-primary);
+}
+
+.ledger {
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ledger > li {
+  display: grid;
+  grid-template-columns: 56px 176px 224px minmax(0, 1fr) 144px;
+  gap: 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font: var(--text-body-default);
+}
+
+.ledgerBlock,
+.ledgerCall,
+.ledgerAnswer code {
+  font: var(--text-mono-default);
+}
+
+.ledgerBlock,
+.ledgerCall,
+.ledgerGas {
+  color: var(--color-text-secondary);
+}
+
+.ledgerKey[data-side="thief"] {
+  color: var(--thief);
+}
+
+.ledgerKey[data-side="owner"] {
+  color: var(--owner);
+}
+
+.ledgerAnswer {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.ledgerAnswer .verdict {
+  flex: none;
+  width: 80px;
+}
+
+.ledgerGas {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- What was real ---------- */
+
+.real > h2 {
+  text-wrap: balance;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  margin: 48px 0 0;
+}
+
+.facts > div {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.facts dt {
+  font: var(--text-title-card);
+  color: var(--color-text-primary);
+}
+
+.facts dd {
+  margin: 8px 0 0;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.same {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--owner);
+}
+
+.same svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-left: auto;
+}
+
+/* ---------- Narrower screens ----------
+ *
+ * Down to 1024 px the stage stands in three columns, the panels giving way to
+ * the dial. Below, the vault comes first and the panels stand side by side
+ * under it. Below 720 px, a phone: the dial, what the vault says, and the two
+ * ways on at the thumb, in a bar that stays at the foot of the screen; the
+ * panels keep what the bar does not have.
+ */
+
+@media (max-width: 1359px) {
+  .stage {
+    grid-template-columns: minmax(288px, 336px) minmax(0, 1fr) minmax(288px, 336px);
+    column-gap: 16px;
+  }
+
+  .ledger > li {
+    grid-template-columns: 48px 144px 184px minmax(0, 1fr) 136px;
+    gap: 20px;
+  }
+}
+
+/* Short screens, such as those of small laptops: the vault's answer stays in view. */
+@media (min-width: 1024px) and (max-height: 840px) {
+  .robbery {
+    padding-top: 32px;
+  }
+
+  .title {
+    font: var(--text-display-section);
+    font-variation-settings: "opsz" 28;
+    letter-spacing: var(--text-display-section-tracking);
+  }
+
+  .lead {
+    margin-top: 8px;
+  }
+
+  .stage {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .stage {
+    grid-template-columns: 288px minmax(0, 1fr) 288px;
+  }
+
+  .title {
+    font: var(--text-display-section);
+    font-variation-settings: "opsz" 28;
+    letter-spacing: var(--text-display-section-tracking);
+  }
+
+  .blocks,
+  .real {
+    margin-top: 96px;
+  }
+
+  /* Two lines to a block: what was called and by whom, then the answer. */
+  .ledger > li {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 4px 16px;
+  }
+
+  .ledgerKey {
+    order: 1;
+  }
+
+  .ledgerGas {
+    order: 2;
+  }
+
+  .ledgerCall {
+    grid-column: 2 / -1;
+    order: 3;
+  }
+
+  .ledgerAnswer {
+    grid-column: 2 / -1;
+    order: 4;
+    margin-top: 4px;
+  }
+
+  .facts {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* The two lights as gradients, as on the landing page: blurred, they are
+     more than Safari paints at three pixels to the point. */
+  .glowThief,
+  .glowOwner {
+    border-radius: 0;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--glow)) 35%,
+      rgb(var(--glow) / 0.96) 45%,
+      rgb(var(--glow) / 0.86) 53%,
+      rgb(var(--glow) / 0.71) 60%,
+      rgb(var(--glow) / 0.5) 67%,
+      rgb(var(--glow) / 0.29) 74%,
+      rgb(var(--glow) / 0.14) 81%,
+      rgb(var(--glow) / 0.04) 89%,
+      rgb(var(--glow) / 0)
+    );
+    filter: none;
+  }
+
+  .glowThief {
+    left: -678px;
+    top: 117px;
+    width: 1416px;
+    height: 1146px;
+  }
+
+  .glowOwner {
+    right: -700px;
+    top: -472px;
+    width: 1640px;
+    height: 1324px;
+  }
+
+  .robbery {
+    --dial: 400px;
+    padding-top: 48px;
+  }
+
+  .stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    margin-top: 24px;
+  }
+
+  .vault {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .robbery {
+    --dial: min(320px, 100%);
+    padding-top: 32px;
+  }
+
+  /* As tall as its longest chapter, so that the dial stays where it is. */
+  .story {
+    min-height: 136px;
+  }
+
+  .title {
+    font-size: 36px;
+    line-height: 40px;
+    letter-spacing: -1px;
+  }
+
+  .lead {
+    margin-top: 8px;
+    font: var(--text-body-default);
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .answer {
+    min-height: 92px;
+    margin-top: 12px;
+  }
+
+  .side {
+    min-height: 0;
+    padding: 20px 20px 4px;
+    border-radius: var(--radius-2xl);
+  }
+
+  /* The bar at the thumb has them. */
+  .main {
+    display: none;
+  }
+
+  .tricks {
+    margin-top: 12px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .trick button {
+    min-height: 52px;
+  }
+
+  /* A trick tells what came of it under itself: the dial may be off the screen. */
+  .trickAnswer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+
+  .trick[data-tried] .trickAnswer {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .trickAnswer > p {
+    overflow: hidden;
+    font: var(--text-mono-small);
+    color: var(--color-text-secondary);
+  }
+
+  .trick[data-tried] .trickAnswer > p {
+    padding-bottom: 14px;
+  }
+
+  /* In the page's words, not the contract's. */
+  .trickAnswer > p[data-ours] {
+    font: var(--text-body-small);
+  }
+
+  .keys {
+    margin: 20px 0;
+  }
+
+  /* ---------- The bar ---------- */
+
+  .bar {
+    position: sticky;
+    z-index: 10;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-3xl);
+    background: var(--glass-bar-fill);
+    background-origin: border-box;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  .way {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: none;
+    font: var(--text-label-button);
+    color: var(--color-text-primary);
+    transition:
+      background-color 250ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .way > span:nth-child(2) {
+    font: var(--text-label-small);
+    color: var(--color-text-secondary);
+  }
+
+  .way:active {
+    transform: scale(0.98);
+  }
+
+  .way[data-next] {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: var(--gradient-primary-button);
+    background-origin: border-box;
+  }
+
+  .way[data-next] > span:nth-child(2) {
+    color: var(--color-text-primary);
+  }
+
+  /* ---------- Below the stage ---------- */
+
+  .blocks,
+  .real {
+    margin-top: 72px;
+  }
+
+  .blocksHead {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ledger {
+    margin-top: 24px;
+  }
+
+  .ledger > li {
+    gap: 2px 12px;
+    padding: 16px 0;
+  }
+
+  .ledgerAnswer {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .ways {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 32px;
+  }
+
+  .links {
+    margin: 8px 0 0;
+  }
+}
+
+/* ---------- Motion ----------
+ *
+ * Each change of the story moves once, into place. With motion reduced,
+ * nothing moves.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .title,
+  .lead,
+  .answerIn > *,
+  .figure,
+  .loading {
+    animation: rise var(--stagger-dur) var(--stagger-ease) backwards;
+  }
+
+  .lead,
+  .answerIn > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .swap {
+    display: inline-block;
+    animation: swapIn 250ms var(--ease-out) backwards;
+  }
+
+  .purseAmount[data-full],
+  .height > span {
+    animation: popIn 500ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+  }
+
+  .height > span {
+    animation-duration: 350ms;
+  }
+
+  .flash {
+    animation: flash 700ms ease-out;
+  }
+
+  /* The owner's stop runs round the dial, from the top, and closes it. */
+  .dial[data-state="stopped"] .lit,
+  .dial[data-state="saved"] .lit {
+    animation: close 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* The wait is over: the dial calls. */
+  .dial[data-state="over"] > .ticks {
+    animation: call 1600ms ease-in-out infinite;
+  }
+
+  .loading {
+    animation:
+      rise var(--stagger-dur) var(--stagger-ease) backwards,
+      breathe 2000ms ease-in-out 500ms infinite;
+  }
+
+  .ledger > li {
+    animation: rowIn 500ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--stagger-blur));
+    transform: translateY(var(--stagger-distance));
+  }
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(4px);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(8px);
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes close {
+  from {
+    --from: 0;
+    --to: 0;
+  }
+}
+
+@keyframes call {
+  50% {
+    color: var(--thief);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+}

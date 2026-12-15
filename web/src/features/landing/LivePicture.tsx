@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { isTouchDevice } from "@/lib/device";
 import styles from "./landing.module.css";
 
 interface LivePictureProps {
@@ -15,6 +16,8 @@ interface LivePictureProps {
   height: number;
   /** Loads the still at once: for the picture at the top of the page. */
   eager?: boolean;
+  /** Keeps the still on phones and tablets: for a page that needs their memory for something else. */
+  stillOnTouch?: boolean;
 }
 
 /**
@@ -23,13 +26,13 @@ interface LivePictureProps {
  * still only once it is playing, so nothing blank ever shows. Where motion is
  * reduced or data is saved, the still stays and the video is never loaded.
  */
-export function LivePicture({ className, still, video, width, height, eager = false }: LivePictureProps) {
+export function LivePicture({ className, still, video, width, height, eager = false, stillOnTouch = false }: LivePictureProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
-    if (element === null) return;
+    if (element === null || (stillOnTouch && isTouchDevice())) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let visible = false;
@@ -57,7 +60,7 @@ export function LivePicture({ className, still, video, width, height, eager = fa
       observer.disconnect();
       reduce.removeEventListener("change", update);
     };
-  }, []);
+  }, [stillOnTouch]);
 
   const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
   return (
