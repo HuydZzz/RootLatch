@@ -92,6 +92,11 @@ try {
       // Without a wallet: a protected account, looked up straight away.
       const demo = (await href(page.getByRole("link", { name: "See a protected account" }))) ?? "";
       check(/^\/lookup\/\?address=g1[02-9ac-hj-np-z]{38}$/.test(demo), "See a protected account does not lead to an account on /lookup/");
+      // The app on the other network, where the build names it.
+      const other = page.getByRole("main").getByRole("link", { name: /^(Open it on mainnet|Try it with free GNOT)$/ });
+      if ((await other.count()) > 0) {
+        check(/^https:\/\/(mainnet\.)?rootlatch\.xyz$/.test((await href(other)) ?? ""), "the link to the other network leads elsewhere");
+      }
       const project = page.getByRole("navigation", { name: "Project" });
       // The notice the license of Gno.land asks for, with its live link.
       const attribution = project.getByRole("link", { name: "Built on Gno.land" });

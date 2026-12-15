@@ -680,6 +680,9 @@ function DepositForm({ account, holding, onDeposited }: { account: string; holdi
             <InlineError id={errorId}>{error}</InlineError>
           </div>
         )}
+        {network.mainnet && (
+          <p className={styles.fieldWarn}>Start with a small amount: an independent audit is next on the roadmap.</p>
+        )}
 
         <label className={`${fieldStyles.label} ${styles.nextField}`} htmlFor={delayId}>
           Waiting period

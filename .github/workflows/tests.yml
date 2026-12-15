@@ -133,3 +133,8 @@ jobs:
       - name: Typecheck and build the app
         working-directory: web
         run: npm ci && npm run typecheck && npm run build
+      - name: Build it for mainnet
+        working-directory: web
+        env:
+          NEXT_PUBLIC_CHAIN_ID: gnoland-1
+        run: npm run build

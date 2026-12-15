@@ -213,7 +213,7 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 | `go/` | `qrc` and `qrcsigner` built as Go, generated from the Gno sources; tests that run Register, Bind, Rotate, Authorize, both vaults and the admin seat as real transactions on an in-memory gno.land node and report what each step costs; the test that writes and checks `vectors/v1.json`; `brokenproofs`, which feeds the proof check broken requests by the thousand and fuzzes it; and `devchain`, a local chain for trying the app. |
 | `sdk/` | `@rootlatch/sdk`, the TypeScript library the app uses: the 24 words, key derivation, signing, approvals for a realm, proof checks, registry reads and the journal of spent keys. |
 | `web/` | The web app (Next.js, static export) with the Adena wallet: Protect, the vault and its stop tickets, Recover, Renew keys, My account and Look up, with the first vault still open for what it holds. |
-| `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against Onyx. |
+| `e2e/` | Every flow of the app run in Chrome against `devchain`, with a stand-in for the wallet, and a read-only check of the app against the live network it was built for. |
 | `publish/` | A page served on the local machine that publishes the contracts with Adena. |
 | `vectors/` | `v1.json`, the test vectors another implementation can check itself against. |
 | `docs/` | `PROTOCOL.md`, the Quantum Recovery Commit v1 specification, and in `images/` the pictures of this page. |
@@ -244,6 +244,9 @@ From the repository root:
 
 # the web app, built for Onyx into web/out
 (cd sdk && npm run build) && (cd web && npm ci && npm run build)
+
+# the same app, built for mainnet
+(cd web && NEXT_PUBLIC_CHAIN_ID=gnoland-1 npm run build)
 ```
 
 The browser tests in `e2e/` need Chrome and the `devchain` command: build it with `go build ./cmd/devchain` in `go/`, then put it on `PATH` or name it with `DEVCHAIN`. Run `npm ci` in `e2e/` first; `npm run build:web` there then builds the app for that local chain. Each script explains at its top how to run it.

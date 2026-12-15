@@ -151,7 +151,18 @@ export function Landing() {
                   Check an address
                 </ButtonLink>
               </div>
-              <p className={styles.heroNote}>Runs on Gno.land, and any realm can opt in.</p>
+              <p className={styles.heroNote}>
+                {network.other === null ? (
+                  "Runs on Gno.land, and any realm can opt in."
+                ) : (
+                  <>
+                    Runs on the {network.name}.{" "}
+                    <a className={styles.heroNoteLink} href={network.other.site}>
+                      {network.other.label}
+                    </a>
+                  </>
+                )}
+              </p>
               <p className={styles.heroNote}>
                 No wallet?{" "}
                 <Link className={styles.heroNoteLink} href={`/lookup/?address=${network.demoAccount}`}>

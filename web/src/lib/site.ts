@@ -1,9 +1,11 @@
+import { network } from "./network";
+
 /**
- * Where the site is served. Link previews need absolute addresses, so the
- * picture a shared link shows is given under this one. Set
- * NEXT_PUBLIC_SITE_URL at build time to serve the site somewhere else.
+ * Where the site is served, which depends on the network. Link previews need
+ * absolute addresses, so the picture a shared link shows is given under this
+ * one. Set NEXT_PUBLIC_SITE_URL at build time to serve the site somewhere else.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim() || "https://rootlatch.xyz";
+export const siteUrl = network.site;
 
 /**
  * Where the source code of RootLatch can be read: the footer of the landing
