@@ -2,5 +2,20 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci --prefix ../sdk && npm ci",
-  "buildCommand": "npm run build --prefix ../sdk && npm run build"
+  "buildCommand": "npm run build --prefix ../sdk && npm run build",
+  "headers": [
+    {
+      "source": "/practice/chain.wasm.br",
+      "headers": [
+        {
+          "key": "Content-Encoding",
+          "value": "br"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        }
+      ]
+    }
+  ]
 }

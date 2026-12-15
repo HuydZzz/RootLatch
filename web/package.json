@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/licenses.mjs && next build",
+    "build": "node scripts/licenses.mjs && node scripts/practice.mjs && next build",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },

@@ -33,9 +33,16 @@ To older browsers, Next.js also serves a file of polyfills built from these pack
 **Motion.** The following are adapted from Transitions.dev and used under the [Transitions.dev License](https://transitions.dev/terms.html). They are not covered by this repository's licenses:
 
 - The staggered rise of the headings: the `wordIn` animation in `web/src/features/landing/landing.module.css`, with the `--stagger-*` settings in `web/src/app/globals.css`.
+- The motion of the page `/rob/`: the rise of its words, the marks that take each other's place, the numbers that pop in and the dial that shakes its head, in `web/src/features/rob/rob.module.css` and `Dial.tsx`.
 - The success check: `.t-success-check`, its `t-check-*` animations and the `--check-*` settings in `web/src/app/globals.css`, and the `.protectedBadge` rules that size it in `landing.module.css`.
 - The soft light that follows the pointer over cards: `.glare` in `landing.module.css`, the `--tilt-glare-*` settings in `globals.css`, and the pointer tracking that sets `--tilt-gx` and `--tilt-gy` in `web/src/features/landing/LandingMotion.tsx`.
 - The arrow that leans toward where a link leads: the `--learn-*` settings in `globals.css` and the arrow rules in `web/src/components/Button.module.css` and `web/src/components/TxStatus.module.css`.
+
+## The practice chain
+
+The page `/rob/` of the web app runs a Gno.land chain built from `practice/`. The file it loads, `web/public/practice/chain.wasm.br`, links [gno](https://github.com/gnolang/gno) v1.9.0, under the GNO Network General Public License v6 (its `tm2` part under the Apache License 2.0), and the Go packages gno uses. Each package is named with the text of its license in `web/public/practice/licenses.txt`, which the site serves at `/practice/licenses.txt`.
+
+`web/src/features/rob/wasm_exec.js`, which runs a Go program in a browser, comes with Go 1.25.9 and is under its BSD 3-clause license: Copyright 2009 The Go Authors. Its text is in the same file.
 
 ## The Go module
 

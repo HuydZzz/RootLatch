@@ -79,6 +79,29 @@ jobs:
           path: go/brokenproofs/testdata/fuzz
           if-no-files-found: ignore
 
+  practice:
+    name: Practice chain of the robbery page
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: practice
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: practice/go.mod
+          cache-dependency-path: practice/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: go test -v -count=1 ./...
+      # The page runs a file kept in web/public/practice: it must be what this
+      # code makes, byte for byte.
+      - name: Build what the page runs, and compare
+        run: node build.mjs --check
+
   library:
     name: TypeScript library
     runs-on: ubuntu-latest

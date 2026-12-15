@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
@@ -20,6 +20,12 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
 };
+
+/** The headers the deployed site adds to some of its files (web/vercel.json), by path. */
+const { headers: rules } = JSON.parse(readFileSync(new URL("../../web/vercel.json", import.meta.url), "utf8"));
+const ADDED = new Map(
+  rules.map((rule) => [rule.source, Object.fromEntries(rule.headers.map(({ key, value }) => [key.toLowerCase(), value]))]),
+);
 
 async function isFile(file) {
   try {
@@ -49,7 +55,7 @@ export async function serveSite(root, port = 3100) {
     }
     const type = TYPES[path.extname(file)] ?? "application/octet-stream";
     const body = await readFile(file);
-    const headers = { "content-type": type, "cache-control": "no-store", "accept-ranges": "bytes" };
+    const headers = { "content-type": type, "cache-control": "no-store", "accept-ranges": "bytes", ...ADDED.get(pathname) };
     // Safari plays a video only from a server that sends it in parts on request.
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? "");
     if (status === 200 && range && (range[1] || range[2])) {
