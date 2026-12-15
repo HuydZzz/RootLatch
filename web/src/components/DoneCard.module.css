@@ -5,8 +5,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   animation: appear 320ms var(--ease-out);
 }
 
@@ -33,6 +33,31 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: 24px 20px 20px;
+  }
+
+  .badge {
+    width: 56px;
+    height: 56px;
+  }
+
+  .text {
+    margin-top: 20px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions > a {
+    justify-content: center;
+    min-height: 44px;
+  }
 }
 
 @keyframes appear {

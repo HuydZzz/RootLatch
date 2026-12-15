@@ -3,9 +3,12 @@
 import { type CommitRecord, isAddress, lookup } from "@rootlatch/sdk";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, ButtonLink, TextLink } from "@/components/Button";
+import { Explain } from "@/components/Explain";
+import { FoldCard } from "@/components/FoldCard";
 import fieldStyles from "@/components/Field.module.css";
 import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
+import { Links } from "@/components/Links";
 import { Page } from "@/components/Page";
 import { TxStatus } from "@/components/TxStatus";
 import {
@@ -146,7 +149,7 @@ export function VaultView() {
 
 function Intro() {
   return (
-    <div className={styles.intro}>
+    <Explain title="How the vault works">
       <p>
         GNOT here waits before it leaves. Your wallet key can ask for a withdrawal, which is paid only once the waiting period
         is over. Until then, your 24 words can stop it from any wallet, and they can also take the GNOT out at once.
@@ -156,7 +159,7 @@ function Intro() {
         ticket page and that page stays open: it reads the vault every few seconds, rings when a withdrawal is asked for
         if alerts are on, and lets whoever is there stop it from any wallet, without your words.
       </p>
-    </div>
+    </Explain>
   );
 }
 
@@ -284,14 +287,14 @@ function Holdings({ record }: { record: CommitRecord }) {
         <DepositCard record={record} holding={holding} onDeposited={() => void read()} />
       )}
 
-      <div className={styles.links}>
+      <Links>
         {holding && !holding.stopped && <TextLink href="/vault/stop/">Stop with your 24 words</TextLink>}
         {holding && !holding.stopped && <TextLink href="/vault/ticket/make/">Make a stop ticket</TextLink>}
         <TextLink href={vaultPageUrl(record.account)} external>
           Vault page
         </TextLink>
         {first > 0 && <TextLink href="/vault/first/">First vault: {formatGnot(first)}</TextLink>}
-      </div>
+      </Links>
     </>
   );
 }
@@ -361,7 +364,7 @@ function PendingCard({
       <p className={styles.when}>
         {due
           ? "The waiting period is over: anyone can release it now. Until someone does, a stop still calls it off."
-          : `It can be paid out from ${formatMoment(pending.releaseAt)}, in ${formatCountdown(left)}.`}
+          : `It can be paid out from ${formatMoment(pending.releaseAt)}, in\u00a0${formatCountdown(left)}.`}
       </p>
       {!due && <p className={styles.warn}>Did you not ask for it? Stop it with your 24 words before then.</p>}
       {state.phase === "idle" ? (
@@ -447,10 +450,7 @@ function RequestCard({ account, holding, onRequested }: { account: string; holdi
   };
 
   return (
-    <section className={`${styles.card} ${styles.deposit} rim`} aria-labelledby="request">
-      <h2 id="request" className={styles.label}>
-        Request a withdrawal
-      </h2>
+    <FoldCard className={`${styles.card} ${styles.deposit} rim`} title="Request a withdrawal" titleClassName={styles.label} folds>
       <form
         className={styles.depositForm}
         onSubmit={(event) => {
@@ -529,7 +529,7 @@ function RequestCard({ account, holding, onRequested }: { account: string; holdi
           )}
         </div>
       </form>
-    </section>
+    </FoldCard>
   );
 }
 
@@ -546,19 +546,31 @@ function DepositCard({
   const [known, setKnown] = useState<boolean | null>(null);
   useEffect(() => setKnown(knowsCommit(record)), [record]);
 
+  // The words checked here lead to the form they open the way to, not to a folded card.
+  const [checked, setChecked] = useState(false);
+
+  const folds = holding !== null && (holding.balance > 0 || holding.pending !== null);
   if (known === null) return null;
-  if (!known) return <OwnerCheck record={record} onChecked={() => setKnown(true)} />;
-  return <DepositForm account={record.account} holding={holding} onDeposited={onDeposited} />;
+  if (!known) {
+    return (
+      <OwnerCheck
+        record={record}
+        folds={folds}
+        onChecked={() => {
+          setChecked(true);
+          setKnown(true);
+        }}
+      />
+    );
+  }
+  return <DepositForm account={record.account} holding={holding} folds={folds && !checked} onDeposited={onDeposited} />;
 }
 
 /** Before the first deposit from a device: the words show the commit is the owner's. */
-function OwnerCheck({ record, onChecked }: { record: CommitRecord; onChecked(): void }) {
+function OwnerCheck({ record, folds, onChecked }: { record: CommitRecord; folds: boolean; onChecked(): void }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className={`${styles.card} ${styles.deposit} rim`} aria-labelledby="deposit">
-      <h2 id="deposit" className={styles.label}>
-        Deposit
-      </h2>
+    <FoldCard className={`${styles.card} ${styles.deposit} rim`} title="Deposit" titleClassName={styles.label} folds={folds}>
       <p className={styles.checkText}>
         Before you deposit from this device, show with your 24 words that this account&apos;s commit is yours. Someone who
         held your wallet key before you protected it could have made it, and would then take the GNOT.
@@ -570,14 +582,24 @@ function OwnerCheck({ record, onChecked }: { record: CommitRecord; onChecked(): 
           <Button onClick={() => setOpen(true)}>Check my 24 words</Button>
         )}
       </div>
-    </section>
+    </FoldCard>
   );
 }
 
 /** Under an hour, a withdrawal can be paid before its owner looks at this page. */
 const SHORT_DELAY = 60 * 60;
 
-function DepositForm({ account, holding, onDeposited }: { account: string; holding: Holding | null; onDeposited(): void }) {
+function DepositForm({
+  account,
+  holding,
+  folds,
+  onDeposited,
+}: {
+  account: string;
+  holding: Holding | null;
+  folds: boolean;
+  onDeposited(): void;
+}) {
   const wallet = useWallet();
   const { state, run, reset } = useTransaction();
   const estimate = useEstimate(depositEstimate);
@@ -645,10 +667,7 @@ function DepositForm({ account, holding, onDeposited }: { account: string; holdi
   };
 
   return (
-    <section className={`${styles.card} ${styles.deposit} rim`} aria-labelledby="deposit">
-      <h2 id="deposit" className={styles.label}>
-        Deposit
-      </h2>
+    <FoldCard className={`${styles.card} ${styles.deposit} rim`} title="Deposit" titleClassName={styles.label} folds={folds}>
       <form
         className={styles.depositForm}
         onSubmit={(event) => {
@@ -732,6 +751,6 @@ function DepositForm({ account, holding, onDeposited }: { account: string; holdi
           )}
         </div>
       </form>
-    </section>
+    </FoldCard>
   );
 }

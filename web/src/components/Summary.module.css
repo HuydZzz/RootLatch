@@ -6,8 +6,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .row {
@@ -36,4 +36,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .summary {
+    padding: 4px 20px;
+  }
+
+  .row,
+  .row + .row {
+    gap: 20px;
+    height: auto;
+    min-height: 56px;
+    padding: 14px 0;
+  }
+
+  .label {
+    flex: none;
+  }
+
+  .value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }

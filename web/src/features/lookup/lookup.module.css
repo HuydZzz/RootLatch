@@ -23,8 +23,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .result {
@@ -54,6 +54,11 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+}
+
+/* Phones show the keys as My account does. */
+.meter {
+  display: none;
 }
 
 .facts {
@@ -114,16 +119,25 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.head {
-  height: 44px;
+.rank {
+  font: var(--text-mono-small);
+  color: var(--color-text-tertiary);
+}
+
+.head,
+.head .rank {
   font: var(--text-label-small);
   letter-spacing: var(--text-label-small-tracking);
   color: var(--color-text-tertiary);
 }
 
-.rank {
-  font: var(--text-mono-small);
-  color: var(--color-text-tertiary);
+.head {
+  height: 44px;
+}
+
+/* Words only phones show. */
+.narrow {
+  display: none;
 }
 
 .account {
@@ -157,29 +171,195 @@
   }
 }
 
+/* Under a finger, the whole row opens its account. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .row {
+    position: relative;
+  }
+
+  .account::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .row:active:not(.head) {
+    background: var(--color-surface-glass);
+  }
+}
+
 @media (max-width: 720px) {
+  /* One field, with its button inside. */
   .search {
-    flex-wrap: wrap;
+    position: relative;
+    padding-top: 0;
   }
 
   .search .input {
-    flex-basis: 100%;
+    height: 58px;
+    padding: 0 122px 0 18px;
+    border-radius: var(--radius-2xl);
   }
 
+  .search > button {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  /* The account, a row for each fact, and the link to share at the foot. */
   .result {
+    display: flex;
+    flex-direction: column;
     padding: 20px;
+    scroll-margin: 16px;
   }
 
   .resultHead {
-    flex-wrap: wrap;
+    display: contents;
+  }
+
+  .copyLink {
+    order: 1;
+    height: 48px;
+    margin-top: 8px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-glass);
+    box-shadow: var(--glass-control-shadow);
+    color: var(--color-text-primary);
+  }
+
+  .meter {
+    display: block;
+    margin-top: 20px;
+  }
+
+  .facts {
+    margin-top: 8px;
+  }
+
+  .between {
+    display: none;
+  }
+
+  .fact,
+  .newKey {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 48px;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .newKey {
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .factLabel,
+  .newKeyLabel {
+    flex: none;
+    order: -1;
+    color: var(--color-text-secondary);
+  }
+
+  .factLabel::first-letter {
+    text-transform: uppercase;
+  }
+
+  .factValue {
+    color: var(--color-text-primary);
+  }
+
+  .latest {
+    margin-top: 32px;
   }
 
   .table {
-    overflow-x: auto;
+    margin-top: 12px;
+    padding: 0;
   }
 
+  /* Rows to press: the account and its keys on the left, its new key on the right. */
   .row {
-    min-width: 520px;
-    grid-template-columns: 40px minmax(0, 1fr) 120px 120px;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    grid-template-areas:
+      "account key more"
+      "used key more";
+    gap: 2px 12px;
+    height: auto;
+    min-height: 68px;
+    padding: 12px 14px 12px 20px;
+  }
+
+  .row:last-child {
+    border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  }
+
+  /* For screen readers only: each cell says what it is. */
+  .head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .head + .row {
+    border-top: 0;
+    border-top-left-radius: var(--radius-2xl);
+    border-top-right-radius: var(--radius-2xl);
+  }
+
+  .row .rank {
+    display: none;
+  }
+
+  .accountCell {
+    grid-area: account;
+  }
+
+  .account {
+    font-size: 15px;
+  }
+
+  .usedCell {
+    grid-area: used;
+    font: var(--text-body-small);
+  }
+
+  .keyCell {
+    grid-area: key;
+    font: var(--text-label-default);
+  }
+
+  .accountCell ~ .keyCell::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    background: var(--color-text-tertiary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M7.5 15L12.5 10L7.5 5' stroke='%23000' stroke-width='1.33' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M7.5 15L12.5 10L7.5 5' stroke='%23000' stroke-width='1.33' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  .broad {
+    display: none;
   }
 }

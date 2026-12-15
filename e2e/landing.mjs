@@ -56,7 +56,23 @@ try {
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     check(scrollWidth === width, `the page is ${scrollWidth} px wide at ${width}, so it scrolls sideways`);
-    await page.screenshot({ path: path.join(out, `landing-${width}.png`), fullPage: true });
+    // In a window as tall as the page: a screenshot of the whole page at once
+    // shrinks the window for a moment and catches the page on its way back.
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width, height: tall });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(out, `landing-${width}.png`) });
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(200);
+
+    if (width === 390) {
+      // A phone has no wallet to connect: its second button shows a protected account.
+      const second = page.getByRole("main").getByRole("link", { name: "See a protected account" });
+      check((await second.count()) === 1, "a phone should show one link to a protected account");
+      check(/^\/lookup\/\?address=g1/.test((await second.getAttribute("href")) ?? ""), "on a phone, See a protected account leads elsewhere");
+      check((await page.getByRole("link", { name: "Check an address" }).count()) === 0, "Check an address still shows on a phone");
+      check(await page.getByRole("link", { name: "Built on Gno.land" }).isVisible(), "Built on Gno.land does not show on a phone");
+    }
 
     if (width === 1440) {
       check(
@@ -183,10 +199,12 @@ function settle(page) {
 /**
  * Of the elements given, the ones not at rest where the design puts them:
  * faded, moved, or blurred. Pictures are left out, their still and video
- * taking turns; so are the glows, blurred by design. Runs in the page.
+ * taking turns; so are the glows, blurred by design, and what this width does
+ * not show. Runs in the page.
  */
 function misplaced(elements) {
   return elements
+    .filter((element) => element.getClientRects().length > 0)
     .filter((element) => !["IMG", "VIDEO"].includes(element.tagName) && !/glow/.test(element.getAttribute("class") ?? ""))
     .filter((element) => {
       const style = getComputedStyle(element);

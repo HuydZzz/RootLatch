@@ -50,7 +50,7 @@ export function RenewFlow() {
   const connected = wallet.status === "connected" && wallet.account !== null ? wallet.account.address : "";
 
   return (
-    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }}>
+    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }} sends>
       {step === 0 && (
         <AccountStep
           initialAddress={connected}

@@ -2,16 +2,33 @@
 
 import { useState } from "react";
 import { ADENA_INSTALL_URL } from "@/lib/adena";
+import { isTouchDevice } from "@/lib/device";
 import { network } from "@/lib/network";
 import { useWallet } from "@/lib/wallet";
 import { Button, ButtonLink } from "./Button";
 import { InlineError } from "./InlineError";
 import { Modal } from "./Modal";
+import styles from "./WalletModals.module.css";
 
 /** What the wallet is missing: Adena itself, or the right network. */
 export function WalletModals() {
   const wallet = useWallet();
   const [switching, setSwitching] = useState(false);
+
+  // It opens on a press, never on the server: the device can be asked.
+  if (wallet.modal === "adena" && isTouchDevice()) {
+    return (
+      <Modal icon="wallet" title="Connect on a computer" onClose={wallet.closeModal}>
+        <p className={styles.text}>
+          RootLatch works with Adena, a wallet for desktop browsers. Here you can look up any account without one.
+        </p>
+        {/* A page of its own, read afresh: Look up takes the address from its link as it opens. */}
+        <Button block onClick={() => window.location.assign(`/lookup/?address=${network.demoAccount}`)}>
+          See a protected account
+        </Button>
+      </Modal>
+    );
+  }
 
   if (wallet.modal === "adena") {
     return (

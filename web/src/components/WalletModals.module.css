@@ -1,0 +1,6 @@
+/* What the dialog says on a phone, above its button. */
+.text {
+  margin-bottom: 20px;
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}

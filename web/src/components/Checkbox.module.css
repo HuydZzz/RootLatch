@@ -73,3 +73,20 @@
   cursor: not-allowed;
   color: var(--color-text-tertiary);
 }
+
+@media (max-width: 720px) {
+  .checkbox {
+    min-height: 44px;
+  }
+
+  .box {
+    width: 24px;
+    height: 24px;
+  }
+
+  .input {
+    top: 10px;
+    width: 24px;
+    height: 24px;
+  }
+}

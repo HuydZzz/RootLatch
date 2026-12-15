@@ -1,0 +1,26 @@
+.meter {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+}
+
+.segment {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--color-accent-champagne);
+}
+
+.few .segment {
+  background: var(--color-status-warning);
+}
+
+.meter .spent {
+  background: var(--color-surface-glass-strong);
+}
+
+@media (max-width: 720px) {
+  .meter {
+    gap: 1px;
+    height: 24px;
+  }
+}

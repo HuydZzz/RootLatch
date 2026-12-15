@@ -22,3 +22,19 @@
   gap: 12px;
   margin-top: 24px;
 }
+
+/* The way on from a step is as wide as the screen lets it be. */
+@media (max-width: 720px) {
+  .after24 > button,
+  .after24 > a {
+    width: 100%;
+  }
+
+  .note {
+    margin-top: 16px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}

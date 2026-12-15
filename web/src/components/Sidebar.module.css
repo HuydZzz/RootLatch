@@ -21,8 +21,8 @@
      end of the underlay and dims the rim along the top. */
   background-origin: border-box;
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .brand {
@@ -184,56 +184,9 @@
   background: var(--color-status-warning);
 }
 
-@media (max-width: 900px) {
+/* Narrower screens have a top bar and tabs instead: PhoneBars. */
+@media (max-width: 1023px) {
   .sidebar {
-    position: sticky;
-    top: 0;
-    left: 0;
-    width: auto;
-    bottom: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    margin: 12px;
-    padding: 12px 16px;
-  }
-
-  .brand {
-    margin: 0;
-  }
-
-  .protect {
-    margin: 0;
-    height: 40px;
-    padding: 0 16px;
-    order: 3;
-  }
-
-  .nav,
-  .protect + .nav {
-    order: 4;
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-    margin: 0;
-  }
-
-  .item {
-    height: 40px;
-  }
-
-  .footer {
-    margin: 0 0 0 auto;
-  }
-
-  .wallet {
-    height: 52px;
-  }
-
-  .attribution {
-    order: 5;
-    width: 100%;
-    margin: 0;
+    display: none;
   }
 }

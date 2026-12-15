@@ -26,9 +26,31 @@
   margin-top: 48px;
 }
 
+/* Without the sidebar, the page stands in the middle of the screen. */
+@media (max-width: 1023px) {
+  .page {
+    margin-inline: auto;
+  }
+}
+
 @media (max-width: 720px) {
   .title {
     font-size: 30px;
     line-height: 38px;
+    text-wrap: balance;
+  }
+
+  .steps {
+    margin-top: 16px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+  }
+
+  .bodyAfterSteps {
+    margin-top: 24px;
   }
 }

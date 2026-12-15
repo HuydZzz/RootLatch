@@ -40,8 +40,8 @@
   background: var(--color-surface-glass);
   border-color: var(--color-border-default);
   color: var(--color-text-primary);
-  -webkit-backdrop-filter: blur(var(--glass-control-blur));
-  backdrop-filter: blur(var(--glass-control-blur));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   box-shadow: var(--glass-control-shadow);
 }
 

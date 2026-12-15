@@ -1,0 +1,90 @@
+/* The card lays out as if the folding parts were not there, until it folds on a phone. */
+.panel,
+.inner,
+.body {
+  display: contents;
+}
+
+.toggle {
+  display: none;
+}
+
+/* Said twice where the card's own page sets the same on phones. */
+@media (max-width: 720px) {
+  .folds.folds {
+    padding: 0;
+    border-radius: var(--radius-2xl);
+  }
+
+  .folds > h2 {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 12px 52px 12px 20px;
+    font: var(--text-label-button);
+    color: var(--color-text-primary);
+  }
+
+  /* The whole row is the button. */
+  .toggle {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 56px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .chevron {
+    flex: none;
+    color: var(--color-text-secondary);
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .open > .toggle .chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Opens by its height; closed, what it holds is out of reach as well as out of sight. */
+  .folds > .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 240ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+
+  .folds.open > .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 240ms var(--ease-out);
+  }
+
+  .folds > .panel > .inner {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* A list of words hangs out of the card under its field. */
+  .folds > .panel > .inner:has([role="listbox"]) {
+    overflow: visible;
+  }
+
+  .folds > .panel > .inner > .body {
+    display: block;
+    padding: 0 20px 20px;
+  }
+
+  /* The row above is spacing enough. */
+  .folds > .panel > .inner > .body > :first-child {
+    margin-top: 4px;
+  }
+}

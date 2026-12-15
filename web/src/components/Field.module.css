@@ -7,8 +7,8 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-default);
   background: var(--color-surface-input);
-  -webkit-backdrop-filter: blur(var(--glass-control-blur));
-  backdrop-filter: blur(var(--glass-control-blur));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: var(--color-text-primary);
   outline: none;
   transition:
@@ -63,4 +63,30 @@
 
 .error {
   margin-top: 16px;
+}
+
+/* 16 px: an iPhone zooms the page into a field with smaller text. */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .input,
+  .mono,
+  .textarea {
+    font-size: 16px;
+  }
+
+  .textarea {
+    height: 124px;
+    line-height: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* An address longer than the field ends in an ellipsis until it is edited. */
+  .input {
+    height: 54px;
+    text-overflow: ellipsis;
+  }
+
+  .textarea {
+    height: 124px;
+  }
 }

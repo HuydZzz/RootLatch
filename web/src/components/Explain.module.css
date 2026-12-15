@@ -1,0 +1,89 @@
+.explain {
+  margin-bottom: 24px;
+}
+
+.title {
+  display: none;
+}
+
+.text {
+  font: var(--text-body-default);
+  color: var(--color-text-secondary);
+}
+
+.text > p + p {
+  margin-top: 12px;
+}
+
+/* Plain sentences have no card, so no rim: said twice, to win over the shared class. */
+@media (min-width: 721px) {
+  .explain.explain::before {
+    content: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .explain {
+    position: relative;
+    /* After the cards: the page lays its parts out in a column on phones. */
+    order: 1;
+    margin: 16px 0 0;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--glass-card-edge);
+    background: var(--glass-card-fill);
+    box-shadow: var(--glass-card-drop);
+    -webkit-backdrop-filter: blur(40px);
+    backdrop-filter: blur(40px);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    font: var(--text-label-button);
+    color: var(--color-text-primary);
+    text-align: left;
+  }
+
+  .chevron {
+    flex: none;
+    color: var(--color-text-secondary);
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .open .chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Opens by its height; closed, its words are out of reach as well as out of sight. */
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 240ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+
+  .open .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 240ms var(--ease-out);
+  }
+
+  .inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .text {
+    padding: 2px 20px 20px;
+  }
+}

@@ -5,8 +5,11 @@ import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 
 import { Button, ButtonLink, TextLink } from "@/components/Button";
 import buttonStyles from "@/components/Button.module.css";
 import { DoneCard } from "@/components/DoneCard";
+import { Explain } from "@/components/Explain";
+import { FoldCard } from "@/components/FoldCard";
 import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
+import { Links } from "@/components/Links";
 import { Page } from "@/components/Page";
 import { TxStatus } from "@/components/TxStatus";
 import {
@@ -206,13 +209,13 @@ export function TicketView() {
 
   return (
     <Page title={TITLE}>
-      <div className={vaultStyles.intro}>
+      <Explain title="How a stop ticket works">
         <p>
           A stop ticket is a stop of the vault, signed ahead of time with the 24 words of an account. With the ticket on
           this page, you can stop that vault from any wallet, without the words. A ticket cannot move GNOT.
         </p>
         <p>While this page stays open, it reads the vault every few seconds and shows any withdrawal waiting.</p>
-      </div>
+      </Explain>
       {/* Read out at once by screen readers when a withdrawal comes. */}
       <div className="visually-hidden" role="alert">
         {announcement}
@@ -247,10 +250,10 @@ export function TicketView() {
           />
         </div>
       )}
-      <div className={vaultStyles.links}>
+      <Links>
         <TextLink href="/vault/ticket/make/">Make a stop ticket</TextLink>
         <TextLink href="/vault/">Vault</TextLink>
-      </div>
+      </Links>
     </Page>
   );
 }
@@ -262,7 +265,6 @@ export function TicketView() {
  */
 function LoadCard({ first, onLoaded }: { first: boolean; onLoaded(ticket: StopTicket): void }) {
   const input = useRef<HTMLInputElement>(null);
-  const headingId = useId();
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -295,9 +297,13 @@ function LoadCard({ first, onLoaded }: { first: boolean; onLoaded(ticket: StopTi
   };
 
   return (
-    <section
+    <FoldCard
+      // Once a ticket is here, the card for another starts folded.
+      key={first ? "first" : "another"}
       className={`${vaultStyles.card} ${styles.card} ${over ? styles.over : ""} rim`}
-      aria-labelledby={headingId}
+      title={first ? "Load a ticket" : "Load another ticket"}
+      titleClassName={vaultStyles.label}
+      folds={!first}
       onDragOver={(event) => {
         event.preventDefault();
         setOver(true);
@@ -309,13 +315,15 @@ function LoadCard({ first, onLoaded }: { first: boolean; onLoaded(ticket: StopTi
         void load(event.dataTransfer.files[0]);
       }}
     >
-      <h2 id={headingId} className={vaultStyles.label}>
-        {first ? "Load a ticket" : "Load another ticket"}
-      </h2>
       <p className={vaultStyles.checkText}>
-        {first
-          ? "Choose the ticket file the owner gave you, or drop it here. It is checked against the network, then kept on this device."
-          : "A ticket for another account goes next to this one. For the same account, the page keeps the ticket that works and lasts longest."}
+        {first ? (
+          <>
+            Choose the ticket file the owner gave you<span className={styles.broad}>, or drop it here</span>. It is checked against
+            the network, then kept on this device.
+          </>
+        ) : (
+          "A ticket for another account goes next to this one. For the same account, the page keeps the ticket that works and lasts longest."
+        )}
       </p>
       <input
         ref={input}
@@ -337,7 +345,7 @@ function LoadCard({ first, onLoaded }: { first: boolean; onLoaded(ticket: StopTi
         </div>
       )}
       {note !== null && <p className={`${vaultStyles.checkText} ${stepStyles.after24}`}>{note}</p>}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -566,7 +574,7 @@ function TicketCard({
         <p className={vaultStyles.when}>
           {due
             ? "The waiting period is over: anyone can release it now. Until someone does, a stop still calls it off."
-            : `It can be paid out from ${formatMoment(pending.releaseAt)}, in ${formatCountdown(pending.releaseAt - now)}.`}
+            : `It can be paid out from ${formatMoment(pending.releaseAt)}, in\u00a0${formatCountdown(pending.releaseAt - now)}.`}
         </p>
         <p className={vaultStyles.warn}>
           {ready
@@ -716,7 +724,9 @@ function AlertsCard({
       )}
       {on && access === "granted" && tested === true && (
         <p className={vaultStyles.checkText}>
-          A test notification was just sent. If none showed, let this browser show notifications in the settings of this computer.
+          A test notification was just sent. If none showed, let this browser show notifications in the settings of this{" "}
+          <span className={styles.broad}>computer</span>
+          <span className={styles.narrow}>device</span>.
         </p>
       )}
     </section>

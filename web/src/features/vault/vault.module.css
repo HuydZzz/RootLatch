@@ -5,8 +5,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .intro {
@@ -55,6 +55,7 @@
 .address {
   font: var(--text-mono-default);
   color: var(--color-text-primary);
+  white-space: nowrap;
 }
 
 .when {
@@ -148,21 +149,67 @@ select.select option {
   margin-bottom: 24px;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-top: 24px;
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  select.select {
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 720px) {
+  .intro {
+    margin-bottom: 20px;
+  }
+
   .message {
-    padding: 24px;
+    padding: 24px 20px 20px;
+  }
+
+  /* As many to a row as fit, all as wide as each other; the first of three takes a row of its own. */
+  .messageAction > * {
+    flex: 1 1 0;
+    min-width: max-content;
+    padding-inline: 8px;
+  }
+
+  .messageAction > :first-child:nth-last-child(3) {
+    flex-basis: 100%;
   }
 
   .held,
   .pending,
   .deposit {
     padding: 20px;
+  }
+
+  .pending,
+  .deposit {
+    margin-top: 12px;
+  }
+
+  /* The way to take GNOT out comes after what the vault holds. */
+  .held {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .held > .head {
+    display: contents;
+  }
+
+  .held > .head > a {
+    order: 1;
+    margin-top: 20px;
+  }
+
+  .value {
+    margin-top: 8px;
+  }
+
+  .detail {
+    margin-top: 6px;
+  }
+
+  .when {
+    margin-top: 16px;
   }
 }

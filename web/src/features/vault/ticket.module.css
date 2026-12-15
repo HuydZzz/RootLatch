@@ -49,10 +49,38 @@
 .mono {
   font: var(--text-mono-default);
   color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+/* Words for phones only. */
+.narrow {
+  display: none;
 }
 
 @media (max-width: 720px) {
+  .stack {
+    gap: 12px;
+  }
+
   .card {
     padding: 20px;
+  }
+
+  .facts {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .plain {
+    min-height: 44px;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  .broad {
+    display: none;
   }
 }

@@ -5,8 +5,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 /* A sentence and the one thing to do about it. */
@@ -21,7 +21,14 @@
 
 .messageAction {
   display: flex;
+  gap: 12px;
   margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .messageAction > .phoneOnly {
+    display: none;
+  }
 }
 
 .addressLine {
@@ -72,24 +79,7 @@
 }
 
 .meter {
-  display: flex;
-  gap: 2px;
-  height: 20px;
   margin-top: 12px;
-}
-
-.segment {
-  flex: 1;
-  border-radius: 1px;
-  background: var(--color-accent-champagne);
-}
-
-.meterFew .segment {
-  background: var(--color-status-warning);
-}
-
-.meter .spent {
-  background: var(--color-surface-glass-strong);
 }
 
 .pair {
@@ -205,20 +195,21 @@
   color: var(--color-text-secondary);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-top: 24px;
-}
-
 @media (max-width: 720px) {
   .message {
-    padding: 24px;
+    padding: 24px 20px 20px;
+  }
+
+  .messageAction {
+    flex-direction: column;
+  }
+
+  .addressLine {
+    margin-bottom: 20px;
   }
 
   .banner {
-    flex-wrap: wrap;
+    padding: 8px 8px 8px 20px;
   }
 
   .keys,
@@ -226,19 +217,74 @@
     padding: 20px;
   }
 
+  .banner > a,
+  .keysHead > a {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  .keysHead {
+    min-height: 44px;
+  }
+
+  /* The line about the few keys left has this button already. */
+  .banner ~ .keys .keysHead {
+    min-height: 0;
+  }
+
+  .banner ~ .keys .keysHead > a {
+    display: none;
+  }
+
+  .usage {
+    margin-top: 16px;
+  }
+
+  /* One under the other, each as a row: what it is, then what it says. */
   .pair {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .fact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 16px;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .fact > .label {
+    justify-self: start;
+    line-height: 28px;
+  }
+
+  .fact > :not(.label) {
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .value {
+    font: var(--text-title-card);
+    letter-spacing: var(--text-title-card-tracking);
+  }
+
+  .fact > .fingerprint {
+    margin-top: 10px;
+  }
+
+  .details {
+    margin-top: 12px;
+    border-radius: var(--radius-2xl);
   }
 
   .summary {
-    padding: 20px;
+    min-height: 56px;
+    padding: 12px 20px;
   }
 
   .rows {
-    padding: 0 20px 20px;
-  }
-
-  .meter {
-    gap: 1px;
+    padding: 4px 20px 20px;
   }
 }

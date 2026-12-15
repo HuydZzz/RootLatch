@@ -17,8 +17,38 @@
   }
 }
 
-@media (max-width: 900px) {
+/*
+ * Without the sidebar: the top bar, the page in the middle, and what is left
+ * of the screen above the foot, so that a short page does not scroll. The
+ * room at the bottom is the tabs' own: 68 px, their margin and a breath.
+ */
+@media (max-width: 1023px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(92px + max(12px, env(safe-area-inset-bottom)));
+  }
+
+  /* What scrolls under the tabs fades out, rather than showing in the gap below them. */
+  .shell::after {
+    content: "";
+    position: fixed;
+    z-index: 19;
+    inset: auto 0 0;
+    height: calc(72px + max(12px, env(safe-area-inset-bottom)));
+    background: linear-gradient(180deg, rgba(5, 6, 7, 0), rgba(5, 6, 7, 0.92) 78%);
+    pointer-events: none;
+  }
+
   .main {
-    padding: 32px 20px 64px;
+    min-height: 0;
+    padding: 24px max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 720px) {
+  .main {
+    padding: 16px max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   }
 }

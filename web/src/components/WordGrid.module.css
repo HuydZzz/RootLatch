@@ -98,8 +98,33 @@
   }
 }
 
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .input {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 720px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .box {
+    height: 46px;
+  }
+
+  .number {
+    width: 16px;
+  }
+
+  /* As wide as its box, so that the right column's stays on the screen. */
+  .suggestions {
+    width: 100%;
+  }
+
+  .suggestion {
+    height: 44px;
+    font-size: 16px;
   }
 }

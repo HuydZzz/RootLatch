@@ -6,6 +6,7 @@ import { AddressLine } from "@/components/AddressLine";
 import { Button } from "@/components/Button";
 import fieldStyles from "@/components/Field.module.css";
 import { InlineError } from "@/components/InlineError";
+import { KeyMeter } from "@/components/KeyMeter";
 import { Page } from "@/components/Page";
 import { type AccountCheck, checkAccount } from "@/lib/accounts";
 import { formatDate, formatNumber, shortAddress } from "@/lib/format";
@@ -109,7 +110,14 @@ export function LookupView() {
 function Result({ record }: { record: CommitRecord }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const card = useRef<HTMLElement>(null);
   const total = leaves(record.height);
+
+  // An account picked further down the page shows above what was pressed: bring it into view.
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [record]);
 
   useEffect(
     () => () => {
@@ -130,19 +138,33 @@ function Result({ record }: { record: CommitRecord }) {
   };
 
   return (
-    <section className={`${styles.card} ${styles.result} rim`} aria-label="Result">
+    <section ref={card} className={`${styles.card} ${styles.result} rim`} aria-label="Result">
       <div className={styles.resultHead}>
         <AddressLine
           address={record.account}
           text={shortAddress(record.account)}
           status={record.key === null ? "protected" : "bound"}
         />
-        <button type="button" className={styles.copyLink} onClick={() => void copy()}>
+        <button type="button" className={`${styles.copyLink} press`} onClick={() => void copy()}>
           {copied ? "Copied" : "Copy link"}
         </button>
       </div>
+      <div className={styles.meter}>
+        <KeyMeter used={record.usedCount} total={total} />
+      </div>
+      {/* One sentence on wide screens, a row for each fact on phones. */}
       <p className={styles.facts}>
-        {formatNumber(record.usedCount)} of {formatNumber(total)} keys used · Registered {formatDate(record.registeredTime)}
+        <span className={styles.fact}>
+          <span className={styles.factValue}>
+            {formatNumber(record.usedCount)} of {formatNumber(total)}
+          </span>{" "}
+          <span className={styles.factLabel}>keys used</span>
+        </span>
+        <span className={styles.between}> · </span>
+        <span className={styles.fact}>
+          <span className={styles.factLabel}>Registered</span>{" "}
+          <span className={styles.factValue}>{formatDate(record.registeredTime)}</span>
+        </span>
       </p>
       <p className={styles.newKey}>
         <span className={styles.newKeyLabel}>New key</span>
@@ -180,7 +202,9 @@ function Latest({ onPick }: { onPick(account: string): void }) {
       </h2>
       <div className={`${styles.card} ${styles.table} rim`} role="table" aria-labelledby="latest">
         <div className={`${styles.row} ${styles.head}`} role="row">
-          <span role="columnheader">#</span>
+          <span className={styles.rank} role="columnheader">
+            #
+          </span>
           <span role="columnheader">Account</span>
           <span role="columnheader">Keys used</span>
           <span role="columnheader">New key</span>
@@ -197,16 +221,23 @@ function Latest({ onPick }: { onPick(account: string): void }) {
             <span className={styles.rank} role="cell">
               {entry.rank}
             </span>
-            <span role="cell">
+            <span className={styles.accountCell} role="cell">
               <button type="button" className={styles.account} title={entry.account} onClick={() => onPick(entry.account)}>
                 {shortAddress(entry.account)}
               </button>
             </span>
-            <span className={styles.secondary} role="cell">
+            {/* Phones show no headings over the rows, so each cell says what it is. */}
+            <span className={`${styles.usedCell} ${styles.secondary}`} role="cell">
               {formatNumber(entry.usedCount)} of {formatNumber(leaves(entry.height))}
+              <span className={styles.narrow}> keys used</span>
             </span>
-            <span className={entry.keyType === null ? styles.secondary : undefined} role="cell">
-              {entry.keyType ?? "None"}
+            <span className={`${styles.keyCell} ${entry.keyType === null ? styles.secondary : ""}`} role="cell">
+              {entry.keyType ?? (
+                <>
+                  <span className={styles.broad}>None</span>
+                  <span className={styles.narrow}>No new key</span>
+                </>
+              )}
             </span>
           </div>
         ))}

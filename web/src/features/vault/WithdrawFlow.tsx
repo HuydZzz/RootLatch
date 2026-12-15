@@ -123,7 +123,7 @@ export function WithdrawFlow({ vault = "second" }: { vault?: keyof typeof VERSIO
   const titles = [version.title, "Choose the amount", "Enter the 24 words", "Send", "Withdrawn"];
 
   return (
-    <Page title={titles[step] ?? version.title} steps={{ labels: STEPS, current: step }}>
+    <Page title={titles[step] ?? version.title} steps={{ labels: STEPS, current: step }} sends>
       {step === 0 && (
         <AccountStep
           initialAddress={connected}

@@ -6,16 +6,15 @@ import { AddressLine } from "@/components/AddressLine";
 import { Button, ButtonLink, TextLink } from "@/components/Button";
 import { CopyChip } from "@/components/CopyChip";
 import { Icon } from "@/components/icons";
+import { FEW_KEYS, KeyMeter } from "@/components/KeyMeter";
+import { Links } from "@/components/Links";
 import { Page } from "@/components/Page";
 import { formatDate, formatNumber, mediumAddress, plural } from "@/lib/format";
-import { accountExplorerUrl, accountPageUrl } from "@/lib/network";
+import { accountExplorerUrl, accountPageUrl, network } from "@/lib/network";
 import { useWallet } from "@/lib/wallet";
 import styles from "./account.module.css";
 
 const TITLE = "My account";
-
-/** With this many one-time keys left or fewer, the page asks to renew them. */
-const FEW_KEYS = 8;
 
 /** What the connected account holds in the registry, and the ways on from there. */
 export function AccountView() {
@@ -29,7 +28,19 @@ export function AccountView() {
     return (
       <Page title={TITLE}>
         <Message
-          action={<Button onClick={() => void wallet.connect()}>Connect wallet</Button>}
+          action={
+            <>
+              <Button onClick={() => void wallet.connect()}>Connect wallet</Button>
+              {/* Phones have no Adena: what an account looks like, without a wallet. */}
+              <ButtonLink
+                variant="secondary"
+                className={styles.phoneOnly}
+                href={`/lookup/?address=${network.demoAccount}`}
+              >
+                See a protected account
+              </ButtonLink>
+            </>
+          }
         >
           Connect a wallet to see your account.
         </Message>
@@ -132,7 +143,9 @@ function Protected({ record }: { record: CommitRecord }) {
         <p className={styles.usage}>
           {formatNumber(record.usedCount)} of {formatNumber(total)} used
         </p>
-        <Meter used={record.usedCount} total={total} few={few} />
+        <div className={styles.meter}>
+          <KeyMeter used={record.usedCount} total={total} />
+        </div>
       </section>
 
       <div className={styles.pair}>
@@ -165,31 +178,15 @@ function Protected({ record }: { record: CommitRecord }) {
 
       <Details record={record} />
 
-      <div className={styles.links}>
+      <Links>
         <TextLink href={accountPageUrl(record.account)} external>
           Public page
         </TextLink>
         <TextLink href={accountExplorerUrl(record.account)} external>
           View on chain
         </TextLink>
-      </div>
+      </Links>
     </>
-  );
-}
-
-/**
- * The one-time keys as a row of segments, those spent first. It repeats the
- * line above it for the eye only. Past 64 keys, a segment stands for several.
- */
-function Meter({ used, total, few }: { used: number; total: number; few: boolean }) {
-  const count = Math.min(total, 64);
-  const spent = used === 0 ? 0 : Math.max(1, Math.round((used / total) * count));
-  return (
-    <div className={`${styles.meter} ${few ? styles.meterFew : ""}`} aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className={`${styles.segment} ${i < spent ? styles.spent : ""}`} />
-      ))}
-    </div>
   );
 }
 

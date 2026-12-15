@@ -9,8 +9,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   animation: appear 240ms var(--ease-out);
 }
 
@@ -94,6 +94,28 @@
 
 .retry {
   margin-left: auto;
+}
+
+/* Failed, the reason takes the row and the button the one under it. */
+@media (max-width: 720px) {
+  .failed {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .failed .text {
+    flex: 1;
+  }
+
+  .retry {
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .link {
+    min-height: 44px;
+    white-space: nowrap;
+  }
 }
 
 @keyframes spin {

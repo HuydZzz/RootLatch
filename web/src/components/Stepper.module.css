@@ -66,6 +66,15 @@
   }
 
   .line {
-    width: 16px;
+    flex: 1;
+    width: auto;
+    min-width: 12px;
+  }
+}
+
+/* The smallest phones: four steps and the name of one still fit. */
+@media (max-width: 359px) {
+  .stepper {
+    gap: 8px;
   }
 }

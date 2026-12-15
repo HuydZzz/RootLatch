@@ -47,7 +47,8 @@
   top: -341px;
   width: 1171px;
   height: 881px;
-  background: #203843;
+  --glow: 32 56 67;
+  background: rgb(var(--glow));
   filter: blur(81px);
 }
 
@@ -71,8 +72,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .brand {
@@ -162,6 +163,11 @@
   color: var(--color-text-accent);
 }
 
+/* What phones show in place of something else. */
+.heroButtons > .narrow {
+  display: none;
+}
+
 .heroNoteLink:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -180,7 +186,8 @@
   top: 57px;
   width: 980px;
   height: 615px;
-  background: #3b2312;
+  --glow: 59 35 18;
+  background: rgb(var(--glow));
   filter: blur(78px);
 }
 
@@ -296,8 +303,12 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+}
+
+.device > picture {
+  display: contents;
 }
 
 /* Concentric with the frame: its radius less the 11 px bezel. */
@@ -315,8 +326,8 @@
   inset: 0;
   pointer-events: none;
   /* The design blurs what lies behind these cards far less than the app's
-     glass does, and gives them a smaller shadow: fitted to the frame. */
-  --glass-panel-blur: 4px;
+     glass does, by 4 px, and gives them a smaller shadow: fitted to the
+     frame. */
   --glass-card-drop: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
@@ -348,8 +359,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .chipAddress {
@@ -371,8 +382,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .protectedBadge {
@@ -412,6 +423,11 @@
   right: 47px;
   top: 591px;
   width: 380px;
+}
+
+.floats .doneCard > * {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 /* ---------- Why: the problem in four cards ---------- */
@@ -594,7 +610,8 @@
   top: -299px;
   width: 898px;
   height: 704px;
-  background: #0f1a20;
+  --glow: 15 26 32;
+  background: rgb(var(--glow));
   filter: blur(78px);
 }
 
@@ -701,8 +718,8 @@
   border-radius: var(--radius-3xl);
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
 }
 
 .step:first-child .stepFigure {
@@ -758,7 +775,8 @@
   top: 204px;
   width: 816px;
   height: 603px;
-  background: #3b2312;
+  --glow: 59 35 18;
+  background: rgb(var(--glow));
   filter: blur(78px);
 }
 
@@ -937,7 +955,8 @@
   top: 267px;
   width: 902px;
   height: 641px;
-  background: #1c2328;
+  --glow: 28 35 40;
+  background: rgb(var(--glow));
   filter: blur(77px);
 }
 
@@ -1149,9 +1168,10 @@
  *
  * The design is drawn at 1440 px only. Down to 1200 px its layout holds as it
  * is. Below, the showcase's pieces stack; below 1100 px the margins narrow,
- * the hero's row stacks and the cards go two to a row; below 900 px the wide
- * cards stack inside; below 720 px (phones) everything is one column, with
- * smaller headings, set in whole pixels like the rest.
+ * the hero's row stacks and the cards go two to a row; below 1024 px lines
+ * break evenly; below 900 px the wide cards stack inside; below 720 px
+ * (phones) everything is one column, with smaller headings, set in whole
+ * pixels like the rest.
  */
 
 @media (max-width: 1199px) {
@@ -1292,6 +1312,121 @@
   }
 }
 
+/* Tablets and phones: lines break evenly, and nothing in the footer is
+   squeezed. */
+@media (max-width: 1023px) {
+  /* The page's own glows as gradients of the same light. Blurred, the largest
+     are more than Safari paints at three pixels to the point: on those phones
+     they were missing. Their stops follow the edge a blur draws. */
+  .glowHero,
+  .glowShowcase,
+  .glowHow,
+  .glowSecurity,
+  .glowFaq {
+    border-radius: 0;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--glow)) 31%,
+      rgb(var(--glow) / 0.96) 42%,
+      rgb(var(--glow) / 0.86) 50%,
+      rgb(var(--glow) / 0.71) 57%,
+      rgb(var(--glow) / 0.5) 65%,
+      rgb(var(--glow) / 0.29) 72%,
+      rgb(var(--glow) / 0.14) 80%,
+      rgb(var(--glow) / 0.04) 88%,
+      rgb(var(--glow) / 0)
+    );
+    filter: none;
+  }
+
+  .glowHero {
+    left: -629px;
+    top: -521px;
+    width: 1628px;
+    height: 1242px;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--glow)) 42%,
+      rgb(var(--glow) / 0.96) 51%,
+      rgb(var(--glow) / 0.86) 58%,
+      rgb(var(--glow) / 0.71) 64%,
+      rgb(var(--glow) / 0.5) 71%,
+      rgb(var(--glow) / 0.29) 77%,
+      rgb(var(--glow) / 0.14) 83%,
+      rgb(var(--glow) / 0.04) 90%,
+      rgb(var(--glow) / 0)
+    );
+  }
+
+  .glowShowcase {
+    right: -886px;
+    top: -98px;
+    width: 1464px;
+    height: 926px;
+  }
+
+  .glowHow {
+    left: -662px;
+    top: -472px;
+    width: 1352px;
+    height: 1050px;
+  }
+
+  .glowSecurity {
+    right: -663px;
+    top: 50px;
+    width: 1226px;
+    height: 912px;
+  }
+
+  .glowFaq {
+    left: -506px;
+    top: 103px;
+    width: 1352px;
+    height: 970px;
+  }
+
+  .nav {
+    background: var(--glass-bar-fill);
+  }
+
+  .heroTitle,
+  .cardTitle,
+  .sectionTitle,
+  .stepTitle,
+  .protectedDetail,
+  .check > span:last-child,
+  .faqQuestion > span,
+  .footerNotes {
+    text-wrap: balance;
+  }
+
+  .cardText,
+  .limitText,
+  .faqAnswer {
+    text-wrap: pretty;
+  }
+
+  /* Its last two words would stand on a line of their own. */
+  .heroLead {
+    max-width: 600px;
+  }
+
+  .heroNoteLink {
+    white-space: nowrap;
+  }
+
+  .footerLinks {
+    flex: none;
+  }
+
+  /* The letters of the full width: those drawn for a smaller size would be
+     wider than their place. */
+  .wordmark {
+    font-variation-settings: "opsz" 144;
+  }
+}
+
 /* Two steps to a row: the third takes the row under them, its pictures no
    wider than in the others. */
 @media (min-width: 900px) and (max-width: 1099px) {
@@ -1306,30 +1441,87 @@
   }
 }
 
-@media (max-width: 899px) {
-  .showcase {
-    grid-template-columns: minmax(0, 1fr);
+/* Tablets: each step shows its picture beside its words, and the card to
+   register keeps its two columns. */
+@media (min-width: 720px) and (max-width: 899px) {
+  .keyTitle {
+    max-width: 360px;
   }
 
   .registerCard {
-    flex-direction: column;
-    gap: 40px;
+    align-items: center;
+    gap: 32px;
   }
 
   .registerCopy {
-    flex: none;
-    gap: 24px;
+    justify-content: flex-start;
   }
 
   .registerTitle {
     width: auto;
-    max-width: 410px;
   }
 
   .registerFigure {
-    width: 100%;
-    max-width: 344px;
+    width: 300px;
     margin-top: 0;
+  }
+
+  .registerFigure > button {
+    align-self: stretch;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 32px;
+    height: auto;
+    padding: 24px 32px 24px 24px;
+  }
+
+  .stepFigure,
+  .step:first-child .stepFigure {
+    grid-row: 1 / -1;
+    margin: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .stepNumber {
+    grid-area: 2 / 2;
+    margin-top: 0;
+  }
+
+  .stepTitle {
+    grid-area: 3 / 2;
+    margin-top: 16px;
+  }
+}
+
+/* The words two to a row, as the app lists them on a phone, fading out
+   halfway down. */
+@media (max-width: 899px) {
+  .words {
+    width: auto;
+    height: 300px;
+    padding: 12px;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    -webkit-mask-image: linear-gradient(180deg, #000 96px, transparent);
+    mask-image: linear-gradient(180deg, #000 96px, transparent);
+  }
+
+  .wordGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .steps {
@@ -1397,27 +1589,58 @@
     flex-direction: column;
   }
 
+  .heroButtons > .narrow {
+    display: inline-flex;
+  }
+
+  .heroButtons > .broad,
+  .heroNote.broad {
+    display: none;
+  }
+
   .showcaseWrap {
     margin-top: 40px;
   }
 
+  /* A phone, running off the foot of the card, with what protecting an
+     account says over it. */
   .showcase {
-    padding: 16px;
+    display: block;
+    height: 600px;
+    padding: 0;
     border-radius: var(--radius-4xl);
   }
 
   .device {
-    padding: 6px;
-    border-radius: var(--radius-2xl);
+    position: absolute;
+    left: calc(50% - 142px);
+    top: 32px;
+    bottom: 0;
+    overflow: hidden;
+    width: 284px;
+    padding: 7px 7px 0;
+    border-bottom: 0;
+    border-radius: 43px 43px 0 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 240px), transparent calc(100% - 48px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 240px), transparent calc(100% - 48px));
   }
 
   .screen {
-    border-radius: 9px;
+    border-radius: 35px 35px 0 0;
+  }
+
+  .chip,
+  .doneCard {
+    display: none;
   }
 
   .protectedCard {
-    gap: 12px;
+    position: absolute;
+    inset: auto 16px 16px;
+    min-height: 0;
+    gap: 14px;
     padding: 16px;
+    border-radius: var(--radius-2xl);
   }
 
   .protectedBadge {
@@ -1426,8 +1649,8 @@
   }
 
   .ring {
-    right: -300px;
-    top: -60px;
+    right: -260px;
+    top: 40px;
     width: 720px;
   }
 
@@ -1447,33 +1670,72 @@
     padding: 24px;
   }
 
+  /* The key above the words, whole, rather than behind them. */
   .keyCard {
-    gap: 240px;
+    gap: 12px;
     justify-content: flex-start;
+    min-height: 0;
+    padding-top: 312px;
   }
 
-  /* Lower in the card here: its top and bottom edges fade out. */
+  /* Its light reaches no edge of the card here, so its own edges fade out. */
   .keyPicture {
-    right: -80px;
-    top: 120px;
-    width: 520px;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
-    mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    right: auto;
+    left: calc(50% - 314px);
+    top: 4px;
+    width: 450px;
+    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 98%), linear-gradient(180deg, #000 84%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, #000 80%, transparent 98%), linear-gradient(180deg, #000 84%, transparent 99%);
+    mask-composite: intersect;
+  }
+
+  .keyFade {
+    display: none;
   }
 
   .onlyCard {
-    gap: 160px;
+    gap: 72px;
     min-height: 0;
   }
 
+  .onlyText {
+    margin-top: 12px;
+  }
+
   .ringsCard {
-    min-height: 320px;
+    min-height: 280px;
   }
 
   .ringsPicture {
-    left: calc(50% - 200px);
-    top: calc(50% - 190px);
-    width: 400px;
+    left: calc(50% - 180px);
+    top: calc(50% - 170px);
+    width: 360px;
+  }
+
+  .registerCard {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .registerCopy {
+    flex: none;
+    gap: 12px;
+  }
+
+  .registerTitle {
+    width: auto;
+    max-width: none;
+  }
+
+  .registerFigure {
+    gap: 12px;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .registerFigure > button {
+    align-self: stretch;
   }
 
   .cardTitle {
@@ -1496,11 +1758,39 @@
 
   .steps,
   .limits {
-    margin-top: 32px;
+    margin-top: 28px;
+  }
+
+  /* Each as tall as what it shows. */
+  .step {
+    height: auto;
+    padding: 20px 20px 24px;
+    border-radius: var(--radius-4xl);
+  }
+
+  .stepFigure,
+  .step:first-child .stepFigure {
+    flex: none;
+    margin: 0 0 28px;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .stepNumber {
+    margin-top: 0;
+  }
+
+  .stepTitle {
+    margin-top: 16px;
+  }
+
+  .ribbonsCard {
+    height: 320px;
   }
 
   .securityCard {
-    padding: 24px;
+    gap: 28px;
+    padding: 24px 24px 8px;
   }
 
   .check {
@@ -1509,13 +1799,35 @@
     padding: 16px 0;
   }
 
+  /* A row each: what it is about, then what to know. */
   .limits {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 12px;
   }
 
   .limit {
-    padding: 24px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+    padding: 20px;
+    border-radius: var(--radius-4xl);
+  }
+
+  .limitText {
+    top: 0;
+    margin-top: 0;
+    font: var(--text-body-default);
+  }
+
+  .limit > .meterBlock {
+    grid-column: 1 / -1;
+    margin-top: 20px;
+  }
+
+  .ctaAction,
+  .ctaAction > a {
+    width: 100%;
   }
 
   .cta {
@@ -1562,11 +1874,41 @@
   .footerTop {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: 12px;
+  }
+
+  .footerLinks {
+    gap: 0 24px;
+  }
+
+  .footerLinks > a {
+    min-height: 44px;
   }
 }
 
-/* The smallest phones: the brand keeps its mark, its name stays for screen
+/* The smallest phones, or ones set to show everything larger: the heading
+   keeps its four lines, and the pictures' amounts and words stay whole. */
+@media (max-width: 359px) {
+  .heroTitle {
+    font-size: 38px;
+    line-height: 42px;
+  }
+
+  .word {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .stepFigure dl {
+    padding-inline: 12px;
+  }
+
+  .stepFigure dl > div {
+    gap: 12px;
+  }
+}
+
+/* Small phones: the brand keeps its mark, its name stays for screen
    readers. */
 @media (max-width: 374px) {
   .brandName {
@@ -1634,7 +1976,7 @@
     animation: liftIn var(--stagger-dur) var(--stagger-ease) 540ms backwards;
   }
 
-  .heroButtons > :nth-child(2) {
+  .heroButtons > :nth-child(n + 2) {
     animation-delay: 580ms;
   }
 

@@ -21,8 +21,8 @@
   box-shadow: var(--glass-modal-drop);
   /* The Glass/Modal effect's top highlight, brighter than the cards'. */
   --rim-top: rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(var(--glass-modal-blur));
-  backdrop-filter: blur(var(--glass-modal-blur));
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
   animation: rise 260ms var(--ease-out);
 }
 
@@ -72,6 +72,46 @@
 
 .body {
   margin-top: 28px;
+}
+
+/* On phones, within reach of the thumb. */
+@media (max-width: 720px) {
+  .scrim {
+    place-items: end center;
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    /* Darker than in the middle of a wide screen: it lies over the page's own buttons and the tabs. */
+    background:
+      linear-gradient(var(--color-surface-glass-strong), var(--color-surface-glass-strong)), rgba(8, 10, 11, 0.72);
+    animation: sheet 360ms var(--ease-out);
+  }
+
+  .close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .title {
+    margin-top: 20px;
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .body {
+    margin-top: 20px;
+  }
+}
+
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
 }
 
 @keyframes fade {

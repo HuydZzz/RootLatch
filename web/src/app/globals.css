@@ -31,6 +31,9 @@
   --glass-card-fill: linear-gradient(var(--color-surface-glass), var(--color-surface-glass)), rgba(0, 0, 0, 0.2);
   --glass-card-fill-strong:
     linear-gradient(var(--color-surface-glass-strong), var(--color-surface-glass-strong)), rgba(0, 0, 0, 0.2);
+  /* Bars that the page scrolls under: darker, so that their words stay
+     readable over any of it. */
+  --glass-bar-fill: linear-gradient(var(--color-surface-glass), var(--color-surface-glass)), rgba(8, 10, 11, 0.78);
   /*
    * The border under the rim of glass cards. The rim alone draws the edge, as
    * measured on the frames; the border stays, transparent, so that the rim
@@ -138,6 +141,24 @@ a {
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
   pointer-events: none;
+}
+
+/* Words to press on their own, such as a link: on a touch screen the place to
+   press reaches 44 px around them, without taking any room. */
+@media (hover: none) and (pointer: coarse) {
+  .press {
+    position: relative;
+  }
+
+  .press::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
 }
 
 .visually-hidden {

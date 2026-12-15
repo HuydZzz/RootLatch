@@ -47,7 +47,7 @@ export function TextLink({
   className?: string;
   children: ReactNode;
 }) {
-  const classes = [styles.link, className ?? ""].filter(Boolean).join(" ");
+  const classes = ["press", styles.link, className ?? ""].filter(Boolean).join(" ");
   if (external) {
     return (
       <a className={classes} href={href} target="_blank" rel="noreferrer noopener">
@@ -71,7 +71,8 @@ export function ButtonLink({
   children,
   href,
   external,
-}: CommonProps & { href: string; external?: boolean }) {
+  className,
+}: CommonProps & { href: string; external?: boolean; className?: string }) {
   const content = (
     <>
       <span>{children}</span>
@@ -80,13 +81,13 @@ export function ButtonLink({
   );
   if (external) {
     return (
-      <a className={classes(variant, block)} href={href} target="_blank" rel="noreferrer noopener">
+      <a className={classes(variant, block, className)} href={href} target="_blank" rel="noreferrer noopener">
         {content}
       </a>
     );
   }
   return (
-    <Link className={classes(variant, block)} href={href}>
+    <Link className={classes(variant, block, className)} href={href}>
       {content}
     </Link>
   );

@@ -65,7 +65,7 @@ export function RecoverFlow() {
   };
 
   return (
-    <Page title={title} steps={{ labels: STEPS, current: step }}>
+    <Page title={title} steps={{ labels: STEPS, current: step }} sends>
       {step === 0 && (
         <AccountStep
           minKeys={2}

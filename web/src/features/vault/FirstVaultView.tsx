@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { Button, ButtonLink, TextLink } from "@/components/Button";
+import { Links } from "@/components/Links";
 import { Page } from "@/components/Page";
 import { formatGnot } from "@/lib/format";
 import { network, vaultPageUrl } from "@/lib/network";
@@ -89,12 +90,12 @@ export function FirstVaultView() {
             <p className={styles.value}>{balance === undefined ? "…" : formatGnot(balance)}</p>
             {balance === 0 && <p className={styles.detail}>Nothing is left here.</p>}
           </section>
-          <div className={styles.links}>
+          <Links>
             <TextLink href="/vault/">Vault</TextLink>
             <TextLink href={vaultPageUrl(account, network.vault)} external>
               First vault page
             </TextLink>
-          </div>
+          </Links>
         </>
       )}
     </Page>

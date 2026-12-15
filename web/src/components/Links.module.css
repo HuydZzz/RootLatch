@@ -1,0 +1,59 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* Plain links have no card, so no rim: said twice, to win over the shared class. */
+@media (min-width: 721px) {
+  .links.links::before {
+    content: none;
+  }
+}
+
+/* Rows of a card, each as wide as the card: one press anywhere on the row. */
+@media (max-width: 720px) {
+  .links {
+    position: relative;
+    flex-flow: column nowrap;
+    gap: 0;
+    margin-top: 16px;
+    padding: 0 20px;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--glass-card-edge);
+    background: var(--glass-card-fill);
+    box-shadow: var(--glass-card-drop);
+    -webkit-backdrop-filter: blur(40px);
+    backdrop-filter: blur(40px);
+  }
+
+  .links > a {
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 12px 0;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .links > a + a {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .links > a svg {
+    color: var(--color-text-secondary);
+  }
+
+  /* A link to another page of the app has no arrow of its own: a chevron. */
+  .links > a:not(:has(svg))::after {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: var(--color-text-secondary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M7.5 15L12.5 10L7.5 5' stroke='%23000' stroke-width='1.33' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M7.5 15L12.5 10L7.5 5' stroke='%23000' stroke-width='1.33' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}

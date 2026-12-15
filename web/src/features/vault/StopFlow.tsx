@@ -6,6 +6,7 @@ import { Button, ButtonLink, TextLink } from "@/components/Button";
 import { DoneCard } from "@/components/DoneCard";
 import { FundsNote } from "@/components/FundsNote";
 import { InlineError } from "@/components/InlineError";
+import { Links } from "@/components/Links";
 import { Page } from "@/components/Page";
 import { Summary } from "@/components/Summary";
 import { TxStatus } from "@/components/TxStatus";
@@ -56,7 +57,7 @@ export function StopFlow() {
   }
 
   return (
-    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }}>
+    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }} sends>
       {step === 0 && (
         <>
           <AccountStep
@@ -68,9 +69,9 @@ export function StopFlow() {
               setStep(1);
             }}
           />
-          <div className={vaultStyles.links}>
+          <Links>
             <TextLink href="/vault/ticket/">Have a stop ticket? Stop without the words</TextLink>
-          </div>
+          </Links>
         </>
       )}
       {step === 1 && record !== null && (

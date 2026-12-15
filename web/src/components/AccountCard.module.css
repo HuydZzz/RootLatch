@@ -9,8 +9,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   animation: appear 240ms var(--ease-out);
 }
 
@@ -23,6 +23,16 @@
   margin-left: auto;
   font: var(--text-body-small);
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .card {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    height: auto;
+    min-height: 60px;
+    padding: 14px 20px;
+  }
 }
 
 @keyframes appear {

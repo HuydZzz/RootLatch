@@ -23,6 +23,18 @@
   color: var(--color-text-primary);
 }
 
+@media (max-width: 1023px) {
+  .chip {
+    position: relative;
+  }
+
+  .chip::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}
+
 /* The two icons share one place: the check replaces the copy icon a moment. */
 .icons {
   display: grid;

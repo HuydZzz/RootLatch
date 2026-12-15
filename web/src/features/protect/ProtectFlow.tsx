@@ -68,7 +68,7 @@ export function ProtectFlow() {
   const words = useMemo(() => (entropy !== null ? toWords(entropy) : null), [entropy]);
 
   return (
-    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }}>
+    <Page title={TITLES[step] ?? TITLES[0]} steps={{ labels: STEPS, current: step }} sends>
       {step === 0 && <WordsStep words={words} onContinue={() => setStep(1)} />}
       {step === 1 && words !== null && <CheckStep words={words} onContinue={() => setStep(2)} />}
       {step === 2 && entropy !== null && (

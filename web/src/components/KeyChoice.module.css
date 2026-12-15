@@ -14,8 +14,8 @@
   border: 1px solid var(--glass-card-edge);
   background: var(--glass-card-fill);
   box-shadow: var(--glass-card-drop);
-  -webkit-backdrop-filter: blur(var(--glass-panel-blur));
-  backdrop-filter: blur(var(--glass-panel-blur));
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   cursor: pointer;
   transition: border-color 200ms var(--ease-out);
 }
@@ -148,4 +148,41 @@
 
 .fields > .keyLabel {
   margin-top: 15px;
+}
+
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: 18px;
+  }
+
+  .ownHead {
+    min-height: 28px;
+  }
+
+  .detail {
+    overflow-wrap: anywhere;
+  }
+
+  .fields {
+    padding-left: 0;
+    animation: appear 240ms var(--ease-out);
+  }
+
+  /* What the second choice needs comes once it is chosen. */
+  .ownCard:not(.selected) > .fields {
+    display: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

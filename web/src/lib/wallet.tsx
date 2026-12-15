@@ -11,6 +11,7 @@ import {
   onWalletChange,
   switchToAppNetwork,
 } from "./adena";
+import { isTouchDevice } from "./device";
 import { network } from "./network";
 
 export type WalletStatus = "checking" | "absent" | "disconnected" | "connected";
@@ -124,7 +125,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       );
     };
     void (async () => {
-      const present = await detect();
+      // A phone has no Adena to wait for: its pages show what they have at once.
+      const present = await detect(isTouchDevice() ? 200 : undefined);
       if (!live) return;
       if (!present) {
         setStatus("absent");

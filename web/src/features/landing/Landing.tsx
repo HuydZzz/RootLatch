@@ -112,7 +112,7 @@ export function Landing() {
 
       <header className={styles.header}>
         <nav className={`${styles.nav} rim`} aria-label="Main">
-          <Link href="/" className={styles.brand} aria-label="RootLatch, home">
+          <Link href="/" className={`${styles.brand} press`} aria-label="RootLatch, home">
             <Logo />
             <span className={styles.brandName}>RootLatch</span>
           </Link>
@@ -147,8 +147,16 @@ export function Landing() {
             <div className={styles.heroActions}>
               <div className={styles.heroButtons}>
                 <ButtonLink href="/protect/">Protect my account</ButtonLink>
-                <ButtonLink href="/lookup/" variant="secondary">
+                <ButtonLink href="/lookup/" variant="secondary" className={styles.broad}>
                   Check an address
+                </ButtonLink>
+                {/* Phones have no wallet to connect: what an account looks like comes second there. */}
+                <ButtonLink
+                  href={`/lookup/?address=${network.demoAccount}`}
+                  variant="secondary"
+                  className={styles.narrow}
+                >
+                  See a protected account
                 </ButtonLink>
               </div>
               <p className={styles.heroNote}>
@@ -157,15 +165,15 @@ export function Landing() {
                 ) : (
                   <>
                     Runs on the {network.name}.{" "}
-                    <a className={styles.heroNoteLink} href={network.other.site}>
+                    <a className={`${styles.heroNoteLink} press`} href={network.other.site}>
                       {network.other.label}
                     </a>
                   </>
                 )}
               </p>
-              <p className={styles.heroNote}>
+              <p className={`${styles.heroNote} ${styles.broad}`}>
                 No wallet?{" "}
-                <Link className={styles.heroNoteLink} href={`/lookup/?address=${network.demoAccount}`}>
+                <Link className={`${styles.heroNoteLink} press`} href={`/lookup/?address=${network.demoAccount}`}>
                   See a protected account
                 </Link>
               </p>
@@ -189,14 +197,24 @@ export function Landing() {
               />
             </div>
             <div className={`${styles.device} rim`}>
-              <Image
-                className={styles.screen}
-                src="/images/product/my-account-protected@2x.webp"
-                alt="My account in RootLatch, on the Gno.land testnet: the second key is registered and a new key is bound, with 1 of its 64 one-time keys used."
-                width={2880}
-                height={2048}
-                priority
-              />
+              <picture>
+                {/* The app as a phone shows it: an account anyone can look up, without a wallet. */}
+                <source
+                  media="(max-width: 719px)"
+                  srcSet="/images/product/protected-account-phone@2x.webp"
+                  width={780}
+                  height={1688}
+                />
+                <Image
+                  className={styles.screen}
+                  src="/images/product/my-account-protected@2x.webp"
+                  alt="An account in RootLatch, on the Gno.land testnet: the second key is registered, a new key is bound and almost all of its 64 one-time keys are left."
+                  width={2880}
+                  height={2048}
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              </picture>
             </div>
             <div className={styles.floats} inert aria-hidden="true">
               <div className={`${styles.chip} rim`}>
@@ -278,8 +296,9 @@ export function Landing() {
                 So let the realms that hold your funds ask for a second key.
               </h2>
               <p className={`${styles.cardText} ${styles.registerText}`}>
-                RootLatch registers 64 one-time keys built only from SHA-256 and Keccak-256. A realm can require one before it
-                releases funds. The chain keeps two fingerprints of them, nothing secret.
+                RootLatch registers 64 one-time keys built only from <span className={styles.term}>SHA-256</span> and{" "}
+                <span className={styles.term}>Keccak-256</span>. A realm can require one before it releases funds. The
+                chain keeps two fingerprints of them, nothing secret.
               </p>
             </div>
             <div className={styles.registerFigure} inert aria-hidden="true">
@@ -376,7 +395,7 @@ export function Landing() {
                   <span className={styles.checkBadge} aria-hidden="true">
                     <Icon name="check" size={20} />
                   </span>
-                  {check}
+                  <span>{whole(check)}</span>
                 </li>
               ))}
             </ul>
@@ -464,6 +483,19 @@ export function Landing() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** The text, with the names of the hash functions never broken at their hyphen. */
+function whole(text: string) {
+  return text.split(/(SHA-256|Keccak-256)/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className={styles.term}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 

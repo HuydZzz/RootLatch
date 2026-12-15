@@ -1,0 +1,169 @@
+/* The bars of phones and tablets. From 1024 px up the sidebar stands in their place. */
+.top,
+.tabs,
+.foot {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* ---------- Top bar ---------- */
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: calc(64px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 8px 0 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .name {
+    font: var(--text-brand-name);
+    letter-spacing: var(--text-brand-name-tracking);
+    color: var(--color-text-primary);
+  }
+
+  .top .connect {
+    height: 44px;
+    padding: 0 18px;
+    font: var(--text-label-default);
+  }
+
+  .wallet {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px 0 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-glass);
+    box-shadow: var(--glass-control-shadow);
+    font: var(--text-label-default);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  .address {
+    font: var(--text-mono-default);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-status-protected);
+  }
+
+  .warning {
+    color: var(--color-status-warning);
+  }
+
+  .warning .dot {
+    background: currentColor;
+  }
+
+  /* ---------- Tabs ---------- */
+
+  .tabs {
+    --inset: 6px;
+    position: fixed;
+    z-index: 20;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    display: grid;
+    grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+    width: calc(100% - 24px);
+    max-width: 480px;
+    height: 68px;
+    padding: var(--inset);
+    border-radius: var(--radius-3xl);
+    border: 1px solid transparent;
+    background: var(--glass-bar-fill);
+    background-origin: border-box;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    transform: translateX(-50%);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* One tab wide, moved by whole tabs: nothing to measure in a script. */
+  .highlight {
+    position: absolute;
+    top: var(--inset);
+    bottom: var(--inset);
+    left: var(--inset);
+    width: calc((100% - 2 * var(--inset)) / var(--tabs));
+    border-radius: 18px;
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-glass-strong);
+    box-shadow: var(--glass-control-shadow);
+    transform: translateX(calc(100% * var(--at)));
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    border-radius: 18px;
+    font: var(--text-label-small);
+    letter-spacing: var(--text-label-small-tracking);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 200ms var(--ease-out);
+  }
+
+  .tab svg {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .tab:active svg {
+    transform: scale(0.9);
+  }
+
+  .active {
+    color: var(--color-text-primary);
+  }
+
+  /* ---------- Foot ---------- */
+
+  .foot {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 32px;
+  }
+
+  .foot > a {
+    height: 44px;
+    padding: 0 12px;
+    font: var(--text-body-small);
+    letter-spacing: var(--text-body-small-tracking);
+    color: var(--color-text-secondary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight,
+  .tab,
+  .tab svg {
+    transition: none;
+  }
+}
