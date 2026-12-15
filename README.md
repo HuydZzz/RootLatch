@@ -97,13 +97,14 @@ No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy
 
 ## Live on Gno.land mainnet
 
-These packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`. The app for mainnet is at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz).
+All six packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`. The app for mainnet is at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz).
 
 | Package | Path | Live since block |
 | --- | --- | --- |
 | Proof check | [`gno.land/p/nym-rootlatch001/qrc/v1`](https://gno.land/p/nym-rootlatch001/qrc/v1) | [2,291,397](https://gnoscan.io/transactions/details?txhash=nNLNdY3XZsQziGZqIcdL3DrtoqQQHRwsJIbPeJo9N4g%3D&chainId=gnoland-1) |
 | Reference signer | [`gno.land/p/nym-rootlatch001/qrcsigner/v1`](https://gno.land/p/nym-rootlatch001/qrcsigner/v1) | [2,294,441](https://gnoscan.io/transactions/details?txhash=bVHJRmnWV42qpyzG9NHv3VLfkuLB5oTRrxZig%2B7HlmU%3D&chainId=gnoland-1) |
 | Registry | [`gno.land/r/nym-rootlatch001/qrcregistry/v1`](https://gno.land/r/nym-rootlatch001/qrcregistry/v1) | [2,294,442](https://gnoscan.io/transactions/details?txhash=ap4ZkaVcV5daBIwomu1844O2cVSXDFOM2wO6r3%2FWe9o%3D&chainId=gnoland-1) |
+| Example vault, first version | [`gno.land/r/nym-rootlatch001/qrcvault/v1`](https://gno.land/r/nym-rootlatch001/qrcvault/v1) | [2,298,197](https://gnoscan.io/transactions/details?txhash=5544JmRKlJI5Fzd04rhl0ibsHV00f4xLOiNlJSeOQHI%3D&chainId=gnoland-1) |
 | Example vault | [`gno.land/r/nym-rootlatch001/qrcvault/v2`](https://gno.land/r/nym-rootlatch001/qrcvault/v2) | [2,295,490](https://gnoscan.io/transactions/details?txhash=sbkpuojmjI0mkvSbFUP%2BflrhVxquXHjZmTi%2F0GP1M4E%3D&chainId=gnoland-1) |
 | Example admin seat | [`gno.land/r/nym-rootlatch001/qrcadmin/v1`](https://gno.land/r/nym-rootlatch001/qrcadmin/v1) | [2,295,489](https://gnoscan.io/transactions/details?txhash=68tNCDP7FRkhnRxkzoQBkZmU4OVteDalh3jHBZ2h3X0%3D&chainId=gnoland-1) |
 
@@ -296,7 +297,7 @@ Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-usi
 
 | Live on mainnet | Live on Onyx | Tested locally |
 | --- | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, the example vault and the example admin seat.<br>The pages of the registry, the vault and the admin seat on gnoweb.<br>The web app at mainnet.rootlatch.xyz.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, both versions of the example vault and the example admin seat.<br>The pages of the registry, the vaults and the admin seat on gnoweb.<br>The web app at mainnet.rootlatch.xyz.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
 
 ### Roadmap
 
