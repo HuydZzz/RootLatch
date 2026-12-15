@@ -12,7 +12,7 @@ Setting it up takes 24 words and one transaction: the app turns the words into t
 
 RootLatch runs on Gno.land. The protocol underneath, the Quantum Recovery Commit, needs only SHA-256 and Keccak-256 and does not depend on any one chain.
 
-The app at [rootlatch.xyz](https://rootlatch.xyz) runs on the Gno.land testnet, where GNOT is free, and the [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
+The app runs on Gno.land mainnet at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz), and on the testnet, where GNOT is free, at [rootlatch.xyz](https://rootlatch.xyz). The [demo video](https://www.youtube.com/watch?v=R5aPACh_fCM) (4:05) walks through it with the Adena wallet.
 
 [Why](#why) · [How it works](#how-it-works) · [Try it](#try-it) · [Live on mainnet](#live-on-gnoland-mainnet) · [On the testnet](#deployed-on-the-gnoland-testnet) · [Tested](#tested) · [Require the second key in your realm](#require-the-second-key-in-your-realm) · [Specification](docs/PROTOCOL.md)
 
@@ -81,7 +81,7 @@ The full specification, with byte layouts and the key derivation, is in [docs/PR
 
 ## Try it
 
-The app needs a browser with the [Adena](https://www.adena.app/) wallet extension, and test GNOT on the Gno.land testnet.
+The app needs a browser with the [Adena](https://www.adena.app/) wallet extension. The steps below use the testnet, where GNOT is free. On mainnet they are the same, at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz), with GNOT of your own.
 
 No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the account from the demo video as the registry holds it: 3 of its 64 one-time keys used and an ML-DSA-65 key bound. Its [vault page](https://onyx.testnets.gno.land/r/nym-rootlatch001/qrcvault/v2:g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462) shows the wallet key stopped.
 
@@ -97,7 +97,7 @@ No wallet at hand? [Look up](https://rootlatch.xyz/lookup/?address=g1mtqpqlakjzy
 
 ## Live on Gno.land mainnet
 
-These packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`.
+These packages are live on Gno.land mainnet (`gnoland-1`), and their code there is byte for byte the code in `contracts/`. The app for mainnet is at [mainnet.rootlatch.xyz](https://mainnet.rootlatch.xyz).
 
 | Package | Path | Live since block |
 | --- | --- | --- |
@@ -180,7 +180,7 @@ Each layer has its own tests, and the protocol has run on mainnet and on Onyx wi
 | **Mainnet, with Adena**<br>6 transactions | Register, Bind, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the table under [Live on Gno.land mainnet](#live-on-gnoland-mainnet). |
 | **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables under [Deployed on the Gno.land testnet](#deployed-on-the-gnoland-testnet). |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the mainnet and Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 11 December 2026, and the mainnet and Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the mainnet and Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 15 December 2026, and the mainnet and Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
 
 ## Require the second key in your realm
 
@@ -296,7 +296,7 @@ Every rule a signer follows is in [Using the keys safely](docs/PROTOCOL.md#8-usi
 
 | Live on mainnet | Live on Onyx | Tested locally |
 | --- | --- | --- |
-| The packages `qrc`, `qrcsigner` and `qrcregistry`, the example vault and the example admin seat.<br>The pages of the registry, the vault and the admin seat on gnoweb.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
+| The packages `qrc`, `qrcsigner` and `qrcregistry`, the example vault and the example admin seat.<br>The pages of the registry, the vault and the admin seat on gnoweb.<br>The web app at mainnet.rootlatch.xyz.<br>Register, Bind, and in the vault a deposit, a request, a stop and a withdrawal at once, run with the app and the Adena wallet. | The packages `qrc`, `qrcsigner` and `qrcregistry`, and both versions of the example vault.<br>The pages of the registry and the vaults on gnoweb.<br>The web app at rootlatch.xyz: Protect, the vault and its stop tickets, Recover and Renew keys, run with the Adena wallet. | Register, Bind, Rotate and Authorize (called from a realm) as real transactions on an in-memory gno.land node, with measured costs.<br>Both vaults: deposits, withdrawals that wait, stops, and withdrawals approved with a one-time key.<br>The example admin seat: a hand-over approved with a one-time key, sent from another wallet.<br>Every flow of the web app in Chrome against a local chain, with a wallet stand-in. |
 
 ### Roadmap
 

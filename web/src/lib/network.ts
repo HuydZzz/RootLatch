@@ -54,7 +54,7 @@ const TESTNET: Settings = {
   // ML-DSA-65 key bound, and its vault stopped.
   demoAccount: "g1mtqpqlakjzy77vlm9k076fwfl2tywst2tc8462",
   site: "https://rootlatch.xyz",
-  other: null,
+  other: { site: "https://mainnet.rootlatch.xyz", label: "Open it on mainnet" },
   mainnet: false,
 };
 
