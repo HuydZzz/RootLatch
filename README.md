@@ -181,7 +181,7 @@ Each layer has its own tests, and the protocol has run on mainnet and on Onyx wi
 | **Mainnet, with Adena**<br>6 transactions | Register, Bind, and in the example vault a deposit, a request, a stop and a withdrawal at once, in the table under [Live on Gno.land mainnet](#live-on-gnoland-mainnet). |
 | **Onyx, with Adena**<br>14 transactions | Register, Bind, Rotate, a deposit and a withdrawal in the first vault, and in the example vault deposits, requests, stops and a withdrawal at once, in the three tables under [Deployed on the Gno.land testnet](#deployed-on-the-gnoland-testnet). |
 
-The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the mainnet and Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 15 December 2026, and the mainnet and Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
+The Gno packages, the Go build and the library all check themselves against the same test vectors, [`vectors/v1.json`](vectors/v1.json). The library is a separate implementation, in TypeScript on [@noble/hashes](https://github.com/paulmillr/noble-hashes): it made the proofs in the mainnet and Onyx transactions above, and the registry checked each one with Gno's own hash packages. The Gno packages also check both hash functions against published values for the empty input and for "abc", so Keccak-256 cannot be mistaken for SHA3-256, which gives other values. The tests in the table all passed on 15 December 2026 on gno v1.9.0, the release mainnet moved to that day, and the mainnet and Onyx transactions went through on the dates given above. The commands are under [Run it](#run-it), and on every push to main [GitHub Actions](https://github.com/HuydZzz/RootLatch/actions/workflows/tests.yml) runs them all but the walkthroughs in Chrome, then builds the app.
 
 ## Require the second key in your realm
 
@@ -221,9 +221,9 @@ In the measurements below, Authorize called from a realm used 17.0 million gas a
 
 ## Run it
 
-Requirements: Go 1.25.9 or later, Node 22.18 or later (23.6 or later on the 23 line), the `gno` command of gno v1.8.1, and Chrome for the browser tests.
+Requirements: Go 1.25.9 or later, Node 22.18 or later (23.6 or later on the 23 line), the `gno` command of gno v1.9.0, and Chrome for the browser tests.
 
-The Go module fetches gno v1.8.1 by itself. For the `gno` command, check out github.com/gnolang/gno at tag `v1.8.1` and run `make install.gno` there: the command it installs knows where that checkout is.
+The Go module fetches gno v1.9.0 by itself. For the `gno` command, check out github.com/gnolang/gno at tag `v1.9.0` and run `make install.gno` there: the command it installs knows where that checkout is.
 
 From the repository root:
 
@@ -254,7 +254,7 @@ The browser tests in `e2e/` need Chrome and the `devchain` command: build it wit
 
 ## Costs
 
-Measured with real transactions on an in-memory gno.land node, gno v1.8.1 (`go test -run OnChain -v .` in `go/`):
+Measured with real transactions on an in-memory gno.land node, gno v1.9.0 (`go test -run OnChain -v .` in `go/`):
 
 | Step | Gas used | Storage added |
 | --- | --- | --- |
@@ -269,7 +269,7 @@ Measured with real transactions on an in-memory gno.land node, gno v1.8.1 (`go t
 | Vault: its release, once the waiting period is over | 5.5 million | none |
 | Vault: a request cancelled with the wallet key | 4.3 million | none |
 | Vault: a stop approved with a one-time key | 23.7 million | 35 bytes |
-| Vault: a withdrawal at once, approved with a one-time key | 30.4 million | none |
+| Vault: a withdrawal at once, approved with a one-time key | 30.3 million | none |
 | First vault: first deposit of an account | 11.1 to 16.0 million | 1,908 to 2,933 bytes |
 | First vault: withdrawal approved with a one-time key | 23.9 to 27.4 million | 20 to 108 bytes |
 | Admin seat: a hand-over approved with a one-time key | 33.3 million | 40 bytes |

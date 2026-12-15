@@ -28,11 +28,11 @@ jobs:
         with:
           go-version-file: go/go.mod
           cache-dependency-path: go/go.sum
-      # As under "Run it" in the README: the gno command of gno v1.8.1,
+      # As under "Run it" in the README: the gno command of gno v1.9.0,
       # installed from a checkout of that tag, which it then knows the place of.
-      - name: Install gno v1.8.1
+      - name: Install gno v1.9.0
         run: |
-          git clone --quiet --depth 1 --branch v1.8.1 https://github.com/gnolang/gno.git "$HOME/gno"
+          git clone --quiet --depth 1 --branch v1.9.0 https://github.com/gnolang/gno.git "$HOME/gno"
           make -C "$HOME/gno" install.gno
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: gno test

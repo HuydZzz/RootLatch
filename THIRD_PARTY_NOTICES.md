@@ -39,7 +39,7 @@ To older browsers, Next.js also serves a file of polyfills built from these pack
 
 ## The Go module
 
-`go/` depends on [gno](https://github.com/gnolang/gno) v1.8.1, under the GNO Network General Public License v6 (its `tm2` part under the Apache License 2.0), and on `golang.org/x/crypto`, under a BSD 3-clause license. The tests and `devchain` link gno, so a program built from them carries the terms of the GNO Network General Public License.
+`go/` depends on [gno](https://github.com/gnolang/gno) v1.9.0, under the GNO Network General Public License v6 (its `tm2` part under the Apache License 2.0), and on `golang.org/x/crypto`, under a BSD 3-clause license. The tests and `devchain` link gno, so a program built from them carries the terms of the GNO Network General Public License.
 
 ## Tools
 
